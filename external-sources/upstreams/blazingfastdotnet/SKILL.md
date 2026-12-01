@@ -24,7 +24,9 @@ This skill focuses on optimizing .NET applications for maximum performance, prov
   - [Thread pool starvation](#thread-pool-starvation)
   - [Contention on shared state](#contention-on-shared-state)
     - [False sharing](#false-sharing)
+  - [Helping the JIT optimize](#helping-the-jit-optimize)
   - [Safe vectorization (SIMD or SWAR)](#safe-vectorization-simd-or-swar)
+    - [Span.Slice and range syntax](#spanslice-and-range-syntax)
   - [Generic specialization via static abstract members](#generic-specialization-via-static-abstract-members)
 - [ASP.NET Core](#aspnet-core)
   - [Hosting and logging](#hosting-and-logging)
@@ -144,6 +146,7 @@ For simple functions, create a self-contained console application that calls the
 
 - Cache contention and false sharing in multi-threaded code. Fix with per-thread data and padding (see [False sharing](#false-sharing)).
 - Bounds checks not being elided by the JIT.
+- Redundant computations that the JIT doesn't hoist out of loops or remove through common subexpression elimination (CSE).
 - Store-to-load forwarding stalls, e.g. writing a struct field by field and reading it back with a wider load.
 - Bad data locality causing cache misses.
 - Code alignment noise. Loop or branch placement, Intel JCC erratum - not something we can control, just to keep in mind when analyzing performance variations.
@@ -296,6 +299,64 @@ struct PaddedLong
 - Most server hardware (all x64 CPUs and Neoverse-based arm64 CPUs such as Cobalt and Graviton) has 64-byte cache lines, so 64 bytes of padding is usually sufficient. Apple M-series CPUs have 128-byte cache lines, so consider padding to 128 bytes there.
 - The same applies to fields of one object written by different threads (e.g. a ring buffer's head and tail indices): put a padding field between them.
 
+## Helping the JIT optimize
+
+The JIT optimizes many patterns automatically, but it sometimes lacks the information it needs to prove an optimization is safe.
+
+If only the final value matters, accumulate it in a local and assign the `out` parameter once before returning. The caller might pass a stack local, but the JIT can't always prove that writes through the `out` parameter won't affect other memory accesses.
+
+```cs
+bool TryDoSomething(out int written)
+{
+    int count = 0;
+    // ...
+    count += 10;
+    // ...
+    count += 5;
+    written = count;
+    return true;
+}
+```
+
+The same idea applies to fields and `ref` parameters when you don't need to observe changes after the initial read. For example, copy an array reference from a field into a local so the JIT can use the same reference for the loop condition and element access:
+
+```cs
+for (int i = 0; i < _arrayField.Length; i++)
+{
+    _arrayField[i] = 42;
+}
+
+// Read the field once:
+
+var array = _arrayField;
+for (int i = 0; i < array.Length; i++)
+{
+    array[i] = 42;
+}
+```
+
+Accessing the highest index first can let the JIT eliminate bounds checks for lower constant indices into the same array. Only reorder the accesses if the order doesn't matter, including when an index is out of bounds:
+
+```cs
+array[10] = 42;
+array[9] = 42;
+```
+
+The JIT may leave adjacent stores separate to preserve the atomicity guarantees of the original writes:
+
+```cs
+void Test(Span<int> a)
+{
+    if (a.Length == 2)
+    {
+        a[0] = 1;
+        a[1] = 2;
+    }
+}
+```
+
+Here, a `Span<int>` doesn't guarantee 8-byte alignment, so merging the two `int` stores could produce an unaligned write. If you don't need the original atomicity guarantees, you can express a wider write explicitly. Use `MemoryMarshal.AsBytes` to get a byte span, then choose a safe API such as `BinaryPrimitives.WriteInt64LittleEndian` or `BitConverter.TryWriteBytes` based on the byte order you need.
+
 ## Safe vectorization (SIMD or SWAR)
 
 In .NET 11.0 the JIT got improvements in bounds check elimination and now recognizes the following shape for safely loading and processing multiple elements from an array/span:
@@ -366,6 +427,35 @@ static bool Equal(ReadOnlySpan<ushort> a, ReadOnlySpan<ushort> b)
 > This only illustrates the loop shape. For this exact task, just call `a.SequenceEqual(b)`.
 
 More info about vectorization and SIMD in .NET can be found in the [official documentation](https://learn.microsoft.com/en-us/dotnet/standard/simd). Also consider using [TensorPrimitives](https://learn.microsoft.com/dotnet/api/system.numerics.tensors.tensorprimitives). The [dotnet/runtime vectorization skill](https://github.com/dotnet/runtime/blob/main/.github/skills/vectorization/SKILL.md) has authoring and testing checklists (remainder handling, running with `DOTNET_EnableAVX2=0` / `DOTNET_EnableHWIntrinsic=0` to cover every path); the `unsafe` load/store variants it mentions are out of scope here.
+
+### Span.Slice and range syntax
+
+Before .NET 11.0, prefer `span.Slice(start)` to range syntax (`span[start..]`) for performance.
+
+When the JIT leaves redundant safety checks, try expressing the slice in simpler steps. This workaround may become unnecessary in .NET 12.0. For example:
+
+```cs
+Span<int> Test(Span<int> span)
+{
+    if (span.Length >= 8)
+    {
+        span = span.Slice(4, span.Length - 8); // Redundant safety check remains.
+    }
+    return span;
+}
+
+Span<int> Test_opt(Span<int> span)
+{
+    if (span.Length >= 8)
+    {
+        span = span.Slice(4);
+        span = span.Slice(0, span.Length - 4); // Redundant safety checks are eliminated.
+    }
+    return span;
+}
+```
+
+The extra slicing is less readable, so use this workaround only when it measurably improves a hot path.
 
 ## Generic specialization via static abstract members
 
@@ -476,6 +566,8 @@ readonly struct Ops512 : IOps<Vector512<int>>
     public static int Sum(Vector512<int> v) => Vector512.Sum(v);
 }
 ```
+
+With NativeAOT, this technique can increase binary size because each value-type instantiation can generate its own copy of the method.
 
 # ASP.NET Core
 
