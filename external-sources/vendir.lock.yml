@@ -6,27 +6,27 @@ directories:
       sha: d8719df176eb1c0c283d0c2cd8eb3f121fba9735
     path: blazingfastdotnet
   - git:
-      commitTitle: 'Merge pull request #1415 from dotnet/abhitejjohn-fix-gh-aw-action-lock...'
-      sha: 46c206f1c45a25b8925b4b69b1d910138c5d07b2
+      commitTitle: 'Merge pull request #1375 from dotnet/bot/weekly-version-sync...'
+      sha: 399a0f3a87aef59b5ded28454fc600dfbdb533c9
       tags:
-      - skill-validator-nightly-2-g46c206f1
+      - skill-validator-nightly-4-g399a0f3a
     path: dotnet-skills
   - git:
       commitTitle: Add Cursor rules that reference the existing skill docs...
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'fix(astro): stop formatted error stack traces from dropping every
-        other frame (#18914)...'
-      sha: e64e6b98a0a5dc3718563b3b39dc2b0884b405a7
+      commitTitle: 'fix(node): do not echo `//` or backslash paths into `Location`
+        with `trailingSlash: ''never''` (#18921)...'
+      sha: 2cb2de91e69bf2906c711794c6834ccf40292ac6
       tags:
-      - '@astrojs/cloudflare@14.4.10-16-ge64e6b98a0'
+      - '@astrojs/cloudflare@14.4.10-23-g2cb2de91e6'
     path: astro
   - git:
-      commitTitle: 'Update to .NET 11 (Fixes #205) (#208)...'
-      sha: bb2f5426121be844e99a1dc5f786ef9c6fdb15c5
+      commitTitle: AI specs
+      sha: 74d12a533c90594c0ce10db914a99a4bcea37ff4
       tags:
-      - 3.0.0-22-gbb2f542
+      - 3.0.0-23-g74d12a5
     path: roslynk
   path: upstreams
 kind: LockConfig
