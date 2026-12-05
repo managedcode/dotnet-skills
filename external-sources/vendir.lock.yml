@@ -6,21 +6,22 @@ directories:
       sha: d8719df176eb1c0c283d0c2cd8eb3f121fba9735
     path: blazingfastdotnet
   - git:
-      commitTitle: 'Merge pull request #1375 from dotnet/bot/weekly-version-sync...'
-      sha: 399a0f3a87aef59b5ded28454fc600dfbdb533c9
+      commitTitle: Simplify dotnet-test/run-tests trigger and body to reduce routine-coding
+        overhead (#1420)
+      sha: 1f140e794226d096eef7096b87bb28b4269da9a1
       tags:
-      - skill-validator-nightly-4-g399a0f3a
+      - skill-validator-nightly-1-g1f140e79
     path: dotnet-skills
   - git:
       commitTitle: Add Cursor rules that reference the existing skill docs...
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'fix(node): do not echo `//` or backslash paths into `Location`
-        with `trailingSlash: ''never''` (#18921)...'
-      sha: 2cb2de91e69bf2906c711794c6834ccf40292ac6
+      commitTitle: 'fix: match uppercase X-Forwarded-Proto against allowedDomains
+        entries with a port (#18939)'
+      sha: f11a768bf790aff1ea099b579b4321631e7827dd
       tags:
-      - '@astrojs/cloudflare@14.4.10-23-g2cb2de91e6'
+      - '@astrojs/cloudflare@14.4.10-24-gf11a768bf7'
     path: astro
   - git:
       commitTitle: AI specs
