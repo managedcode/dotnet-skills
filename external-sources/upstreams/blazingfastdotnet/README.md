@@ -1,6 +1,8 @@
 # Blazing Fast .NET
 
-Tips & tricks to tune .NET 10.0 - 11.0 workloads for better performance (mostly targeting benchmarks), packaged as a single [`SKILL.md`](SKILL.md) for AI coding agents. It reads fine as a regular doc too.
+<img src="logo.png" alt="Blazing Fast .NET" width="220" />
+
+Tips & tricks to tune .NET 10.0 - 12.0 workloads for better performance, packaged as a single [`SKILL.md`](SKILL.md) for AI coding agents. It reads fine as a regular doc too.
 
 ## Usage
 
@@ -11,6 +13,8 @@ Read https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md an
 improve the performance of this app. Measure a baseline first, profile to find
 the actual bottleneck, apply one change at a time, and keep only changes with a measurable win.
 ```
+
+If your workload is cross-platform, I recommend using Linux with `perf` installed for best profiling results.
 
 > [!NOTE]
 > This is not an official Microsoft guide or documentation. Use at your own discretion and always measure performance changes.

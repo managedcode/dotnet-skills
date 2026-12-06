@@ -2,15 +2,15 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: Document ways to help the JIT optimize...
-      sha: d8719df176eb1c0c283d0c2cd8eb3f121fba9735
+      commitTitle: Merge origin/main into main...
+      sha: f16d260a3effee508f11ac5e9449cfa4619ef592
     path: blazingfastdotnet
   - git:
       commitTitle: Simplify dotnet-test/run-tests trigger and body to reduce routine-coding
         overhead (#1420)
       sha: 1f140e794226d096eef7096b87bb28b4269da9a1
       tags:
-      - skill-validator-nightly-1-g1f140e79
+      - skill-validator-nightly
     path: dotnet-skills
   - git:
       commitTitle: Add Cursor rules that reference the existing skill docs...
