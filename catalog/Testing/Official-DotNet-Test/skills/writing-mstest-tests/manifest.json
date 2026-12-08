@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "category": "Testing",
   "compatibility": "Requires a .NET test project or solution.",
   "package_prefix": "MSTest"
