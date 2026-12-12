@@ -6,21 +6,21 @@ directories:
       sha: f16d260a3effee508f11ac5e9449cfa4619ef592
     path: blazingfastdotnet
   - git:
-      commitTitle: 'Merge pull request #1440 from dotnet/bot/weekly-version-sync...'
-      sha: be664fd4c036057473bf46a31023b243a45e00d4
+      commitTitle: 'Merge pull request #1456 from dotnet/abhitejjohn-weekly-eval-insights-a03...'
+      sha: 11b7f5ffa8d773555ec100c3a615a33aed62af3c
       tags:
-      - skill-validator-nightly-2-gbe664fd4
+      - skill-validator-nightly
     path: dotnet-skills
   - git:
       commitTitle: Add Cursor rules that reference the existing skill docs...
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'chore: update @astrojs/compiler-rs to 0.6.0 and @astrojs/astro2tsx
-        to 0.1.6 (#18973)'
-      sha: 5219908e0f09d31097b98c5952d5b341fe091709
+      commitTitle: 'fix(prefetch): handle null navigator.connection in isSlowConnection
+        (#19014)...'
+      sha: 131575e703d4a4b911e569453babbde7529533a9
       tags:
-      - '@astrojs/cloudflare@14.4.10-31-g5219908e0f'
+      - '@astrojs/cloudflare@15.0.0-5-g131575e703'
     path: astro
   - git:
       commitTitle: AI specs
