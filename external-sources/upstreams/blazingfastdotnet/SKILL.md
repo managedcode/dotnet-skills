@@ -149,6 +149,7 @@ For simple functions, create a self-contained console application that calls the
 - Bounds checks not being elided by the JIT.
 - Redundant computations that the JIT doesn't hoist out of loops or remove through common subexpression elimination (CSE).
 - Store-to-load forwarding stalls, e.g. writing a struct field by field and reading it back with a wider load.
+- Huge methods (giant `switch`, generated code, heavy inlining) running out of JIT-tracked locals (1024 by default, including JIT temps). Locals over the limit are untracked: they stay on the stack and miss most optimizations. Near the limit, the JIT also stops inlining (`too many locals` in inlining-failure events). Disasm shows lots of stack spills. Split the method, or try `DOTNET_JitMaxLocalsToTrack=0x10000` (see the knobs table).
 - Bad data locality causing cache misses.
 - Code alignment noise. Loop or branch placement, Intel JCC erratum - not something we can control, just to keep in mind when analyzing performance variations.
 - GC's alignment is 8 bytes (64-bit), which might not be suitable for SIMD optimizations (e.g. AVX512 might penalize every load/store if misaligned since the cache line is 64 bytes).
@@ -207,6 +208,7 @@ DOTNET_JitDisasmOnlyOptimized=1    # show only Tier-1/FullOpts code
 - Moving rarely taken paths (grow/resize, slow fallback) into a separate method marked with  `[MethodImpl(MethodImplOptions.NoInlining)]` may improve performance (as `List<T>.Add` does with `AddWithResize`), but it may also hinder escape analysis.
 - Don't put too much data into TLS (Thread-Local Storage) - excessive use can lead to increased memory usage and cache pressure, reducing overall performance (there can be a lot of threads, each with its own copy).
 - Consider `CollectionsMarshal.AsSpan(list)` for `List<T>` (there is no `List<T>.AsSpan()`), or `.AsSpan()` on collections that support it, to avoid unnecessary overhead from bound and covariance checks, and to enable span-based algorithms directly on the collection's underlying memory. Don't add or remove list items while the span is in use.
+- Avoid multidimensional arrays (`T[,]`, `T[,,]`): they are poorly optimized by the JIT (e.g. no bounds check elimination). Prefer a flat `T[]` (`data[row * width + col]`) or jagged `T[][]`.
 - Prefer XXH3 via Microsoft's `System.IO.Hashing.XxHash3` for fast fingerprinting of large blobs. Use `XxHash128` when 128-bit fingerprints are needed. For exact deduplication, verify matches byte for byte. Use cryptographic hashes when security requires them. NOTE: Be careful with data that may contain garbage or uninitialized bytes (e.g. arrays of structs with padding).
 - Split without allocating: `foreach (Range r in span.Split(','))` (.NET 9+) or `span.Split(destinationRanges, ',')`, instead of `string.Split` plus `Substring`.
 - Use `System.Threading.Lock` (.NET 9+) rather than `object` for new `lock` targets.
@@ -667,6 +669,7 @@ Most of these knobs are relevant only for server workloads or performance-critic
 | `DOTNET_GCDGen0GrowthPercent` | Effective multiplier `100%` (configuration `0`) | `0xC8` | Scale DATAS's gen0 budget multiplier to 200% of its default. Trades memory for potentially fewer collections. Only relevant with DATAS enabled. |
 | `DOTNET_GCHeapAffinitizeMask`, `DOTNET_GCNoAffinitize` | GC threads affinitized to all cores | A core mask, or `1` | Keep server GC threads on a subset of cores, or let them float, when the process doesn't own the whole machine. |
 | `DOTNET_MaxVectorTBitWidth` | Automatic (`Vector<T>` is at most 256-bit) | `512` | Allow 512-bit `Vector<T>`. Decimal. |
+| `DOTNET_JitMaxLocalsToTrack` | `0x400` | `0x10000` | Raise the JIT's tracked-locals limit for huge methods that hit it (see [Popular low-level problems](#popular-low-level-problems)). Increases JIT time and memory for such methods. NativeAOT: `<IlcArg Include="--codegenopt:JitMaxLocalsToTrack=10000" />` (hex, no `0x` prefix). |
 | `DOTNET_ThreadPool_ForceMinWorkerThreads` | Processor count | e.g. `0x40` | Minimum worker threads created without delay. A stopgap for [thread pool starvation](#thread-pool-starvation) or bursty blocking work. |
 | `DOTNET_TC_CallCountingDelayMs` | `100` ms; longer on a single processor | `0` | Only for short-lived console tools where JIT warmup takes too long: remove the tiering delay while retaining the normal call-count threshold. Can increase compilation work early in execution. |
 | `DOTNET_TieredCompilation` | `1` | `0` | Alternative for short-lived console tools where JIT warmup takes too long: disable tiering and JIT optimized code on first use. Removes tiered warmup but disables dynamic PGO and can increase initial JIT cost. |
