@@ -6,31 +6,27 @@
 
 ## Installation Paths
 
-Use the official upstream install paths and keep the chosen command in `AGENTS.md`:
-
-- preferred when Go is available:
+Record the selected QuickDup version and command in `AGENTS.md`. With Go, install the tagged module and inspect the resulting binary.
 
 ```bash
-go install github.com/asynkron/Asynkron.QuickDup/cmd/quickdup@latest
+go install github.com/asynkron/Asynkron.QuickDup/cmd/quickdup@v0.6.0
+go version -m "$(command -v quickdup)"
 ```
 
-- official macOS/Linux fallback:
+Without Go, download the archive for your OS and architecture from the [v0.6.0 release](https://github.com/asynkron/Asynkron.QuickDup/releases/tag/v0.6.0). Compute its SHA-256 with `shasum -a 256 <archive>` on macOS, `sha256sum <archive>` on Linux, or `Get-FileHash -Algorithm SHA256 <archive>` in PowerShell.
 
-```bash
-curl -sSL https://raw.githubusercontent.com/asynkron/Asynkron.QuickDup/main/install.sh | bash
+Compare the digest for that exact filename against this copy of the release's `checksums.txt`. Stop if it differs or the file is absent.
+
+```text
+fd93e6c44bdf6ae1d4434de0d428dffc63d7aeee5c6837db06a78c592c447295  quickdup_0.6.0_darwin_amd64.tar.gz
+8fa10fed987e3a32c183cc673634e72f46698fe26adb81c568aaf56147c441ec  quickdup_0.6.0_darwin_arm64.tar.gz
+ce758b1b27ea0e02653a429a1c025af221c352d963344c3a3c354bba37c0025e  quickdup_0.6.0_linux_amd64.tar.gz
+a00599ada54df2b3c58f9df2fc0d495ce55d7d65043c4e478d04f77c113d5297  quickdup_0.6.0_linux_arm64.tar.gz
+f44c04ed33d4c026ee6095dd932f20282a22837d3c836442a8659a7cf370430d  quickdup_0.6.0_windows_amd64.tar.gz
+5bacb2e836fca69714e0d86c12022841a72c9b178ef6f5eb9bddd49eb2fbbeda  quickdup_0.6.0_windows_arm64.tar.gz
 ```
 
-- official Windows fallback:
-
-```powershell
-iwr -useb https://raw.githubusercontent.com/asynkron/Asynkron.QuickDup/main/install.ps1 | iex
-```
-
-Verify the CLI after installation:
-
-```bash
-quickdup -h
-```
+After verification, extract the binary into a directory on your user PATH. Run `quickdup -h` to confirm that the CLI resolves.
 
 ## Good Default Scan Commands
 

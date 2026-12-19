@@ -51,14 +51,16 @@ compatibility: "Requires an MCP-capable .NET agent/app or repo with a browser-de
 
 ## Install And Configure
 
-Use the same JSON MCP server block in whatever .NET agent/app host you use:
+All launch examples pin [Chrome DevTools MCP 1.17.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.17.0). Review release changes and update every example together when upgrading.
+
+Use this JSON MCP server block in your .NET host.
 
 ```json
 {
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"]
+      "args": ["-y", "chrome-devtools-mcp@1.17.0"]
     }
   }
 }
@@ -71,7 +73,7 @@ Common variants:
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--slim", "--headless"]
+      "args": ["-y", "chrome-devtools-mcp@1.17.0", "--slim", "--headless"]
     }
   }
 }
@@ -82,7 +84,7 @@ Common variants:
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", "http://127.0.0.1:9222"]
+      "args": ["-y", "chrome-devtools-mcp@1.17.0", "--browserUrl", "http://127.0.0.1:9222"]
     }
   }
 }
@@ -91,7 +93,7 @@ Common variants:
 For Codex CLI, the upstream repo documents:
 
 ```bash
-codex mcp add chrome-devtools -- npx chrome-devtools-mcp@latest
+codex mcp add chrome-devtools -- npx chrome-devtools-mcp@1.17.0
 ```
 
 ### Useful Flags
@@ -160,7 +162,7 @@ flowchart LR
 
 ## Validate
 
-- `npx -y chrome-devtools-mcp@latest --help` prints the expected flags on the current host
+- `npx -y chrome-devtools-mcp@1.17.0 --help` prints the expected flags on the current host
 - the MCP client can list the server and open a page in the target browser
 - the agent can capture at least one screenshot or console/network observation from the real app
 - the chosen mode matches the task: `--slim` for quick browser checks, full mode for debugging and performance

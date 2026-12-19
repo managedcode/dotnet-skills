@@ -65,10 +65,8 @@ If `QuickDup` is not available yet:
    - `command -v quickdup`
    - `go version`
    - `rg --files -g '.quickdup/ignore.json' -g '.quickdup/results.json'`
-2. Choose the install path deliberately:
-   - preferred when Go is available: `go install github.com/asynkron/Asynkron.QuickDup/cmd/quickdup@latest`
-   - official macOS/Linux fallback: `curl -sSL https://raw.githubusercontent.com/asynkron/Asynkron.QuickDup/main/install.sh | bash`
-   - official Windows fallback: `iwr -useb https://raw.githubusercontent.com/asynkron/Asynkron.QuickDup/main/install.ps1 | iex`
+2. Install QuickDup v0.6.0 with `go install github.com/asynkron/Asynkron.QuickDup/cmd/quickdup@v0.6.0`.
+   - Without Go, download the matching [v0.6.0 archive](https://github.com/asynkron/Asynkron.QuickDup/releases/tag/v0.6.0) and verify its SHA-256 against the [pinned checksums](references/quickdup.md#installation-paths) before extraction. Stop on a mismatch.
 3. Verify the installed CLI resolves correctly:
    - `quickdup -h`
 4. Record exact duplication commands in `AGENTS.md`, for example:
