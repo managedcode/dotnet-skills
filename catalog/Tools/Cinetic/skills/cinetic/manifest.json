@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0+source.3bec986d1a34e3ae",
+  "version": "3.0.0+source.b06f7074c1a5ac62",
   "category": "Desktop",
   "compatibility": "The Remotion 4 kit requires Node.js 22+, FFmpeg 6+ and Chromium.",
   "packages": [

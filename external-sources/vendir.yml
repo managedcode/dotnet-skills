@@ -66,6 +66,8 @@ directories:
           - plugin.json
           - LICENSE
           - skills/**/*
+        excludePaths:
+          - skills/cinetic/kit/package-lock.json
       - path: agent-qa
         git:
           url: https://github.com/vostride/agent-qa

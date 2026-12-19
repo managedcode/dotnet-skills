@@ -644,6 +644,27 @@ def expand_plugin_entries(plugin_dir: Path, entries: object, *, pattern: str, en
     return unique_paths
 
 
+def apply_npm_lock(skill_dir: Path, policy: dict, lock_path: Path) -> None:
+    """Apply reviewed dependency changes without overwriting new upstream scripts or metadata."""
+    relative = Path(policy["directory"])
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("npmLock directory must stay inside the skill")
+    manifest = skill_dir / relative / "package.json"
+    package = load_json(manifest)
+    locked = load_json(lock_path)["packages"][""]
+    for name, previous in policy["upstreamVersions"].items():
+        target = locked["dependencies"][name]
+        if package["dependencies"].get(name) not in (previous, target):
+            raise ValueError(f"Review the npm lock for {manifest}: upstream changed {name}")
+        package["dependencies"][name] = target
+    for field in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+        if package.get(field, {}) != locked.get(field, {}):
+            raise ValueError(f"Review the npm lock for {manifest}: upstream changed {field}")
+    package.setdefault("overrides", {}).update(policy["overrides"])
+    manifest.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    shutil.copy2(lock_path, manifest.with_name("package-lock.json"))
+
+
 def import_source(config_path: Path, config: dict) -> dict[str, int]:
     validate_config(config_path, config)
 
@@ -737,6 +758,9 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
                     upstream_skill_dir, local_skill_dir, skip_names={"SKILL.md"}, include_names=include_names,
                 )
                 shutil.copy2(upstream_skill_md, local_skill_dir / "SKILL.md")
+                npm_lock = config.get("npmLock")
+                if npm_lock and npm_lock["skill"] == skill_name:
+                    apply_npm_lock(local_skill_dir, npm_lock, config_path.with_suffix("") / "package-lock.json")
                 if config.get("licenseFile"):
                     license_path = plugin_root / str(config["licenseFile"])
                     shutil.copy2(license_path, local_skill_dir / license_path.name)

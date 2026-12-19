@@ -5,6 +5,21 @@
   "docsBase": "https://github.com/Leonxlnx/cinetic/tree/main/skills",
   "docsRoot": "https://github.com/Leonxlnx/cinetic",
   "fingerprintSkills": true,
+  "npmLock": {
+    "skill": "cinetic",
+    "directory": "kit",
+    "upstreamVersions": {
+      "@remotion/cli": "4.0.545",
+      "@remotion/layout-utils": "4.0.545",
+      "@remotion/motion-blur": "4.0.545",
+      "@remotion/noise": "4.0.545",
+      "@remotion/paths": "4.0.545",
+      "@remotion/shapes": "4.0.545",
+      "@remotion/three": "4.0.545",
+      "remotion": "4.0.545"
+    },
+    "overrides": {"semver": "7.8.6", "cross-spawn": "7.1.2", "ws": "8.23.0"}
+  },
   "titlePrefix": "Cinetic",
   "managedPackagePrefix": "Cinetic",
   "pluginDefaults": {

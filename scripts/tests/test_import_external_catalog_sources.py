@@ -338,6 +338,28 @@ description: A portable skill.
                         self.assertEqual({name}, {key for key in initial if updated[key] != initial[key]})
                         initial = updated
 
+    def test_npm_lock_keeps_upstream_scripts_and_detects_dependency_drift(self) -> None:
+        policy = IMPORTER.load_json(IMPORTER.CONFIG_ROOT / "cinetic.json")["npmLock"]
+        lock = IMPORTER.CONFIG_ROOT / "cinetic/package-lock.json"
+        source = REPO_ROOT / "external-sources/upstreams/cinetic/skills/cinetic/kit/package.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            skill = Path(temporary)
+            manifest = skill / "kit/package.json"
+            manifest.parent.mkdir()
+            package = IMPORTER.load_json(source)
+            package["scripts"]["custom"] = "echo example"
+            manifest.write_text(json.dumps(package))
+            IMPORTER.apply_npm_lock(skill, policy, lock)
+            imported = IMPORTER.load_json(manifest)
+            self.assertEqual(package["scripts"], imported["scripts"])
+            self.assertEqual(policy["overrides"], imported["overrides"])
+            self.assertEqual(1, len({imported["dependencies"][name] for name in policy["upstreamVersions"]}))
+            self.assertEqual(lock.read_bytes(), manifest.with_name("package-lock.json").read_bytes())
+            package["dependencies"]["remotion"] = "5.0.0"
+            manifest.write_text(json.dumps(package))
+            with self.assertRaisesRegex(ValueError, "upstream changed remotion"):
+                IMPORTER.apply_npm_lock(skill, policy, lock)
+
     def test_implicit_plugin_skills_exclude_nested_fixtures_and_respect_explicit_empty_list(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
