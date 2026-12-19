@@ -55,6 +55,9 @@ jobs:
       - name: Run automation regression tests
         run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
 
+      - name: Test catalog links
+        run: node --test scripts/tests/site.test.mjs
+
       - name: Validate external catalog source config
         run: python3 scripts/import_external_catalog_sources.py --validate-config
 

@@ -91,9 +91,31 @@
     return Boolean(interactive && interactive !== container && container.contains(interactive));
   }
 
+  function catalogUrl(value, local = false) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+      const url = new URL(value, window.location.href);
+      if (url.username || url.password) return null;
+      if (local && url.origin !== window.location.origin) return null;
+      if (url.protocol === "https:" || (local && url.protocol === "http:")) {
+        return url.href;
+      }
+    } catch {
+      // Ignore malformed links from the catalog.
+    }
+    return null;
+  }
+
+  function setCatalogLink(link, value, local = false) {
+    const href = catalogUrl(value, local);
+    link.hidden = !href;
+    if (href) link.href = href;
+    else link.removeAttribute("href");
+  }
+
   function initCardLinks() {
     document.querySelectorAll("[data-card-href]").forEach((card) => {
-      const href = card.dataset.cardHref;
+      const href = catalogUrl(card.dataset.cardHref, true);
       if (!href) {
         return;
       }
@@ -259,8 +281,8 @@
       document.getElementById("skill-modal-description").textContent = skill.description;
       document.getElementById("skill-modal-compatibility").textContent = skill.compatibility || "Works with current .NET projects.";
       document.getElementById("skill-modal-command").textContent = skill.installCommand;
-      sourceLink.href = skill.sourceUrl;
-      pageLink.href = skill.detailUrl;
+      setCatalogLink(sourceLink, skill.sourceUrl);
+      setCatalogLink(pageLink, skill.detailUrl, true);
       const upstreamCard = document.getElementById("skill-modal-upstream");
       const upstreamLinks = document.getElementById("skill-modal-upstream-links");
       upstreamLinks.replaceChildren();
@@ -268,7 +290,9 @@
         const link = document.createElement("a");
         link.className = "pill-link";
         link.textContent = label;
-        link.href = url;
+        const href = catalogUrl(url);
+        if (!href) continue;
+        link.href = href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         upstreamLinks.append(link);

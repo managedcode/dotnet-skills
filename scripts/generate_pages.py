@@ -2642,8 +2642,8 @@ def write_page(path: str, html_output: str) -> None:
 
 def maybe_write_cname(site_url: str) -> None:
     """Emit a CNAME file when the site uses a custom domain."""
-    host = urlparse(site_url).netloc
-    if host and not host.endswith("github.io"):
+    host = (urlparse(site_url).hostname or "").rstrip(".")
+    if host and host != "github.io" and not host.endswith(".github.io"):
         CNAME_PATH.write_text(host + "\n", encoding="utf-8")
 
 

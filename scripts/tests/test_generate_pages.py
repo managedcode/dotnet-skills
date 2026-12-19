@@ -3,10 +3,23 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import generate_pages
+
+
+class CustomDomainTests(unittest.TestCase):
+    def test_only_github_pages_hosts_skip_cname(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            cname = Path(directory) / "CNAME"
+            with patch.object(generate_pages, "CNAME_PATH", cname):
+                for url in ("https://github.io/", "https://ManagedCode.GitHub.io.:443/skills/"):
+                    generate_pages.maybe_write_cname(url)
+                    self.assertFalse(cname.exists())
+                generate_pages.maybe_write_cname("https://skills-notgithub.io:443/")
+                self.assertEqual("skills-notgithub.io\n", cname.read_text())
 
 
 class UpstreamRepositoryRenderingTests(unittest.TestCase):
