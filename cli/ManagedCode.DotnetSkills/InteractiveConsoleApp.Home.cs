@@ -89,7 +89,7 @@ internal sealed partial class InteractiveConsoleApp
             panel.AddControl(new MarkupControl(new List<string>
             {
                 installed.Count == 0
-                    ? "[grey50]No .NET or browser UI signals found here, and nothing installed yet.[/]"
+                    ? "[grey50]No .NET, npm or browser UI signals found here, and nothing installed yet.[/]"
                     : $"[grey50]No signals found here.[/] [grey]{installed.Count}[/] [grey50]skill(s) installed in this target.[/]",
             }));
             return;

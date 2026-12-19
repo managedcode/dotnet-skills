@@ -309,4 +309,41 @@ public sealed class ProjectSkillRecommenderTests
 
         Assert.DoesNotContain("playwright-visual-testing", recommendations);
     }
+
+    [Fact]
+    public void NpmMediaSignalsWorkWithoutDotNetOrBrowserAndIgnoreInstalledKits()
+    {
+        using var project = new TemporaryDirectory();
+        var manifest = Path.Combine(project.Path, "package.json");
+        File.WriteAllText(manifest, """
+            {"dependencies":{"remotion":"4.0.550"},"devDependencies":{"ffmpeg-skill":"4.40.43","xunit":"1"}}
+            """);
+        var catalog = TestCatalog.Load();
+        var scan = new ProjectSkillRecommender(catalog).Analyze(project.Path);
+        var selected = scan.Recommendations.Where(r => r.IsAutoInstallCandidate).Select(r => r.Skill).ToArray();
+        Assert.Equal(["cinetic", "ffmpeg-skill"], selected.Select(skill => skill.Name).ToArray());
+        var layout = SkillInstallTarget.Resolve(null, AgentPlatform.Agents, InstallScope.Project, project.Path);
+        var installer = new SkillInstaller(catalog);
+        var service = new ProjectSkillAutoSyncService(catalog);
+        var plan = service.BuildPlan(project.Path, layout, installer, prune: false);
+        installer.Install(plan.DesiredSkills, layout, force: false);
+        service.SaveState(layout, plan);
+
+        File.WriteAllText(manifest, """{"dependencies":{}}""");
+        var stale = service.BuildPlan(project.Path, layout, installer, prune: true);
+        Assert.Empty(stale.DesiredSkills);
+        Assert.Equal(1, stale.ScanResult.FrontendManifestCount);
+        Assert.Equal(["cinetic", "ffmpeg-skill"], stale.SkillsToRemove.Select(skill => skill.Name).ToArray());
+    }
+
+    [Fact]
+    public void NuGetPackagesCannotMatchNpmSkills()
+    {
+        using var project = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(project.Path, "Example.csproj"), """
+            <Project><ItemGroup><PackageReference Include="Remotion" Version="1.0.0" /></ItemGroup></Project>
+            """);
+        var scan = new ProjectSkillRecommender(TestCatalog.Load()).Analyze(project.Path);
+        Assert.DoesNotContain(scan.Recommendations, item => item.Skill.Name == "cinetic");
+    }
 }

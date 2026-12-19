@@ -2983,7 +2983,7 @@ internal sealed partial class InteractiveConsoleApp
             ("Launch", ToolIdentity.DisplayCommand, "Open the interactive control center"),
             ("Help", $"{ToolIdentity.DisplayCommand} help", "Show direct command reference"),
             ("Version", $"{ToolIdentity.DisplayCommand} version", "Show version and update status"),
-            ("Packages", $"{ToolIdentity.SkillsDisplayCommand} install --auto", "Use NuGet package signals to route into canonical skills"),
+            ("Packages", $"{ToolIdentity.SkillsDisplayCommand} install --auto", "Match NuGet and npm packages to skills"),
             ("Bundles", $"{ToolIdentity.SkillsDisplayCommand} bundle list", "List focused install bundles"),
             ("Collections", $"{ToolIdentity.SkillsDisplayCommand} list --available-only", "Expand Collection -> Lane -> Skill inventory"),
             ("Skills", $"{ToolIdentity.SkillsDisplayCommand} install aspire", "Install or inspect one skill by alias"),

@@ -96,6 +96,7 @@ internal sealed class SkillCatalogPackage
                 Path = skill.Path,
                 TokenCount = tokenCount,
                 Packages = [.. skill.Packages],
+                PackageEcosystem = skill.PackageEcosystem,
                 PackagePrefix = skill.PackagePrefix,
                 Links = skill.Links,
             };
@@ -234,6 +235,9 @@ internal sealed class SkillEntry
 
     [JsonPropertyName("packages")]
     public List<string> Packages { get; init; } = [];
+
+    [JsonPropertyName("package_ecosystem")]
+    public string PackageEcosystem { get; init; } = "nuget";
 
     [JsonPropertyName("package_prefix")]
     public string PackagePrefix { get; init; } = string.Empty;

@@ -19,7 +19,9 @@ public sealed class SkillCatalogPackageTests
 
         if (valid)
         {
-            Assert.Equal("example", Assert.Single(SkillCatalogPackage.LoadFromDirectory(new DirectoryInfo(directory.Path), "test", "test").Skills).Name);
+            var entry = Assert.Single(SkillCatalogPackage.LoadFromDirectory(new DirectoryInfo(directory.Path), "test", "test").Skills);
+            Assert.Equal("example", entry.Name);
+            Assert.Equal(ecosystem, entry.PackageEcosystem);
         }
         else
         {

@@ -420,7 +420,7 @@ internal sealed partial class InteractiveConsoleApp
             .ToArray();
         var installable = newSkills.Concat(outdatedSkills).ToArray();
 
-        // Stale auto-managed skills: ones this tool installed from a NuGet signal that has since
+        // Stale auto-managed skills: ones this tool installed from a project signal that has since
         // disappeared from the project. The CLI reconciles them with `install --auto --prune`;
         // without this the shell can only ever add, so a project that drops a dependency keeps
         // its skill forever and the user has to leave the TUI to clean up.
@@ -475,7 +475,7 @@ internal sealed partial class InteractiveConsoleApp
 
         if (scan.Recommendations.Count == 0)
         {
-            AddEmptyState(panel, "No package or framework signals matched the catalog. Start with the [green]dotnet[/] and [green]modern-csharp[/] skills from the Skills page.");
+            AddEmptyState(panel, "No package or framework signals matched the catalog. Browse Skills to choose individual skills.");
             return;
         }
 
@@ -831,7 +831,7 @@ internal sealed partial class InteractiveConsoleApp
             "[grey]Skills / Installed[/] [grey50]browse, install, update, remove catalog skills[/]",
             "[grey]Collections / Bundles / Packages[/] [grey50]install grouped surfaces[/]",
             "[grey]Agents[/] [grey50]install orchestration agents into shared or platform directories[/]",
-            "[grey]Project[/] [grey50]scan .NET and browser UI signals and install recommended skills[/]",
+            "[grey]Project[/] [grey50]scan .NET, npm and browser UI signals and install recommended skills[/]",
             "[grey]Analysis[/] [grey50]collection sizes, heaviest skills, package signals[/]");
 
         AddInfoBlock(panel, "notes",

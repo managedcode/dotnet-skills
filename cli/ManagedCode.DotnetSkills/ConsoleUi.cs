@@ -581,7 +581,7 @@ internal static class ConsoleUi
         Section("Catalog");
         Cmd($"{ToolIdentity.SkillsDisplayCommand} list", "Inventory with scope comparison");
         Cmd($"{ToolIdentity.SkillsDisplayCommand} bundle list", "Focused bundles by collection and workflow");
-        Cmd($"{ToolIdentity.SkillsDisplayCommand} recommend", "Scan .NET and browser UI signals");
+        Cmd($"{ToolIdentity.SkillsDisplayCommand} recommend", "Scan .NET, npm and browser UI signals");
         Cmd($"{ToolIdentity.SkillsDisplayCommand} catalog tokens --catalog-root .", "Export per-skill token counts as JSON");
 
         Section("Install");
@@ -958,7 +958,7 @@ internal static class ConsoleUi
         }
 
         lines.Add($"[green]dotnet skills install --auto[/] [dim]project-driven sync[/]");
-        lines.Add($"[green]dotnet skills recommend[/] [dim]scan .NET and browser UI signals[/]");
+        lines.Add($"[green]dotnet skills recommend[/] [dim]scan .NET, npm and browser UI signals[/]");
 
         var alternateScope = scopeInventory.FirstOrDefault(row => row.Scope != layout.Scope);
         if (alternateScope is not null)

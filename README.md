@@ -82,7 +82,7 @@ agents install router --auto                # same agent install flow without th
 | `dotnet skills bundle list` | Show the focused bundles that expand into related skills by collection or workflow |
 | `dotnet skills recommend` | Scan local `*.csproj`, `package.json`, and browser UI files, propose relevant skills, and let you decide what to install |
 | `dotnet skills install --auto` | Inspect local `*.csproj`, `package.json`, and browser UI files, detect strong project signals, and install matching skills automatically |
-| `dotnet skills install --auto --prune` | Remove stale auto-managed skills that no longer match the current project's NuGet packages or app-model signals |
+| `dotnet skills install --auto --prune` | Remove stale auto-managed skills that no longer match the current project's NuGet, npm or app-model signals |
 | `dotnet skills install <skill...>` | Install one or more skills |
 | `dotnet skills install bundle <bundle...>` | Install one or more focused bundles such as `quality`, `frontend-quality`, or `orleans` |
 | `dotnet skills catalog tokens --catalog-root .` | Export the tokenizer model name plus per-skill token counts as JSON |
@@ -112,9 +112,9 @@ The [public catalog](https://skills.managed-code.com/) is the canonical browse s
 
 `dotnet skills bundle list` shows the ready-made focused bundles. Bundle installs are bulk shortcuts for related skill sets, so `dotnet skills install bundle quality`, `dotnet skills install bundle frontend-quality`, or `dotnet skills install bundle orleans` install every skill mapped to that focused bundle in one pass. MCAF is one opt-in governance skill and installs directly with `dotnet skills install mcaf`.
 
-`dotnet skills install --auto` inspects local `*.csproj`, `package.json`, and browser UI files, detects NuGet packages plus strong .NET and frontend framework signals, and installs the matching skills for that project automatically. Add `dotnet skills install --auto --prune` when you also want to remove stale auto-managed skills that no longer match the current project. Protected diagnostic skills and `graphify-dotnet` are not pruned.
+`dotnet skills install --auto` inspects local `*.csproj`, `package.json`, and browser UI files, matches NuGet and npm packages separately and detects .NET and frontend framework signals, and installs the matching skills for that project automatically. Add `dotnet skills install --auto --prune` when you also want to remove stale auto-managed skills that no longer match the current project. Protected diagnostic skills and `graphify-dotnet` are not pruned.
 
-`dotnet skills recommend` is a scan-only command: it inspects local .NET projects plus Astro, React, Blazor, and other browser UI signals, proposes a skill list, and prints the install command you can run if you agree with the recommendations. It does not install anything automatically.
+`dotnet skills recommend` is a scan-only command: it inspects local .NET projects, npm dependencies, Astro, React, Blazor, and other browser UI signals, proposes a skill list, and prints the install command you can run if you agree with the recommendations. It does not install anything automatically.
 
 The bare `dotnet skills` usage view and `help` path also perform the automatic self-update check, so an outdated tool still tells you to upgrade before it renders the command table.
 
@@ -303,6 +303,8 @@ Roslynk is imported verbatim from its [official skill tree](https://github.com/m
 Blazing Fast .NET is imported verbatim from [EgorBo/BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet), pinned through vendir and refreshed nightly. Install its performance-tuning guidance with `dotnet skills install blazing-fast-dotnet`; browse it under `Diagnostics & Metrics -> Performance`. Its upstream notes target measured tuning experiments for .NET 10 and 11.
 
 Under **Desktop & UI → Media**, use `ffmpeg-skill` to edit existing footage, `cinetic-studio` for new motion design projects, and `cinetic` for the Remotion kit. The nightly import tracks each skill's files independently, including scripts, templates and assets. After a catalog release, update installed copies in the same target with `dotnet skills update`.
+
+`dotnet skills install --auto` detects `remotion` and `ffmpeg-skill` in a project’s `package.json`, even without a .NET project. Install `cinetic-studio` explicitly when you need the standalone studio tools. The scanner ignores templates inside installed skills.
 
 ```bash
 dotnet skills install ffmpeg-skill cinetic cinetic-studio

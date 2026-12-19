@@ -37,9 +37,9 @@ internal sealed class ProjectSkillRecommender(SkillCatalogPackage catalog)
             .ToArray();
 
         var inventory = ProjectInventory.Load(projectFiles, discoveredFiles);
-        if (projectFiles.Length == 0 && !inventory.HasBrowserUi)
+        if (projectFiles.Length == 0 && !inventory.HasBrowserUi && inventory.FrontendManifestCount == 0)
         {
-            throw new InvalidOperationException($"No .csproj files or supported browser UI project signals were found under {rootPath}");
+            throw new InvalidOperationException($"No .csproj files, package.json manifests or supported browser UI project signals were found under {rootPath}");
         }
 
         var recommendations = BuildRecommendations(rootPath, projectFiles.Length, inventory);
@@ -184,7 +184,9 @@ internal sealed class ProjectSkillRecommender(SkillCatalogPackage catalog)
             {
                 var directoryInfo = new DirectoryInfo(directory);
                 if (IgnoredDirectoryNames.Contains(directoryInfo.Name)
-                    || directoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                    || directoryInfo.Attributes.HasFlag(FileAttributes.ReparsePoint)
+                    // Installed skills can contain entire sample projects, including package.json.
+                    || File.Exists(Path.Combine(directory, "SKILL.md")))
                 {
                     continue;
                 }
@@ -260,7 +262,7 @@ internal sealed class ProjectSkillRecommender(SkillCatalogPackage catalog)
     {
         foreach (var skill in catalog.Skills)
         {
-            if (!string.IsNullOrWhiteSpace(skill.PackagePrefix) && inventory.HasPackagePrefix(skill.PackagePrefix))
+            if (!string.IsNullOrWhiteSpace(skill.PackagePrefix) && inventory.HasPackagePrefix(skill.PackagePrefix, skill.PackageEcosystem))
             {
                 Add(
                     skill.Name,
@@ -274,7 +276,7 @@ internal sealed class ProjectSkillRecommender(SkillCatalogPackage catalog)
 
             foreach (var packageId in skill.Packages)
             {
-                if (!inventory.HasPackage(packageId))
+                if (!inventory.HasPackage(packageId, skill.PackageEcosystem))
                 {
                     continue;
                 }
@@ -390,6 +392,7 @@ internal sealed class ProjectInventory
 
     private readonly HashSet<string> sdks = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> packageIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> npmPackageIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> targetFrameworks = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> frontendFrameworks = new(StringComparer.OrdinalIgnoreCase);
 
@@ -415,9 +418,12 @@ internal sealed class ProjectInventory
 
     public IReadOnlyCollection<string> FrontendFrameworks => frontendFrameworks;
 
-    public bool HasPackage(string packageId) => packageIds.Contains(packageId);
+    private HashSet<string> PackagesFor(string ecosystem) => ecosystem == "npm" ? npmPackageIds : packageIds;
 
-    public bool HasPackagePrefix(string packagePrefix) => packageIds.Any(package => package.StartsWith(packagePrefix, StringComparison.OrdinalIgnoreCase));
+    public bool HasPackage(string packageId, string ecosystem = "nuget") => PackagesFor(ecosystem).Contains(packageId);
+
+    public bool HasPackagePrefix(string packagePrefix, string ecosystem = "nuget") =>
+        PackagesFor(ecosystem).Any(package => package.StartsWith(packagePrefix, StringComparison.OrdinalIgnoreCase));
 
     public bool HasSdk(string sdkName) => sdks.Contains(sdkName);
 
@@ -509,7 +515,6 @@ internal sealed class ProjectInventory
             var fileName = Path.GetFileName(filePath);
             if (fileName.Equals("package.json", StringComparison.OrdinalIgnoreCase))
             {
-                FrontendManifestCount++;
                 ScanPackageManifest(filePath);
                 continue;
             }
@@ -559,6 +564,7 @@ internal sealed class ProjectInventory
                 return;
             }
 
+            FrontendManifestCount++;
             if (root.TryGetProperty("name", out var nameElement)
                 && nameElement.ValueKind == JsonValueKind.String
                 && string.Equals(nameElement.GetString(), "astro", StringComparison.OrdinalIgnoreCase))
@@ -576,6 +582,7 @@ internal sealed class ProjectInventory
 
                 foreach (var dependency in property.Value.EnumerateObject())
                 {
+                    npmPackageIds.Add(dependency.Name);
                     if (BrowserPackageFrameworks.TryGetValue(dependency.Name, out var framework))
                     {
                         frontendFrameworks.Add(framework);

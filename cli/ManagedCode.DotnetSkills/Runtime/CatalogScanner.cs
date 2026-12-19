@@ -263,6 +263,7 @@ internal static class CatalogScanner
                             Path = BuildRelativePath(rootDirectory, skillDirectory),
                             TokenCount = SkillTokenCounter.CountTokens(skillPath),
                             Packages = manifestSkillMetadata.Packages,
+                            PackageEcosystem = manifestSkillMetadata.PackageEcosystem,
                             PackagePrefix = manifestSkillMetadata.PackagePrefix,
                             Links = packageLinks,
                         });
@@ -422,7 +423,8 @@ internal static class CatalogScanner
             category,
             manifest.Compatibility.Trim(),
             [.. manifest.Packages.Select(package => package.Trim())],
-            manifest.PackagePrefix.Trim());
+            manifest.PackagePrefix.Trim(),
+            manifest.PackageEcosystem);
     }
 
     private static AgentManifestMetadata ReadAgentManifestMetadata(FileInfo? manifestPath, EntityManifest manifest)
@@ -936,7 +938,7 @@ internal sealed class EntityManifest
     public Dictionary<string, JsonElement>? AdditionalData { get; init; }
 }
 
-internal sealed record SkillManifestMetadata(string Version, string Category, string Compatibility, List<string> Packages, string PackagePrefix)
+internal sealed record SkillManifestMetadata(string Version, string Category, string Compatibility, List<string> Packages, string PackagePrefix, string PackageEcosystem)
 {
 }
 
