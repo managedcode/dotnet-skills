@@ -2,8 +2,8 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: Merge origin/main into main...
-      sha: f16d260a3effee508f11ac5e9449cfa4619ef592
+      commitTitle: Add note to avoid multidimensional arrays...
+      sha: 58c726be7d60a73289ea606a24cd6b60ba963185
     path: blazingfastdotnet
   - git:
       commitTitle: 'Merge pull request #1331 from dotnet/abhitejjohn/pr-1088-eval-mirror...'
@@ -16,17 +16,18 @@ directories:
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'chore: update @astrojs/compiler-rs to 0.6.0 and @astrojs/astro2tsx
-        to 0.1.6 (#18973)'
-      sha: 5219908e0f09d31097b98c5952d5b341fe091709
+      commitTitle: Keep dev CSS collection from re-transforming invalidated modules,
+        so pages don't keep stale collection entries (#19119)...
+      sha: a41bed2d5dc202a17f3b8766083438bf0ee01e44
       tags:
-      - '@astrojs/cloudflare@14.4.10-31-g5219908e0f'
+      - '@astrojs/node@11.2.1-37-ga41bed2d5d'
     path: astro
   - git:
-      commitTitle: AI specs
-      sha: 74d12a533c90594c0ce10db914a99a4bcea37ff4
+      commitTitle: 'Move the compiler-argument-cache reason tag key into ActivityTags.Load
+        (Fixes #226)...'
+      sha: 3373dce0e6d32853dfbb1ac395cd5c450f89f3ce
       tags:
-      - 3.0.0-23-g74d12a5
+      - 3.0.0-27-g3373dce
     path: roslynk
   - git:
       commitTitle: 'chore(release): bump version to 4.40.43 [skip ci]'
