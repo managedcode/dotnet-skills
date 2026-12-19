@@ -66,3 +66,12 @@ directories:
           - plugin.json
           - LICENSE
           - skills/**/*
+      - path: agent-qa
+        git:
+          url: https://github.com/vostride/agent-qa
+          ref: origin/main
+        includePaths:
+          - skills/**/*
+          - packages/cli/package.json
+          - LICENSE.md
+          - NOTICE.md

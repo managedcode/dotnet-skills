@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/dotnet-skills?logo=nuget&label=nuget)](https://www.nuget.org/packages/dotnet-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-188-blue)](https://skills.managed-code.com/skills/)
+[![Skills](https://img.shields.io/badge/skills-192-blue)](https://skills.managed-code.com/skills/)
 [![.NET](https://img.shields.io/badge/.NET-10+-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 
 **Stop explaining .NET to your AI. Start building.**
@@ -10,7 +10,7 @@
 We've all been there: asking Claude to use Entity Framework, only to get EF6 patterns in a .NET 8 project. Explaining to Copilot that Blazor Server and Blazor WebAssembly aren't the same thing. Watching Codex generate `Startup.cs` for a Minimal API project.
 
 <!-- BEGIN CATALOG SUMMARY -->
-This catalog fixes that. **188 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
+This catalog fixes that. **192 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
 <!-- END CATALOG SUMMARY -->
 
 **[Browse the complete catalog on skills.managed-code.com →](https://skills.managed-code.com/skills/)**
@@ -417,6 +417,7 @@ This catalog builds on the work of many open-source projects and their authors:
 | [webgpu-claude-skill](https://github.com/dgreenheck/webgpu-claude-skill) | Dan Greenheck | Three.js WebGPU and TSL skill vendir-imported with pinned source and upstream-change tracking |
 | [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet) | Egor Bogatov | .NET performance tuning skill imported verbatim with pinned source and nightly refresh |
 | [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | kajisho5 | Local video and audio editing with FFmpeg |
+| [agent-qa](https://github.com/vostride/agent-qa) | Pranshu Chittora | UI test authoring, debugging, knowledge and triage |
 | [Cinetic](https://github.com/Leonxlnx/cinetic) | Leonxlnx | Cinetic Studio and the Remotion kit |
 | [Roslynk](https://github.com/mrpmorris/Roslynk) | Peter Morris | Roslyn MCP semantic-navigation and diagnostics skill imported verbatim with pinned source and upstream-change tracking |
 | [Agent Skills Standard](https://agentskills.io) | Anthropic | Open specification for portable agent skill packages |

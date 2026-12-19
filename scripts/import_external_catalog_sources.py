@@ -740,6 +740,9 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
                 if config.get("licenseFile"):
                     license_path = plugin_root / str(config["licenseFile"])
                     shutil.copy2(license_path, local_skill_dir / license_path.name)
+                    notice = license_path.with_name("NOTICE.md")
+                    if notice.is_file() and not (local_skill_dir / notice.name).exists():
+                        shutil.copy2(notice, local_skill_dir / notice.name)
 
                 manifest = resolve_skill_manifest(plugin_policy, skill_name, normalize_text(plugin_manifest["version"]))
                 if config.get("fingerprintSkills"):

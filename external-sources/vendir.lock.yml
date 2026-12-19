@@ -41,5 +41,12 @@ directories:
       tags:
       - v3.0.0-2-g3f7836b
     path: cinetic
+  - git:
+      commitTitle: 'docs: the package rules say what a bound, a page''s resize and
+        a read''s echo now are...'
+      sha: 3b0776b0c7416864795a928780129db13a1c0b77
+      tags:
+      - v0.3.15-344-g3b0776b0c
+    path: agent-qa
   path: upstreams
 kind: LockConfig
