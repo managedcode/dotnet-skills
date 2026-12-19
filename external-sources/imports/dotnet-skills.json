@@ -106,10 +106,6 @@
         }
       }
     },
-    "dotnet-experimental": {
-      "category": "Testing",
-      "compatibility": "Requires a .NET repository where experimental upstream dotnet/skills guidance is acceptable."
-    },
     "dotnet-maui": {
       "type": "Frameworks",
       "package": "Official-DotNet-MAUI",
@@ -136,17 +132,14 @@
       "category": "Testing",
       "compatibility": "Requires a .NET test project or solution.",
       "skillOverrides": {
-        "coverage-analysis": {
+        "dotnet-test-runner": {
           "packages": [
             "coverlet.collector",
             "coverlet.msbuild"
           ]
         },
-        "writing-mstest-tests": {
+        "test-authoring": {
           "package_prefix": "MSTest"
-        },
-        "migrate-static-to-wrapper": {
-          "category": "Migration"
         }
       }
     },

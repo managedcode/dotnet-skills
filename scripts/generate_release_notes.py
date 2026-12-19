@@ -31,9 +31,9 @@ def run(command: list[str], *, cwd: Path = REPO_ROOT) -> str:
 def load_git_commits(previous_tag: str | None, target_commit: str) -> list[dict[str, str]]:
     if previous_tag:
         revision_range = f"{previous_tag}..{target_commit}"
-        command = ["git", "log", "--reverse", f"--format=%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e", revision_range]
+        command = ["git", "log", "--reverse", "--format=%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e", revision_range]
     else:
-        command = ["git", "log", "--reverse", "--max-count=25", f"--format=%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e", target_commit]
+        command = ["git", "log", "--reverse", "--max-count=25", "--format=%H%x1f%an%x1f%ae%x1f%s%x1f%b%x1e", target_commit]
 
     raw_output = run(command)
     commits: list[dict[str, str]] = []

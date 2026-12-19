@@ -1,0 +1,1010 @@
+{
+  "schema": 2,
+  "description": "Audition ideas only. Recheck each source and its terms for the intended use before booking. Include credits, source, license links and changes with the film. Share the finished mix. Keep the recordings in the working project.",
+  "rights": {
+    "scott": {
+      "artist": "Scott Buckley",
+      "terms": "https://www.scottbuckley.com.au/library/using-this-music/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "'{title}' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au"
+    },
+    "kevin": {
+      "artist": "Kevin MacLeod",
+      "terms": "https://incompetech.com/music/royalty-free/licenses/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "\"{title}\" Kevin MacLeod (incompetech.com). Licensed under Creative Commons Attribution 4.0."
+    },
+    "kenney": {
+      "artist": "Kenney",
+      "terms": "https://kenney.nl/support",
+      "license": "CC0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "pd": {
+      "license": "Public domain dedication on the source page"
+    },
+    "loyalty": {
+      "artist": "Loyalty Freak Music",
+      "terms": "https://loyaltyfreakmusic.com/",
+      "license": "CC0 1.0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "“{title}” by Loyalty Freak Music. CC0 1.0."
+    },
+    "bsb": {
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "license": "CC0 1.0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "ketsa": {
+      "artist": "Ketsa",
+      "terms": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/too-fly/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by Ketsa. Free Music Archive. CC BY 4.0."
+    },
+    "handz": {
+      "artist": "1000 Handz",
+      "terms": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/garage-baker/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by 1000 Handz. 1000Handz.com. CC BY 4.0."
+    },
+    "nihilore": {
+      "artist": "Nihilore",
+      "terms": "https://www.nihilore.com/license",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by Nihilore. https://www.nihilore.com/ CC BY 4.0."
+    },
+    "kv": {
+      "artist": "KV",
+      "terms": "https://www.free-stock-music.com/kv-pool.html",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by KV | https://www.youtube.com/c/KVmusicprod\nRoyalty Free Music by https://www.free-stock-music.com\nCreative Commons / Attribution 4.0 International (CC BY 4.0)"
+    },
+    "liqwyd": {
+      "artist": "LiQWYD",
+      "terms": "https://www.free-stock-music.com/liqwyd-so-good.html",
+      "license": "CC BY 3.0",
+      "link": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "{title} by LiQWYD | https://www.liqwydmusic.com\nRoyalty Free Music by https://www.free-stock-music.com\nCreative Commons / Attribution 3.0 Unported License (CC BY 3.0)"
+    },
+    "jmhbm": {
+      "artist": "JMHBM",
+      "terms": "https://freemusicarchive.org/music/beat-mekanik/single/horizons-1/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by JMHBM, Johnathon M. Horner (Beat Mekanik). CC BY 4.0."
+    },
+    "soularflair": {
+      "artist": "Soularflair",
+      "terms": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/clockwork-electronica-chilled-would-suit-montage-scene/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Music by Soularflair ({title})"
+    },
+    "holizna": {
+      "artist": "HoliznaCC0",
+      "terms": "https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/",
+      "license": "CC0 1.0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "{title} by HoliznaCC0. CC0 1.0."
+    },
+    "grumplefunk": {
+      "artist": "Grumplefunk",
+      "terms": "https://freemusicarchive.org/music/grumplefunk/single/baryon/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by Grumplefunk. CC BY 4.0."
+    },
+    "auroson": {
+      "artist": "AurosonMusic",
+      "terms": "https://freemusicarchive.org/music/aurosonmusic/single/future-bass-stellar-echo/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by AurosonMusic. CC BY 4.0."
+    },
+    "nakarada": {
+      "artist": "Alexander Nakarada",
+      "terms": "https://creatorchords.com/music/trailer/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Music: {title} by Alexander Nakarada (https://creatorchords.com) Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    "openfx": {
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC0 1.0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "techtheist": {
+      "artist": "techtheist",
+      "terms": "https://freemusicarchive.org/music/techtheist/fma2021-part-2/aesynchv6/",
+      "license": "CC BY 4.0",
+      "link": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "{title} by techtheist. Free Music Archive. CC BY 4.0."
+    },
+    "CC0": {
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC0 1.0",
+      "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "music": {
+    "Origami": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/origami/",
+      "tags": "jazz electronic playful groove",
+      "idea": "Leave a beat for the pointer to land. Let the resulting selection answer on the next accent."
+    },
+    "Simulacra": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/simulacra/",
+      "tags": "hybrid orchestral fast pursuit",
+      "idea": "Chase one point past the camera and cut to its reflection."
+    },
+    "Effervescence": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/effervescence/",
+      "tags": "piano clarinet electronic delicate",
+      "idea": "Put the mechanism to sleep until a small upper-register detail wakes it."
+    },
+    "Escape Velocity": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/escape-velocity/",
+      "tags": "orchestral lift synth vocals fast",
+      "idea": "Allow one open frame for the voice after a dense physical build."
+    },
+    "Electric Dreams": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/electric-dreams/",
+      "tags": "synthwave warm city arpeggio",
+      "idea": "Skip a highlight across windows, each just a little farther away."
+    },
+    "Twilight Echo": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/twilight-echo/",
+      "tags": "synthwave retro warm melodic",
+      "idea": "Save the solo for a long moving shot through several rooms."
+    },
+    "Machina": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/machina/",
+      "tags": "ambient glitch electronic sci-fi",
+      "idea": "Use the empty space behind each pulse to isolate one part of a moving assembly."
+    },
+    "Emergent": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/emergent/",
+      "tags": "hybrid strings dark synth build",
+      "idea": "Follow a source image as its missing detail slowly becomes visible."
+    },
+    "Neon": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/neon/",
+      "tags": "synthwave night pulse city",
+      "idea": "Use reflections as a second clock below street level."
+    },
+    "Tears in Rain": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/tears-in-rain/",
+      "tags": "ambient synth quiet memory",
+      "idea": "Return to a familiar space with one very small detail missing."
+    },
+    "Uprising": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/uprising/",
+      "tags": "orchestral late lift dark",
+      "idea": "Test a later section of the recording for a payoff within forty seconds."
+    },
+    "Vanguard": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/vanguard/",
+      "tags": "hybrid orchestral dramatic break",
+      "idea": "Use a break for the single click that changes everything."
+    },
+    "Into The Unknown": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/into-the-unknown/",
+      "tags": "brass strings adventure lift",
+      "idea": "Carry a silhouette from a confined space to a wide vista."
+    },
+    "Race The Sun": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/race-the-sun/",
+      "tags": "orchestral fast bright travel",
+      "idea": "Change scale at each horizon and keep the path continuous."
+    },
+    "Goliath": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/goliath/",
+      "tags": "percussion brass action intense",
+      "idea": "Use a low hit for a controlled mechanical stop. Leave its immediate response audible."
+    },
+    "Terminus": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/terminus/",
+      "tags": "orchestral choir adventure fast",
+      "idea": "Bring many independent mechanisms into phase on the cadence."
+    },
+    "Catalyst": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/catalyst/",
+      "tags": "synth hybrid dark lift",
+      "idea": "Let the color change travel through the shot in depth."
+    },
+    "Call To Adventure": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/call-to-adventure/",
+      "tags": "orchestral sweeping adventure melody",
+      "idea": "Stay with the first choice as it becomes part of a much larger result."
+    },
+    "Life in Silico": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/life-in-silico/",
+      "tags": "piano strings playful tender",
+      "idea": "Let the final change of mood reveal what the moving part was for."
+    },
+    "Skyscraper Samba": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/skyscraper-samba/",
+      "tags": "jazz samba playful speaker",
+      "idea": "Compare the speaker and full mixes at the instant a door opens."
+    },
+    "Rainbows": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/rainbows/",
+      "tags": "pop piano rock bright playful",
+      "idea": "Pass a moving object between scenes on the backbeat."
+    },
+    "Wonderful": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/wonderful/",
+      "tags": "pop playful organ piano warm",
+      "idea": "Set tiny spring motions against a much slower camera move."
+    },
+    "The Climb": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/the-climb/",
+      "tags": "orchestral slow build lift",
+      "idea": "Align the first unobstructed view with the broadest musical phrase."
+    },
+    "Resonance": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/resonance/",
+      "tags": "electronic dark guitar pulse synth",
+      "idea": "Reveal what happened outside the original working area as the music opens up."
+    },
+    "Cold Funk": {
+      "rights": "kevin",
+      "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100499",
+      "bpm": 112,
+      "tags": "funk groove guitar playful",
+      "idea": "Let one clip lock to the beat and have the neighboring clips close the gap on the backbeat."
+    },
+    "Cipher": {
+      "rights": "kevin",
+      "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100844",
+      "bpm": 150,
+      "tags": "electronic fast pulse",
+      "idea": "Take every other beat for the camera and the intervening beats for a moving mask."
+    },
+    "Modern Jazz Samba": {
+      "rights": "kevin",
+      "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100153",
+      "bpm": 85,
+      "tags": "jazz samba groove warm",
+      "idea": "Try one articulated object in front of a smooth traveling background."
+    },
+    "Airport Lounge": {
+      "rights": "kevin",
+      "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100806",
+      "bpm": 129,
+      "tags": "lounge jazz playful groove",
+      "idea": "Keep the hand precise and let everything around it hurry."
+    },
+    "Wallpaper": {
+      "rights": "kevin",
+      "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100843",
+      "bpm": 92,
+      "tags": "light playful groove",
+      "idea": "Move through a library of related choices in place. Finish on one that visibly changes the outcome."
+    },
+    "Old Key": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/minimal-ambient-bounce/",
+      "tags": "ambient electronic minimal tactile",
+      "idea": "Let a small physical gesture unlock a four-beat answer. Leave a rest before the next gesture."
+    },
+    "After Party": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/robot-dance/",
+      "tags": "electronic synthwave techno",
+      "idea": "Find a strong repeated figure. Let it move one element each time, saving the full scene for the last repetition."
+    },
+    "Roller Fever": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/roller-disco-dance-dance/",
+      "tags": "dance disco electronic",
+      "idea": "Lock one detail in place through a quick series of different applications.",
+      "alternate": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_01_Roller_Fever/",
+      "terms": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_01_Roller_Fever/"
+    },
+    "People are spinning": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/to-chill-and-stay-awake/",
+      "tags": "ambient electronic lofi vaporwave",
+      "idea": "Hold a selected row steady while its neighbors move into the new order."
+    },
+    "HYPRA METAL": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/hyper-metal/",
+      "tags": "energetic alternative metal rock",
+      "idea": "Give an industrial subject one burst of remarkable speed, then cut to an intimate sound."
+    },
+    "Sunglasses": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/instrumental-rb-beats-to-sing-or-rap-on/",
+      "tags": "electronic rnb synthwave",
+      "idea": "Let the bass and the snare move two matching halves on different beats."
+    },
+    "Work": {
+      "rights": "loyalty",
+      "source": "https://loyaltyfreakmusic.com/music/melodies-with-a-beat/",
+      "tags": "ambient lofi vaporwave",
+      "idea": "Use a steady hand gesture at three scales. Find a moment when the background can disappear."
+    },
+    "Too Fly": {
+      "rights": "ketsa",
+      "source": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/too-fly/",
+      "tags": "guitar electric plucked live brass funk warm groove",
+      "idea": "Set the first physical contact in the gap between guitar figures. Find the brass phrase for the widest view."
+    },
+    "Garage Baker": {
+      "rights": "handz",
+      "source": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/garage-baker/",
+      "tags": "agile electronic drum bass breakbeat piano",
+      "idea": "Use the quick accents for changes of view. Leave the piano break free for a comparison that needs time to read."
+    },
+    "Monolithic": {
+      "rights": "nihilore",
+      "source": "https://www.nihilore.com/drum-n-bass",
+      "tags": "electronic rhythmic mechanical drum bass breakbeat pulse synth",
+      "idea": "Audition the change from half-time to quick percussion. Let one piece of a mechanism answer each changing rhythm."
+    },
+    "Pool": {
+      "rights": "kv",
+      "source": "https://www.free-stock-music.com/kv-pool.html",
+      "tags": "french house dance electronic disco groove bass",
+      "idea": "Put the first uninterrupted gesture on the long filtered pickup. Let the kick take over for an exact snap.",
+      "bpm": 129
+    },
+    "Arena": {
+      "rights": "kv",
+      "source": "https://www.free-stock-music.com/kv-arena.html",
+      "tags": "french house dance electronic bass bright",
+      "idea": "Take an audible bass change as the point to switch from a working view to playback. Try the recorded ending.",
+      "bpm": 128,
+      "terms": "https://www.free-stock-music.com/kv-arena.html"
+    },
+    "So Good": {
+      "rights": "liqwyd",
+      "source": "https://www.free-stock-music.com/liqwyd-so-good.html",
+      "tags": "bright keys vocal chop melodic upbeat electronic",
+      "idea": "A brief stop makes space for a single quiet contact before the returning beat. Let the earlier vocal detail float.",
+      "bpm": 110
+    },
+    "Horizons": {
+      "rights": "jmhbm",
+      "source": "https://freemusicarchive.org/music/beat-mekanik/single/horizons-1/",
+      "tags": "guitar bright melodic beats gentle tactile instrumental",
+      "idea": "Let the picked phrase trace one path. End the movement on the last articulated note and keep a little string decay over the next angle."
+    },
+    "Clockwork": {
+      "rights": "soularflair",
+      "source": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/clockwork-electronica-chilled-would-suit-montage-scene/",
+      "tags": "electronica chilled precise motion pulse mechanical plucked",
+      "idea": "Lay out the small actions against the repeated plucks. Try leaving one note unillustrated before the subject changes scale."
+    },
+    "The Shadow Weeps": {
+      "rights": "soularflair",
+      "source": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/the-shadow-weeps-glitch-minimal-deep/",
+      "tags": "electronic deep minimal glitch detail",
+      "idea": "Use the gaps between low tones for the sound of one material. Keep the low end free of extra impacts when it returns.",
+      "terms": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/the-shadow-weeps-glitch-minimal-deep/"
+    },
+    "This Time is Precious": {
+      "rights": "nihilore",
+      "source": "https://www.nihilore.com/edm",
+      "tags": "electronic edm expressive rhythm melodic bright",
+      "idea": "Test a short pitched object against the harmony. Save its first recognizably musical repeat for a visible change in the composition."
+    },
+    "Make Funk": {
+      "rights": "holizna",
+      "source": "https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/",
+      "tags": "funk playful bass groove elastic upbeat instrumental",
+      "idea": "Give the bass a character to move and the offbeats a different job. Land a second part of the body one subdivision later."
+    },
+    "Last Energy For The Day": {
+      "rights": "loyalty",
+      "source": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_08_Last_Energy_For_The_Day/",
+      "tags": "funk disco guitar bounce jaunty instrumental",
+      "idea": "Try a dry, close sound against the guitar and a broader texture on the fill. Let the moving shape travel through the drum roll.",
+      "terms": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_08_Last_Energy_For_The_Day/"
+    },
+    "Baryon": {
+      "rights": "grumplefunk",
+      "source": "https://freemusicarchive.org/music/grumplefunk/single/baryon/",
+      "tags": "techno instrumental precise mechanical electronic pulse",
+      "idea": "Connect one mechanical event to the pulse. Divide its return into smaller steps, then let a continuous movement take over."
+    },
+    "Future Bass - Stellar Echo": {
+      "rights": "auroson",
+      "source": "https://freemusicarchive.org/music/aurosonmusic/single/future-bass-stellar-echo/",
+      "tags": "melodic future bass drop atmospheric electronic synth",
+      "idea": "Let the melodic pickup start inside the old frame. A small change of surface can open out into a whole new space on the drop."
+    },
+    "Trailer": {
+      "rights": "nakarada",
+      "source": "https://creatorchords.com/music/trailer/",
+      "tags": "orchestra orchestral cinematic dramatic strings brass percussion",
+      "idea": "Try a sudden rest between two orchestral phrases. Let a dry contact in the gap start an object that takes a full bar to assemble."
+    },
+    "Master Key": {
+      "rights": "handz",
+      "source": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/master-key/",
+      "tags": "drum bass breakbeat electronic bright pads syncopated",
+      "idea": "Seat two fast changes on the offbeats. Keep the third ready across the longer synth note and release it on the next kick.",
+      "terms": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/master-key/"
+    },
+    "Coming Home": {
+      "rights": "nihilore",
+      "source": "https://www.nihilore.com/drum-n-bass#block-yui_3_17_2_1_1782868709290_9714",
+      "tags": "electronic drum bass syncopated clipped melodic",
+      "idea": "Give one part of a moving word to the bass and another to the high attacks. Listen for the entrance of the tune before the largest move."
+    },
+    "Ae/Synch.v6": {
+      "rights": "techtheist",
+      "source": "https://freemusicarchive.org/music/techtheist/fma2021-part-2/aesynchv6/",
+      "tags": "electronic syncopated progressive echo synth rhythmic",
+      "idea": "Try the musical break immediately after a decision. Let a changing harmony bring back three earlier visual details at different points.",
+      "terms": "https://freemusicarchive.org/music/techtheist/fma2021-part-2/aesynchv6/"
+    },
+    "Funk Trunk": {
+      "rights": "ketsa",
+      "source": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/funk-trunk/",
+      "tags": "funk brass drums syncopated guitar groove playful",
+      "idea": "Answer the opening notes with small changes to a phrase. Try a dry human voice in the gap between two hits and check the first consonant.",
+      "terms": "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/funk-trunk/",
+      "credit": "{title} by Ketsa. Ketsa.uk. Free Music Archive. CC BY 4.0."
+    },
+    "Between Moments": {
+      "rights": "holizna",
+      "source": "https://freemusicarchive.org/music/holiznacc0/ivy-vol3/between-moments/",
+      "tags": "hip hop instrumental warm laid-back flowing relaxed",
+      "idea": "Let one continuous edge move across the phrase. Use the pulse to pass the edge into the next object without breaking its velocity.",
+      "terms": "https://freemusicarchive.org/music/holiznacc0/ivy-vol3/between-moments/"
+    },
+    "All Out": {
+      "rights": "grumplefunk",
+      "source": "https://freemusicarchive.org/music/grumplefunk/single/all-out-1/",
+      "tags": "electronic techno dance pulse synth energetic",
+      "idea": "Try a precise anticipation on the pickup. Give its release a little flight time, then return to the original baseline exactly on the accent.",
+      "terms": "https://freemusicarchive.org/music/grumplefunk/single/all-out-1/"
+    },
+    "Boulevard": {
+      "rights": "jmhbm",
+      "source": "https://freemusicarchive.org/music/beat-mekanik/single/boulevard-1/",
+      "tags": "modern funk instrumental guitar horns groove brass break",
+      "idea": "A guitar attack can introduce a close detail. Let the horn response change the size of the whole composition and leave the break to a real contact.",
+      "terms": "https://freemusicarchive.org/music/beat-mekanik/single/boulevard-1/",
+      "bpm": 108
+    },
+    "Designed": {
+      "rights": "kv",
+      "source": "https://www.free-stock-music.com/kv-designed.html",
+      "tags": "bright electronic melodic house vocal chops dance rhythm",
+      "idea": "Try two entrances with identical timing and different sounds. Take out a bar of the tune, keep the same movement and bring both back together.",
+      "terms": "https://www.free-stock-music.com/kv-designed.html",
+      "alternate": "https://www.youtube.com/watch?v=cHMAFXzvgxA",
+      "bpm": 125
+    },
+    "Goldberg Variations, BWV 988 · Variation 12": {
+      "rights": "CC0",
+      "artist": "Kimiko Ishizaka",
+      "source": "https://archive.org/details/OpenGoldbergVariations",
+      "tags": "classical live chamber piano counterpoint intimate canon solo playful Bach",
+      "idea": "Find the upside-down reply to the first line. Let one stroke run against another, with different timing in each hand. Keep the attack and the room decay.",
+      "terms": "https://archive.org/details/OpenGoldbergVariations"
+    },
+    "Má vlast · Vltava": {
+      "rights": "pd",
+      "artist": "Musopen Symphony Orchestra",
+      "source": "https://commons.wikimedia.org/wiki/File:Smetana_-_M%C3%A1_Vlast_-_Vltava_%28Musopen_Symphony%29.flac",
+      "tags": "classical live orchestral harp strings river dynamics flight Smetana cinematic",
+      "idea": "Follow the two woodwind currents into one line. Near the end, pick out the rising harp figures and decide which movement can run all the way through them.",
+      "alternate": "https://archive.org/details/musopen-lossless-dvd"
+    },
+    "String Quartet No. 2 in D major · Scherzo": {
+      "rights": "pd",
+      "artist": "Musopen String Quartet",
+      "source": "https://commons.wikimedia.org/wiki/File:Borodin_-_String_Quartet_No._2_in_D_major_-_II._Scherzo._Allegro_%28Musopen_String_Quartet%29.flac",
+      "tags": "classical live chamber strings violin cello pizzicato playful Borodin acoustic",
+      "idea": "Follow the handoffs among the four players. Leave the picture completely still under one busy phrase. Answer a small pluck on the next beat.",
+      "alternate": "https://musopen.org/music/690-string-quartet-no-2-in-d-major/"
+    },
+    "Eunoia": {
+      "rights": "nihilore",
+      "source": "https://www.nihilore.com/dreamy-0/",
+      "tags": "electronic plucked dream synth cinematic pulse liquid melodic",
+      "idea": "Place a crisp highlight on the first pluck. Let the moving image change scale across the sustained line while the smaller notes carry the same pulse.",
+      "alternate": "https://www.nihilore.com/crediting"
+    },
+    "Time and Space": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/time-and-space/",
+      "tags": "cinematic piano winds dramatic orchestra tension pulse",
+      "idea": "Compare the quiet figure with the drive around 2:05. Let the listener hear the first figure come back through the new motion before showing the reveal."
+    },
+    "Awakening": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/awakening/",
+      "tags": "cinematic intimate harp strings recorder winds plucked suspended",
+      "idea": "Pick a gesture that can finish before the harp figure does. Leave the last note exposed against an unchanging shape."
+    },
+    "Winter Waltz": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/winter-waltz/",
+      "tags": "cinematic classical triple orchestra choir dance movement",
+      "idea": "Use the offbeats of the waltz for a shift of weight. Carry one continuous turn across two bars. Save the choir for a genuine change of scope."
+    },
+    "Eidolon": {
+      "rights": "scott",
+      "source": "https://www.scottbuckley.com.au/library/eidolon/",
+      "tags": "cinematic chamber cello harp pulse playful string",
+      "idea": "Find a short exchange between harp and cello. Let one texture grow out of the other, then clear the middle for a recognizable foreground sound."
+    },
+    "Le nozze di Figaro, K. 492 · Overture": {
+      "rights": "pd",
+      "artist": "Musopen Symphony Orchestra",
+      "source": "https://commons.wikimedia.org/wiki/File:Mozart_-_Le_nozze_di_Figaro%2C_K492_-_Overture_%28Musopen_Symphony%29.flac",
+      "tags": "classical live orchestral woodwind strings playful urgent Mozart",
+      "idea": "Try the rushing opening under a deceptively simple line. Land on the change of scale at the ensemble entrance. Keep the build intact."
+    },
+    "Die Zauberflöte, K. 620 · Overture": {
+      "rights": "pd",
+      "artist": "Musopen Symphony Orchestra",
+      "source": "https://commons.wikimedia.org/wiki/File:Mozart_-_Die_Zauberfl%C3%B6te%2C_K620_-_Overture_%28Musopen_Symphony%29.flac",
+      "tags": "classical live orchestral brass strings counterpoint dramatic Mozart",
+      "idea": "Compare the breadth of the opening chords with the following imitative entrances. Let the long space between chords determine when to change the picture."
+    },
+    "Symphony No. 4 in A major · Allegro vivace": {
+      "rights": "CC0",
+      "artist": "Musopen Symphony Orchestra",
+      "source": "https://commons.wikimedia.org/wiki/File:Mendelssohn%2C_Symphony_No._4_in_A_Major%2C_Op._90_%27Italian%27_-_I._Allegro_vivace.ogg",
+      "tags": "classical live orchestral winds strings dancing buoyant Mendelssohn",
+      "idea": "Look for the breath between string phrases over the wind pulse. Add weight to a fast move by letting the underlying pattern keep going as the subject pauses.",
+      "terms": "https://commons.wikimedia.org/wiki/File:Mendelssohn%2C_Symphony_No._4_in_A_Major%2C_Op._90_%27Italian%27_-_I._Allegro_vivace.ogg"
+    }
+  },
+  "fx": {
+    "Interface Sounds": {
+      "rights": "kenney",
+      "source": "https://kenney.nl/assets/interface-sounds",
+      "count": 100,
+      "tags": "ui control click switch confirmation",
+      "idea": "Pair one dry transient with a quieter release on the rebound.",
+      "alternate": "https://opengameart.org/content/interface-sounds"
+    },
+    "UI Audio": {
+      "rights": "kenney",
+      "source": "https://kenney.nl/assets/ui-audio",
+      "count": 50,
+      "tags": "ui button click feedback menu",
+      "idea": "Choose relatives for moving focus, selection and completion."
+    },
+    "Impact Sounds": {
+      "rights": "kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "count": 130,
+      "tags": "contact hit material impact",
+      "idea": "Choose by what collides. Trim the tail to the size of the room."
+    },
+    "Computer keyboard": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Computer_keyboard.ogg",
+      "artist": "russiandoll",
+      "tags": "computer typing keys click",
+      "idea": "Keep the unequal spacing between gestures. Animate the caret to the take."
+    },
+    "Laptop keyboard": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Laptop_keyboard.ogg",
+      "artist": "russiandoll",
+      "tags": "laptop typing keys click",
+      "idea": "Use the last keystroke as the cut to a full result."
+    },
+    "Waves": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Waves.ogg",
+      "artist": "Dsw4",
+      "tags": "lake ontario waves water shore",
+      "idea": "Start the next location underneath the current shot."
+    },
+    "Rain": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Rain.ogg",
+      "artist": "ジダネ",
+      "tags": "rain water weather ambience",
+      "idea": "Filter the same rain differently on each side of a window."
+    },
+    "Turning a page": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg",
+      "artist": "planish",
+      "tags": "paper page turn book",
+      "idea": "Align the paper snap to the fastest crossing of the fold."
+    },
+    "Rain and thunder": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
+      "artist": "Caesar",
+      "tags": "rain storm water thunder weather ambience",
+      "idea": "Let light arrive early and hold through the delayed rumble."
+    },
+    "Holga shuttersound": {
+      "rights": "pd",
+      "source": "https://commons.wikimedia.org/wiki/File:Holga_shuttersound.ogg",
+      "artist": "Doitashimashite",
+      "tags": "camera mechanical shutter click",
+      "idea": "Line up the hard closure, preserving the initial movement."
+    },
+    "Pen cap": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/pen-cap-s0054.html",
+      "artist": "Joseph Sardin",
+      "tags": "pen cap contact click plastic",
+      "idea": "Time the small seal and the release separately on a lock."
+    },
+    "Clapperboard": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/clapperboard-s1011.html",
+      "artist": "Joseph Sardin",
+      "tags": "snap hinge impact wood",
+      "idea": "Cut the angle on the first hard closure. Let the room die away in the next shot."
+    },
+    "Pen click": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/pen-click-s0613.html",
+      "artist": "Joseph Sardin",
+      "tags": "pen click detent spring button",
+      "idea": "Use one dry mechanical attack for the active state and a softer one for rest."
+    },
+    "Newspaper page": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/newspaper-page-s0669.html",
+      "artist": "Joseph Sardin",
+      "tags": "paper turn wide soft",
+      "idea": "Pair the first rustle with the bend. Save the sharpest motion for the corner."
+    },
+    "Pencil sketch": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/pencil-2-s3233.html",
+      "artist": "Joseph Sardin & Axeline T.",
+      "tags": "pencil fine stroke paper drawing",
+      "idea": "Map the energy of the stroke to the speed of a tracing line."
+    },
+    "Mouse click": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/apple-magic-mouse-single-click-s1742.html",
+      "artist": "Joseph Sardin",
+      "tags": "mouse tap select ui",
+      "idea": "Set the downstroke on the press. Check the release against the resulting UI."
+    },
+    "Newspaper pages": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/news-paper-pages-s1250.html",
+      "artist": "Joseph Sardin",
+      "tags": "paper sheets stack turning",
+      "idea": "Cut several unequal excerpts to match a sequence of widening folds."
+    },
+    "Paper movement": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/paper-s0785.html",
+      "artist": "Joseph Sardin",
+      "tags": "paper contact drag",
+      "idea": "Use the dry scrape under a text selection that moves across a line."
+    },
+    "Torn paper": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/torn-paper-8-s3245.html",
+      "artist": "Joseph Sardin & Axeline T.",
+      "tags": "paper tear snap cut",
+      "idea": "Accelerate a fine tear as the seam crosses the center of the image."
+    },
+    "Page flip": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/turned-page-s0164.html",
+      "artist": "DavidGreck",
+      "tags": "book turn page paper",
+      "idea": "Move the sound with the leading edge and stop at the spine."
+    },
+    "Pencil signature": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/pencil-signature-1-s3236.html",
+      "artist": "Joseph Sardin & Axeline T.",
+      "tags": "pencil paper writing signature",
+      "idea": "Use the original variations in pressure to move a mask through the selected type."
+    },
+    "Film projector": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/8mm-projector-2-s2824.html",
+      "artist": "Joseph Sardin",
+      "tags": "film projector transport rattle",
+      "idea": "Bring the motor under the action, then isolate one registration click."
+    },
+    "Mechanical clock": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/clock-s0007.html",
+      "artist": "Joseph Sardin",
+      "tags": "clock tick time mechanism",
+      "idea": "Use one real interval to set up a deliberate change in the pace of time."
+    },
+    "Road tunnel": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/parisian-ring-road-tunnel-s1078.html",
+      "artist": "Joseph Sardin",
+      "tags": "car tunnel travel rumble",
+      "idea": "Pass through a letter by closing down the high frequencies and bringing them back on exit."
+    },
+    "Key strike": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/typewriter-key-s2842.html",
+      "artist": "Joseph Sardin",
+      "tags": "key mechanical typewriter typing",
+      "idea": "Let the impact punctuate a single consequential edit in the code."
+    },
+    "Slide projector": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/slide-projector-2-s2964.html",
+      "artist": "Joseph Sardin",
+      "tags": "slide carousel shift film",
+      "idea": "Land the frame as the mechanism seats. Leave the brief motor tail under the read."
+    },
+    "Space bar": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/typewriter-space-s2843.html",
+      "artist": "Joseph Sardin",
+      "tags": "space key release typewriter typing",
+      "idea": "Place the heavier key at the last gap in a phrase."
+    },
+    "Street bed": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/street-and-roads-s0608.html",
+      "artist": "Joseph Sardin",
+      "tags": "traffic outside city atmosphere",
+      "idea": "Reveal a location through the shift between a filtered interior and a full outdoor sound."
+    },
+    "Short air pass": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/whoosh-7-s1800.html",
+      "artist": "Joseph Sardin",
+      "tags": "air whoosh motion sweep",
+      "idea": "Match the loudest point to the fastest edge of the move."
+    },
+    "Air pass": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/whoosh-8-s1801.html",
+      "artist": "Joseph Sardin",
+      "tags": "air whoosh move transition",
+      "idea": "Use the same recording in reverse as an object recedes. Check its new peak."
+    },
+    "Mechanical winder": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/winder-7-s2668.html",
+      "artist": "Joseph Sardin",
+      "tags": "wheel ratchet gear tension",
+      "idea": "Build tension one tooth at a time. Cut to silence on release."
+    },
+    "Train brakes and motor": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/metro-stopping-and-leaving-s3043.html",
+      "artist": "Joseph Sardin",
+      "tags": "transit mechanical motor stop acceleration",
+      "idea": "Try a slowing pass in reverse for a machine starting up. Keep the final hiss on the visible stop."
+    },
+    "Crossing bell": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/bell-of-a-level-crossing-s0899.html",
+      "artist": "Joseph Sardin",
+      "tags": "train bell metal crossing warning",
+      "idea": "Select one clear hit. Let a signal change on its first attack and pass into the next space during the ring."
+    },
+    "Harbor gulls": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/gulls-on-the-harbor-s2573.html",
+      "artist": "Joseph Sardin",
+      "tags": "gulls sea atmosphere exterior birds harbor",
+      "idea": "Begin the distant calls a moment before the view opens to establish the outdoor space by ear."
+    },
+    "Train doors": {
+      "rights": "bsb",
+      "source": "https://bigsoundbank.com/train-door-beeps-s3343.html",
+      "artist": "Joseph Sardin and Axeline T.",
+      "tags": "transit train beep signal door",
+      "idea": "Let the warning end before the doors meet. A quieter mechanical tick can mark the actual stop."
+    },
+    "Bicycle bell": {
+      "rights": "openfx",
+      "source": "https://freesound.org/people/ChemiCatz/sounds/267900/",
+      "artist": "ChemiCatz",
+      "tags": "bicycle bell metal ring pitched",
+      "idea": "The two strikes have different attacks. Cut them separately and compare how the second sounds when tuned to the score.",
+      "terms": "https://freesound.org/people/ChemiCatz/sounds/267900/"
+    },
+    "Wing beats": {
+      "rights": "openfx",
+      "source": "https://opengameart.org/content/large-wings-flap",
+      "artist": "AntumDeluge and dave.des",
+      "tags": "air bird flap fabric gesture",
+      "idea": "Listen for the pressure of each wingbeat. Let it peak during the fastest part of the downstroke.",
+      "terms": "https://opengameart.org/content/large-wings-flap"
+    },
+    "Pencil and eraser": {
+      "rights": "openfx",
+      "source": "https://opengameart.org/content/pencil-sounds",
+      "artist": "AntumDeluge, NachtmahrTV and damsur",
+      "tags": "pencil eraser graphite paper writing",
+      "idea": "Match the movement of a long stroke to its scrape. Use a softer erasing sound when the tip lifts.",
+      "terms": "https://opengameart.org/content/pencil-sounds"
+    },
+    "Fabric rustle": {
+      "rights": "openfx",
+      "source": "https://opengameart.org/content/fabric-rustling",
+      "artist": "Iochi Glaucus",
+      "tags": "cloth sleeve fabric rustle soft",
+      "idea": "Cut a dry fold from the recording. Use it under the slow follow-through after the main shape has already stopped.",
+      "terms": "https://opengameart.org/content/fabric-rustling"
+    },
+    "Drop in water": {
+      "rights": "openfx",
+      "source": "https://opengameart.org/content/object-dropping-into-water-0",
+      "artist": "angeloyazar",
+      "tags": "liquid small water drop splash",
+      "idea": "Place the compact attack at the first contact and let only the lower splash trail under the wider ring.",
+      "terms": "https://opengameart.org/content/object-dropping-into-water-0"
+    },
+    "Brush on wood": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/brush-on-wood-s1106.html",
+      "tags": "material bristle scrape wood tactile paint",
+      "idea": "Use the grain of a quieter stroke for ink on rough stock. Place the sharpest part where the bristles splay."
+    },
+    "Horsehair brush": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/horsehair-brush-s1856.html",
+      "tags": "material horsehair brush dry swipe fine paper",
+      "idea": "Keep a little of the air at the end for the last few hairs. Compare a second recording for the return."
+    },
+    "Drops of water 3": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/drops-of-water-3-s1386.html",
+      "tags": "water drop liquid resonant bead wet",
+      "idea": "Separate the smallest drop from the bed. Delay its return until the main surface has gone quiet."
+    },
+    "Scissors": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/scissors-s0008.html",
+      "tags": "metal scissors paper cut click",
+      "idea": "Listen for the blade opening and closing. Keep the first sound quiet before a cut and place the second on the exact separation."
+    },
+    "Bubble wrap breakouts": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/bubble-wrap-breakouts-s0462.html",
+      "tags": "packaging dry sharp snap pop burst plastic",
+      "idea": "Take different snaps from the series. Use the smallest at the beginning of a compact burst, then cut to open air."
+    },
+    "Great Page that Turns 1": {
+      "rights": "bsb",
+      "artist": "DenisChardonnet",
+      "source": "https://bigsoundbank.com/great-page-that-turns-1-s0362.html",
+      "tags": "paper heavy page book turn tactile",
+      "idea": "Check the low movement before the snap. Let it start a frame or two before a wide sheet lifts."
+    },
+    "Bristles": {
+      "rights": "bsb",
+      "artist": "Joseph Sardin",
+      "source": "https://bigsoundbank.com/brush-s1961.html",
+      "tags": "brush strokes close granular ink",
+      "idea": "Try matching the length of one discrete sweep to a changing line. Keep the release, even if it runs into the next shape."
+    },
+    "Analog camera shutter": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/Kinoton/sounds/515652/",
+      "artist": "Kinoton",
+      "tags": "mechanical shutter camera gate film metal",
+      "idea": "Let the first mechanical sound prepare a tiny exposure change. Keep the last tick as the film settles.",
+      "terms": "https://freesound.org/people/Kinoton/sounds/515652/"
+    },
+    "Stopwatch ticking II": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/Kevin.Gamble.Audio/sounds/674234/",
+      "artist": "Kevin.Gamble.Audio",
+      "tags": "mechanical time clock stopwatch tick",
+      "idea": "Find the alternating tick weights. Keep the original rhythm through a gap in the music, then omit one tick at a decisive moment.",
+      "terms": "https://freesound.org/people/Kevin.Gamble.Audio/sounds/674234/"
+    },
+    "Sand pour on metal": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/martinimeniscus/sounds/199362/",
+      "artist": "martinimeniscus",
+      "tags": "grains pour sand metal granular texture",
+      "idea": "Shape the stream from isolated grains to a continuous sound. Cross the visual edge of the material with the loudest run.",
+      "terms": "https://freesound.org/people/martinimeniscus/sounds/199362/"
+    },
+    "Metal and glass foley": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/qubodup/sounds/185596/",
+      "artist": "qubodup",
+      "tags": "glass metal foley resonant handling collision",
+      "idea": "Choose two attacks of different sizes. Preserve some natural distance between impacts. The recordist asks for a page link.",
+      "terms": "https://freesound.org/people/qubodup/sounds/185596/"
+    },
+    "Summer rain": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/moxobna/sounds/87781/",
+      "artist": "moxobna",
+      "tags": "ambience rain weather drops metal tone",
+      "idea": "Find the bright resonance around 64.5 seconds and try carrying its pitch into a later, smaller contact.",
+      "terms": "https://freesound.org/people/moxobna/sounds/87781/"
+    },
+    "Raindrops on window": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/clif_creates/sounds/381417/",
+      "artist": "clif_creates",
+      "tags": "weather rain glass pane light detail",
+      "idea": "Let the high points play briefly without a bed of rain. Introduce the wider sound when the pane fills the view.",
+      "terms": "https://freesound.org/people/clif_creates/sounds/381417/"
+    },
+    "Movie clapper": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/aaronholmquist/sounds/91292/",
+      "artist": "aaronholmquist",
+      "tags": "slate film clapper close wood impact",
+      "idea": "Match the crack to the closing edge. Leave enough air after it to hear the room, or cut it off for a deliberate interruption.",
+      "terms": "https://freesound.org/people/aaronholmquist/sounds/91292/"
+    },
+    "Rain on a metal roof": {
+      "rights": "CC0",
+      "source": "https://freesound.org/people/GregorQuendel/sounds/239939/",
+      "artist": "GregorQuendel",
+      "tags": "ambience rain roof metal resonant wet",
+      "idea": "Compare the ring of the roof with a window recording. Change the surface on the same raindrop and let the two tails overlap.",
+      "terms": "https://freesound.org/people/GregorQuendel/sounds/239939/"
+    },
+    "VSCO 2 Community Edition": {
+      "rights": "CC0",
+      "source": "https://github.com/sgossner/VSCO-2-CE",
+      "terms": "https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE",
+      "artist": "Versilian Studios",
+      "tags": "music sample orchestra instruments flute winds strings sustain",
+      "idea": "Try several articulations of one written note. Keep the real breath or bow noise with it, then let that attack become a visual cue."
+    },
+    "Karoryfer x bigcat cello": {
+      "rights": "CC0",
+      "source": "https://github.com/sfzinstruments/karoryfer-bigcat.cello",
+      "artist": "Kamila Borowiak · Karoryfer Samples and Bigcat Instruments",
+      "tags": "music sample cello bow string short pluck harmonics",
+      "idea": "Try the friction at the start of a bow as a tiny preparatory sound. Let the pitch come into focus as the surface smooths out.",
+      "terms": "https://github.com/sfzinstruments/karoryfer-bigcat.cello/blob/master/LICENSE",
+      "alternate": "https://shop.karoryfer.com/pages/free-karoryfer-x-bigcat-cello"
+    }
+  }
+}

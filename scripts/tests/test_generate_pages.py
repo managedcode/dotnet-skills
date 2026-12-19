@@ -70,7 +70,7 @@ https://github.com/OWNER/TOOL/issues/1
             "nuget-package-manager": "https://github.com/managedcode/NuGetPackageManager",
         }
         self.assertEqual(set(expected), {skill["name"] for skill in documents})
-        for skill, payload in zip(documents, generate_pages.build_skill_payload(documents, "../")):
+        for skill, payload in zip(documents, generate_pages.build_skill_payload(documents, "../"), strict=True):
             with self.subTest(skill=skill["name"]):
                 repository = expected[skill["name"]]
                 self.assertIn(f'href="{repository}"', generate_pages.render_upstream_sidebar(skill))

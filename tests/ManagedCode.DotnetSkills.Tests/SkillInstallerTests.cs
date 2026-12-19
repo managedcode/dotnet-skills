@@ -71,7 +71,7 @@ public sealed class SkillInstallerTests
         Assert.Contains(selected, skill => skill.Name == "managedcode-orleans-graph");
         Assert.Contains(selected, skill => skill.Name == "code-analysis");
         Assert.Contains(selected, skill => skill.Name == "complexity");
-        Assert.Contains(selected, skill => skill.Name == "crap-score");
+        Assert.Contains(selected, skill => skill.Name == "dotnet-test-runner");
         Assert.Contains(selected, skill => skill.Name == "format");
         Assert.Equal(selected.Select(skill => skill.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count(), selected.Count);
     }
@@ -161,9 +161,10 @@ public sealed class SkillInstallerTests
 
         var selected = installer.SelectSkillsFromCollections(["testing-research"]);
 
-        Assert.Contains(selected, skill => skill.Name == "code-testing-agent");
+        Assert.DoesNotContain(selected, skill => skill.Name == "test-authoring");
+        Assert.DoesNotContain(selected, skill => skill.Name == "dotnet-test-runner");
         Assert.Contains(selected, skill => skill.Name == "stryker");
-        Assert.Contains(selected, skill => skill.Name == "test-gap-analysis");
+        Assert.Contains(selected, skill => skill.Name == "test-evidence");
         Assert.DoesNotContain(selected, skill => skill.Name == "xunit");
         Assert.DoesNotContain(selected, skill => skill.Name == "coverlet");
         Assert.Equal(selected.Select(skill => skill.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count(), selected.Count);

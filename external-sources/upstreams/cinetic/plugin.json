@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cinetic",
+  "version": "3.0.0",
+  "description": "Make launch films, product updates and visual explainers with a coding agent. Includes Cinetic Studio for original motion design, music, sound effects and review, plus the Cinetic 2 Remotion kit for existing projects.",
+  "author": {
+    "name": "Leonxlnx",
+    "url": "https://github.com/Leonxlnx"
+  },
+  "homepage": "https://github.com/Leonxlnx/cinetic",
+  "repository": "https://github.com/Leonxlnx/cinetic",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "motion-design",
+    "launch-video",
+    "remotion",
+    "animation",
+    "interface-animation",
+    "sound-design",
+    "music"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cinetic v3",
+        "shortDescription": "Create launch films, product updates and visual explainers.",
+        "longDescription": "Give Cinetic Studio a brief. Turn it into a script, motion design, music and sound effects, then review the finished video and keep the editable source. The plugin also includes the Cinetic 2 Remotion kit for existing projects.",
+        "developerName": "Leonxlnx",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/Leonxlnx/cinetic",
+        "defaultPrompt": [
+          "Use Cinetic Studio to make a launch video for this app.",
+          "Use Cinetic Studio to turn the latest release notes into a short update.",
+          "Use Cinetic Studio to show why solar eclipses are rare."
+        ],
+        "brandColor": "#0574C7",
+        "composerIcon": "./docs/brand/mark-512.png",
+        "logo": "./docs/brand/avatar.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:">
+<title>Motion study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#f4f3f0;--paper:#171819;--dim:#b7b9b8;--edge:#353737;--hot:#ffbe57;--jade:#88e3cd}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1088px,95vw);margin:auto;padding:3.5vh 0 32px}
+h1,h2,p,figure{margin:0;font:inherit}
+h1{font-size:clamp(23px,3vw,32px);font-weight:500;letter-spacing:-.03em}
+header,h2,.bar,.facts,footer{display:flex;align-items:center;gap:12px}
+header,footer,.facts{justify-content:space-between}
+header{margin-bottom:20px;align-items:baseline}
+header span,.facts,footer,summary,p,.bar label{font-size:13px;color:var(--dim)}
+.faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+h2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:9px;margin:0 0 10px}
+h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h2 b{color:var(--jade);font-weight:600}
+h2 small,.facts,output,.bar button{font-variant-numeric:tabular-nums}
+h2 small{font-size:14px}
+.frame{display:grid;place-items:center;position:relative;background:#0b0c0d;overflow:hidden;height:min(41vh,30vw,360px)}
+.frame canvas{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.facts{gap:4px;padding-top:5px;flex-wrap:wrap;font-size:12px;min-height:26px}
+.graph{position:relative;margin:17px 0 0}
+.legend{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;margin-bottom:5px}
+.legend span:first-child{color:var(--jade)}
+#range{margin-left:auto;font-variant-numeric:tabular-nums}
+#trace{display:block;width:100%;height:82px}
+#seek{display:block;margin:0;width:100%;height:24px;cursor:pointer;accent-color:var(--hot)}
+.bar{margin:6px 0 22px;gap:8px;flex-wrap:wrap}
+output{color:var(--hot);margin-right:auto;min-width:100px;font-size:16px}
+button,select{background:#242526;border:1px solid #444;color:var(--text);border-radius:8px;padding:8px 11px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+button:hover,select:hover{background:#333537}
+:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+#play{background:var(--text);color:var(--paper);min-width:78px}
+#anchor{color:var(--hot)}
+#anchor.on{border-color:var(--hot)}
+#trace{cursor:crosshair}
+.frame canvas.edit{cursor:crosshair;touch-action:none}
+.frame canvas.edit:focus-visible{outline-offset:-3px}
+#hint{margin:0 0 12px;color:var(--jade);font-size:13px}
+#part{font:inherit;font-size:13px;min-height:32px;padding:5px 8px}
+.legend span{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.bar label,input{vertical-align:middle}
+[type=checkbox]{accent-color:var(--jade);width:16px;height:16px;margin:0 5px 2px 0}
+footer{border-top:1px solid var(--edge);padding-top:12px;align-items:start;gap:14px;flex-wrap:wrap}
+details{flex:1;min-width:min(100%,290px)}
+summary{cursor:pointer;width:fit-content}
+p{margin-top:7px;max-width:80ch}
+#problem{color:var(--hot)}
+@media(max-width:680px){
+  main{padding-top:10px;width:92vw}
+  .faces{grid-template-columns:1fr;gap:12px}
+  .frame{height:min(24vh,50vw)}
+  .bar,header{gap:6px}
+  h2{margin-bottom:4px}
+  header{margin-bottom:10px}
+  header span{font-size:11px}
+  .bar button,.bar select{padding:7px 10px}
+  .graph{margin-top:10px}
+  .legend{gap:7px;flex-wrap:wrap}
+  #part{order:-1}
+  #range{font-size:11px}
+  .facts{font-size:11px}
+  #trace{height:56px}
+  #play{min-width:65px}
+  .bar{margin-bottom:14px}
+  output{order:-1}
+}
+</style>
+<main>
+<header><h1>Motion study</h1><span>Private · Reduced size</span></header>
+<div class="faces">
+  <figure id="a">
+    <h2><b>A</b><span></span><small></small></h2>
+    <div class="frame"><canvas aria-label="First film"></canvas></div>
+    <figcaption class="facts"><span></span><span></span></figcaption>
+  </figure>
+  <figure id="b">
+    <h2><b>B</b><span></span><small></small></h2>
+    <div class="frame"><canvas aria-label="Second film"></canvas></div>
+    <figcaption class="facts"><span></span><span></span></figcaption>
+  </figure>
+</div>
+<p role="alert" id="problem" hidden></p>
+<div class="graph">
+  <div class="legend"><span>A above</span><span>B below</span><select id="part" aria-label="Area to compare" title="Measure change in a region (D)"><option value="area">Whole picture</option><option value="inside">Inside box</option><option value="outside">Outside box</option></select><span id="range"></span></div>
+  <p id="hint" hidden>Drag over each picture to measure a detail. D cycles through the views.</p>
+  <canvas id="trace" aria-label="Fraction of changed pixels over time. The amber line marks the shared instant."></canvas>
+  <input type="range" min="0" max="1" value="0" step="1" id="seek" aria-label="Presentation step">
+</div>
+<div class="bar">
+  <output for="seek"></output>
+  <button id="prev" title="Previous step (left arrow)" aria-label="Previous step">←</button>
+  <button id="play" title="Space">Loop</button>
+  <button id="next" title="Next step (right arrow)" aria-label="Next step">→</button>
+  <button id="anchor" title="Go to the shared instant (0)">Origin</button>
+  <select id="rate" aria-label="Loop speed">
+    <option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option>
+  </select>
+  <select id="sound" aria-label="Soundtrack" hidden><option value="">Muted</option></select>
+</div>
+<footer>
+  <details>
+    <summary>Reading the two tracks</summary>
+    <p>Use the arrows to step through the source timestamps. Origin aligns the chosen frames at 0 ms. One clip may hold while the other advances. Space loops the excerpt. Numbers count from frame zero.</p>
+    <p>Each row in the graph shows the portion of the reduced picture that changed from its previous source frame. A pixel counts when any color channel moves by 22 or more out of 255. The optional dot marks the center of those pixels. A held picture has no new changes. Check the actual subject by eye.</p>
+    <p>Select Inside box to compare changes in a line of type. Draw each box separately, leaving space for the whole gesture. Outside box measures the rest. Boxes snap to six pixels in the study image. Press D to cycle through regions. To adjust a box with the keyboard, focus its picture and use Shift and the arrows. Add Alt to move the bottom or right edge.</p>
+    <p>When sound is included, the peak covers the displayed interval. Use the readings to locate accents. Browser playback can skip pictures or introduce latency. Inspect timing with the arrows and check fine details in the originals. Keep this study and all extracted material private.</p>
+  </details>
+  <label><input id="dot" type="checkbox">Center of change</label>
+</footer>
+</main>
+<script>
+"use strict";
+const data = /*PAIR*/;
+const $ = s=>document.querySelector(s), {tracks,steps,start_us:start,stop_us:end,anchor} = data;
+const keys = ["a","b"], views = {}, sheets = new Map(), audio = {};
+const seek = $("#seek"), trace = $("#trace"), speed = $("#rate"), sound = $("#sound");
+let index = anchor, running = false, baseTime = 0, tick = 0;
+const clamp = i=>Math.min(Math.max(0,i),steps.length-1);
+const time = us=> (us>0?"+":us<0?"−":"")+(Math.abs(us)/1000).toFixed(us?2:0)+" ms";
+function warn(message){
+  $("#problem").hidden=false;
+  $("#problem").textContent=message;
+}
+for(const k of keys){
+  const film = tracks[k], host = $("#"+k), canvas = host.querySelector("canvas");
+  [canvas.width,canvas.height] = film.preview;
+  const name = host.querySelector("h2 span");
+  const pane={tl:"Top left",tr:"Top right",bl:"Bottom left",br:"Bottom right"}[film.view];
+  name.textContent=(pane?pane+" · ":"")+film.file;
+  name.title=film.file+"  ·  "+film.source.join(" × ")+"  ·  "+film.frames+" frames";
+  const [change,level] = host.querySelectorAll(".facts span");
+  views[k] = {ctx:canvas.getContext("2d"), f:host.querySelector("small"), change,level};
+  if(film.audio){
+    const player = new Audio(film.audio);
+    player.preload="auto";
+    player.preservesPitch=false;
+    player.onerror=()=>warn("A sound excerpt is missing. Check the files alongside this page.");
+    audio[k]=player;
+    sound.append(new Option("Sound "+k.toUpperCase(),k));
+    sound.hidden=false;
+  }
+}
+// Compare independently selected details, even from a local file with no server.
+// Counts arrive with the study. A prefix sum makes each drag proportional to the
+// number of distinct pictures, independent of the size of the selected boxes.
+const part=$("#part"), fragment=new URLSearchParams(location.hash.slice(1));
+let ceiling, active=null;
+const tile=data.tile;
+function initArea(k){
+  const film=tracks[k], [w,h]=film.preview, view=views[k];
+  const nx=Math.ceil(w/tile), ny=Math.ceil(h/tile), stride=nx+1;
+  const canvas=view.ctx.canvas;
+  const parsed=(fragment.get(k)||"").split(",").map(Number);
+  const initial=parsed.length===4 && parsed.every(n=>n>=0&&n<=1) &&
+    parsed[0]<parsed[2] && parsed[1]<parsed[3] ? parsed : [.27,.415,.73,.585];
+  const left=Math.min(nx-1,Math.floor(initial[0]*w/tile));
+  const top=Math.min(ny-1,Math.floor(initial[1]*h/tile));
+  view.box=[left,top,Math.max(left+1,Math.ceil(initial[2]*w/tile)),Math.max(top+1,Math.ceil(initial[3]*h/tile))];
+  const sums=new Map();
+  function summed(f){
+    if(!film.tiles[f])return null;
+    if(sums.has(f))return sums.get(f);
+    const cells=atob(film.tiles[f]);
+    const q=new Uint32Array((ny+1)*stride);
+    for(let i=1;i<=ny;i++){
+      let row=0;
+      for(let j=1;j<=nx;j++){
+        row+=cells.charCodeAt((i-1)*nx+j-1);
+        q[i*stride+j]=q[(i-1)*stride+j]+row;
+      }
+    }
+    sums.set(f,q);
+    return q;
+  }
+  view.rect=()=>{
+    const [l,t,r,b]=view.box;
+    return [l*tile,t*tile,Math.min(w,r*tile),Math.min(h,b*tile)];
+  };
+  view.measure=()=>{
+    const [a,b,c,d]=view.rect(), inside=(c-a)*(d-b), outside=w*h-inside;
+    const [l,t,r,v]=view.box;
+    for(const step of steps){
+      const s=step[k], m=summed(s.frame);
+      const n=m?m[v*stride+r]-m[v*stride+l]-m[t*stride+r]+m[t*stride+l]:0;
+      s.inside=n/inside;
+      s.outside=outside?((m?m[m.length-1]:0)-n)/outside:null;
+    }
+  };
+  function where(e){
+    const bounds=canvas.getBoundingClientRect();
+    const z=Math.min(bounds.width/w,bounds.height/h);
+    const x=(e.clientX-bounds.left-bounds.width/2)/z+w/2;
+    const y=(e.clientY-bounds.top-bounds.height/2)/z+h/2;
+    if(!active&&(x<0||x>w||y<0||y>h))return;
+    return [Math.max(0,Math.min(nx-1,Math.floor(x/tile))),
+            Math.max(0,Math.min(ny-1,Math.floor(y/tile)))];
+  }
+  function drawArea(e){
+    if(!active || e.pointerId!==active.id || active.key!==k)return;
+    const [x,y]=where(e),[a,b]=active.from;
+    view.box=[Math.min(a,x),Math.min(b,y),Math.max(a,x)+1,Math.max(b,y)+1];
+    view.measure();
+    updateArea();
+  }
+  canvas.onpointerdown=e=>{
+    if(part.value==="area" || active || e.button!==0)return;
+    const from=where(e);
+    if(!from)return;
+    stop();
+    canvas.setPointerCapture(e.pointerId);
+    canvas.focus({preventScroll:true});
+    active={key:k,id:e.pointerId,from,prior:view.box};
+    drawArea(e);
+  };
+  canvas.onpointermove=drawArea;
+  canvas.onpointerup=e=>{
+    if(active && active.key===k && active.id===e.pointerId){
+      drawArea(e);
+      active=null;
+    }
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+    if(active && active.key===k && active.id===e.pointerId){
+      view.box=active.prior;
+      active=null;
+      view.measure();
+      updateArea();
+    }
+  };
+  canvas.onkeydown=e=>{
+    if(!e.shiftKey || e.ctrlKey || e.metaKey || part.value==="area")return;
+    const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(!moves[e.key])return;
+    e.preventDefault();e.stopPropagation();
+    const [dx,dy]=moves[e.key], [l,t,r,b]=view.box;
+    const a=e.altKey?l:l+dx, c=e.altKey?t:t+dy;
+    if(a>=0&&c>=0&&r+dx<=nx&&b+dy<=ny&&a<r+dx&&c<b+dy){
+      view.box=[a,c,r+dx,b+dy];
+      view.measure();updateArea();
+    }
+  };
+}
+function updateArea(){
+  const mode=part.value, measuring=mode!=="area";
+  $("#hint").hidden=!measuring;
+  for(const k of keys){
+    const view=views[k], c=view.ctx.canvas;
+    c.classList.toggle("edit",measuring);
+    c.tabIndex=measuring?0:-1;
+    if(measuring&&steps[0][k].inside===undefined)view.measure();
+  }
+  ceiling=Math.ceil(20*Math.max(.05,...steps.flatMap(s=>keys.map(k=>s[k][mode]||0))))/20;
+  $("#range").textContent="0–"+Math.round(100*ceiling)+"% changed";
+  show(index);
+}
+for(const k of keys)initArea(k);
+if(["inside","outside"].includes(fragment.get("part")))part.value=fragment.get("part");
+part.onchange=updateArea;
+function picture(row,img){
+  if(row !== steps[index] || !img.naturalWidth)return;
+  for(const k of keys){
+    const s = row[k], {ctx} = views[k];
+    const [w,h] = tracks[k].preview, [x,y] = s.crop_xy;
+    ctx.drawImage(img,x,y,w,h,0,0,w,h);
+    if(part.value!=="area"){
+      const [l,t,r,b]=views[k].rect();
+      ctx.save();
+      const bounds=[l-.5,t-.5,r-l+1,b-t+1];
+      ctx.lineWidth=3;ctx.strokeStyle="#121417a3";
+      ctx.strokeRect(...bounds);
+      ctx.lineWidth=1;ctx.strokeStyle="#ffffff";
+      ctx.strokeRect(...bounds);
+      ctx.restore();
+    }
+    if($("#dot").checked && s.center && !s.held){
+      const [u,v] = s.center;
+      ctx.beginPath();
+      ctx.arc(u*w,v*h,Math.max(1.5,Math.min(w,h)*.021),0,Math.PI*2);
+      ctx.strokeStyle="#141516";
+      ctx.lineWidth=2;
+      ctx.stroke();
+      ctx.fillStyle="#ffbe57";
+      ctx.fill();
+    }
+  }
+}
+function sheet(name){
+  if(!sheets.has(name)){
+    const img = new Image();
+    img.onload=()=>{if(steps[index].sheet===name)picture(steps[index],img)};
+    img.onerror=()=>warn("A sheet is missing. Check the files alongside this page.");
+    sheets.set(name,img);
+    img.src=name;
+    // Keep only nearby sheets for long or high-frame-rate excerpts.
+    if(sheets.size>7)sheets.delete(sheets.keys().next().value);
+  }
+  return sheets.get(name);
+}
+function graph(){
+  const scale=Math.min(2,window.devicePixelRatio || 1);
+  const w=Math.round(trace.clientWidth*scale), h=Math.round(trace.clientHeight*scale);
+  if(w!==trace.width)trace.width=w;
+  if(h!==trace.height)trace.height=h;
+  const ctx=trace.getContext("2d"), x=t=>(t-start)/(end-start)*w;
+  ctx.clearRect(0,0,w,h);
+  for(const [j,k] of keys.entries()){
+    const bottom=(j+1)*h/2-2*scale;
+    ctx.fillStyle="#292b2c";
+    ctx.fillRect(0,bottom-(h/2-3*scale),w,h/2-3*scale);
+    ctx.fillStyle=j?"#e1e3e1":"#88e3cd";
+    steps.forEach((s,i)=>{
+      const left=x(s.us), right=x(steps[i+1]?.us ?? end);
+      const amount=(s[k].held?0:s[k][part.value] || 0)*(h/2-4*scale)/ceiling;
+      ctx.fillRect(left,bottom-amount,Math.max(.7,right-left-.33*scale),amount);
+    });
+  }
+  ctx.fillStyle="#ffffff99";
+  ctx.fillRect(x(steps[index].us),0,2*scale,h);
+  ctx.fillStyle="#ffbe57";
+  ctx.fillRect(x(0),0,1.7*scale,h);
+}
+function show(i){
+  index=clamp(i);
+  const row=steps[index];
+  seek.value=row.us-start;
+  seek.setAttribute("aria-valuetext",time(row.us));
+  $("output").textContent=time(row.us);
+  $("#anchor").classList.toggle("on",index===anchor);
+  for(const k of keys){
+    const v=views[k], s=row[k];
+    v.f.textContent="f "+s.frame;
+    const percent=n=>n===null?"—":(n*100).toFixed(1)+"%";
+    v.change.textContent=s.held?"Holding":s.area===null?"First picture":part.value==="area"
+      ? percent(s.area)+" changed":percent(s.inside)+" inside · "+percent(s.outside)+" outside";
+    v.level.textContent=s.peak_dbfs===undefined?"":s.peak_dbfs<=-160?"Silent":s.peak_dbfs.toFixed(1)+" dBFS";
+  }
+  const img=sheet(row.sheet);
+  picture(row,img);
+  const near=steps[clamp(i+8)].sheet;
+  if(near!==row.sheet)sheet(near);
+  graph();
+}
+function locate(us){
+  let a=0,b=steps.length;
+  while(a+1<b){
+    const m=(a+b)>>1;
+    if(steps[m].us<=us)a=m;
+    else b=m;
+  }
+  return a;
+}
+function stop(){
+  running=false;
+  cancelAnimationFrame(tick);
+  for(const player of Object.values(audio))player.pause();
+  $("#play").textContent="Loop";
+}
+function jump(n){
+  stop();
+  show(n);
+}
+function loop(){
+  stop();
+  running=true;
+  $("#play").textContent="Pause";
+  const player=audio[sound.value], mult=Number(speed.value);
+  const span=end-start;
+  baseTime=performance.now()-(steps[index].us-start)/(1000*mult);
+  if(player){
+    player.loop=true;
+    player.playbackRate=mult;
+    player.currentTime=(steps[index].us-start)/1e6;
+    player.play().catch(()=>{if(running && player===audio[sound.value] && player.paused){
+      stop();
+      warn("Playback was blocked. Press Loop to retry or choose Muted.");
+    }});
+  }
+  const run=now=>{
+    if(!running)return;
+    const pos=player?player.currentTime*1e6:Math.max(0,now-baseTime)*1000*mult;
+    const step=locate(start+(pos%span));
+    if(index!==step)show(step);
+    tick=requestAnimationFrame(run);
+  };
+  tick=requestAnimationFrame(run);
+}
+function toggle(){if(running)stop();else loop()}
+seek.max=end-start;
+seek.oninput=()=>jump(locate(start+Number(seek.value)));
+$("#prev").onclick=()=>jump(index-1);
+$("#next").onclick=()=>jump(index+1);
+$("#play").onclick=toggle;
+$("#anchor").onclick=()=>jump(anchor);
+$("#dot").onchange=()=>show(index);
+speed.onchange=sound.onchange=()=>{if(running)loop()};
+trace.onclick=e=>jump(locate(start+e.offsetX/trace.clientWidth*(end-start)));
+window.onresize=graph;
+window.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||active)return;
+  if(event.key.toLowerCase()==="d"){
+    event.preventDefault();
+    if(!event.repeat){part.selectedIndex=(part.selectedIndex+1)%3;updateArea()}
+    return;
+  }
+  if(event.target.matches("select"))return;
+  if(event.key==="ArrowLeft")jump(index-1);
+  else if(event.key==="ArrowRight")jump(index+1);
+  else if(event.key==="0")jump(anchor);
+  else if(event.key==="Home")jump(0);
+  else if(event.key==="End")jump(steps.length-1);
+  else if(event.key===" "&&!event.target.matches("button,summary,[type=checkbox]"))toggle();
+  else return;
+  event.preventDefault();
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+window.addEventListener("pagehide",stop);
+updateArea();
+</script>
+</html>

@@ -47,17 +47,17 @@ LEGACY_DIRECT_REDIRECTS = {
     "categories/metrics/": "collections/diagnostics-metrics/",
     "categories/desktop/": "collections/desktop-ui/",
     "packages/legacy/": "collections/legacy/",
-    "skills/exp-test-gap-analysis/": "skills/test-gap-analysis/",
-    "skills/exp-assertion-quality/": "skills/assertion-quality/",
+    "skills/exp-test-gap-analysis/": "skills/test-evidence/",
+    "skills/exp-assertion-quality/": "skills/test-review/",
     "skills/maui-doctor/": "skills/dotnet-maui-doctor/",
     "skills/pinvoke/": "skills/dotnet-pinvoke/",
     "skills/trace-collect/": "skills/dotnet-trace-collect/",
-    "skills/test-frameworks/": "skills/run-tests/",
-    "skills/exp-dotnet-test-frameworks/": "skills/run-tests/",
+    "skills/test-frameworks/": "skills/dotnet-test-runner/",
+    "skills/exp-dotnet-test-frameworks/": "skills/dotnet-test-runner/",
     "skills/mcp-csharp-test/": "skills/mcp/",
     "skills/libvlc/libvlc-skill.md": "skills/libvlc/",
-    "agents/skills/code-testing-agent/unit-test-generation.prompt.md": "skills/code-testing-agent/",
-    "skills/code-testing-agent/unit-test-generation.prompt.md": "skills/code-testing-agent/",
+    "agents/skills/code-testing-agent/unit-test-generation.prompt.md": "skills/test-authoring/",
+    "skills/code-testing-agent/unit-test-generation.prompt.md": "skills/test-authoring/",
 }
 
 PLACEHOLDERS = {
@@ -1579,7 +1579,7 @@ def build_category_infos(skills: list[dict], agents: list[dict]) -> dict[str, di
         category_info["skills"].append(skill)
         category_info["lastmod_paths"].append(skill["source_file"])
 
-    for category_name, category_info in infos.items():
+    for category_info in infos.values():
         category_skill_names = {skill["name"] for skill in category_info["skills"]}
         for agent in agents:
             if category_skill_names.intersection(agent.get("skills", [])):
@@ -2589,10 +2589,19 @@ def build_legacy_redirects(
         "maui-doctor": "dotnet-maui-doctor",
         "pinvoke": "dotnet-pinvoke",
         "trace-collect": "dotnet-trace-collect",
-        "test-frameworks": "run-tests",
-        "exp-dotnet-test-frameworks": "run-tests",
-        "exp-test-gap-analysis": "test-gap-analysis",
-        "exp-assertion-quality": "assertion-quality",
+        "run-tests": "dotnet-test-runner",
+        "mtp-hot-reload": "dotnet-test-runner",
+        "coverage-analysis": "dotnet-test-runner",
+        "crap-score": "dotnet-test-runner",
+        "test-gap-analysis": "test-evidence",
+        "test-anti-patterns": "test-review",
+        "assertion-quality": "test-review",
+        "writing-mstest-tests": "test-authoring",
+        "code-testing-agent": "test-authoring",
+        "test-frameworks": "dotnet-test-runner",
+        "exp-dotnet-test-frameworks": "dotnet-test-runner",
+        "exp-test-gap-analysis": "test-evidence",
+        "exp-assertion-quality": "test-review",
         "mcp-csharp-test": "mcp",
     }.items():
         target_skill = skills_by_slug.get(target_slug)

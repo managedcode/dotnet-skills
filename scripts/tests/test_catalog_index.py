@@ -16,6 +16,12 @@ SPEC.loader.exec_module(CATALOG_INDEX)
 
 
 class CatalogIndexTests(unittest.TestCase):
+    def test_curated_bundles_have_no_missing_skills_after_refresh(self) -> None:
+        names = {skill["name"] for skill in CATALOG_INDEX.collect_skills(include_token_counts=False)}
+        for bundle in CATALOG_INDEX.CURATED_BUNDLES:
+            with self.subTest(bundle=bundle["name"]):
+                self.assertEqual(set(), set(bundle["skills"]) - names)
+
     def test_official_skills_use_their_workflow_collections(self) -> None:
         skills = {skill["name"]: skill for skill in CATALOG_INDEX.collect_skills()}
         expected = {
@@ -30,8 +36,13 @@ class CatalogIndexTests(unittest.TestCase):
             "apple-crash-symbolication": ("Mobile & Device", "Crash Analysis"),
             "dump-collect": ("Diagnostics & Metrics", "Crash Analysis"),
             "migrate-xunit-to-xunit-v3": ("Upgrades & Migration", "Testing migrations"),
-            "mtp-hot-reload": ("Testing", "Foundations"),
-            "test-gap-analysis": ("Testing Research", "Experimental"),
+            "dotnet-test-runner": ("Testing", "Foundations"),
+            "test-authoring": ("Testing", "Foundations"),
+            "test-review": ("Testing", "Quality"),
+            "ffmpeg-skill": ("Desktop & UI", "Media"),
+            "cinetic": ("Desktop & UI", "Media"),
+            "cinetic-studio": ("Desktop & UI", "Media"),
+            "test-evidence": ("Testing Research", "Experimental"),
             "create-skill": ("Governance & Delivery", "Tooling"),
             "create-custom-agent": ("AI & Agents", "Tooling"),
             "authoring-github-workflows": ("Governance & Delivery", "Delivery Workflow"),

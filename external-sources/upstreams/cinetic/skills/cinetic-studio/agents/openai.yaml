@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinetic v3"
+  short_description: "Make fast, expressive product films with sound and VFX"
+  default_prompt: "Use $cinetic-studio to make a launch film for my product with original motion design, music and sound effects."

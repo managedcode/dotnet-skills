@@ -478,6 +478,15 @@ def validate_config(config_path: Path, config: dict) -> None:
     if not plugin_root.is_dir():
         raise ValueError(f"{config_path} points to a missing vendored source root: {plugin_root}")
 
+    if not isinstance(config.get("fingerprintSkills", False), bool):
+        raise ValueError(f"{config_path} fingerprintSkills must be a boolean")
+    extras = config.get("rootSkillExtras", [])
+    if not isinstance(extras, list) or any(
+        not isinstance(name, str) or not name or name.startswith(".") or Path(name).name != name
+        or not (plugin_root / name).exists() for name in extras
+    ):
+        raise ValueError(f"{config_path} rootSkillExtras must list existing top-level payload names")
+
     if "licenseFile" in config:
         license_value = validate_scalar_string(config_path, "licenseFile", config["licenseFile"])
         license_path = Path(license_value)
@@ -696,7 +705,11 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
             }
             (temp_package_dir / "manifest.json").write_text(json.dumps(package_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-            skill_paths = expand_plugin_entries(plugin_dir, plugin_manifest.get("skills"), pattern="SKILL.md", entry_label="skills")
+            if "skills" in plugin_manifest:
+                skill_paths = expand_plugin_entries(plugin_dir, plugin_manifest["skills"], pattern="SKILL.md", entry_label="skills")
+            else:
+                # Plugins with implicit discovery ship direct children of skills/ only.
+                skill_paths = sorted((plugin_dir / "skills").glob("*/SKILL.md"))
             for upstream_skill_md in skill_paths:
                 upstream_skill_dir = upstream_skill_md.parent
                 metadata, _ = parse_markdown_frontmatter(upstream_skill_md)
@@ -717,23 +730,26 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
 
                 local_skill_dir = temp_package_dir / "skills" / skill_name
                 local_skill_dir.mkdir(parents=True, exist_ok=True)
-                include_names = ROOT_SKILL_CONTENT_NAMES if upstream_skill_dir == plugin_root else None
+                include_names = None
+                if upstream_skill_dir == plugin_root:
+                    include_names = ROOT_SKILL_CONTENT_NAMES.union(config.get("rootSkillExtras", []))
                 copy_directory_contents(
                     upstream_skill_dir, local_skill_dir, skip_names={"SKILL.md"}, include_names=include_names,
                 )
+                shutil.copy2(upstream_skill_md, local_skill_dir / "SKILL.md")
+                if config.get("licenseFile"):
+                    license_path = plugin_root / str(config["licenseFile"])
+                    shutil.copy2(license_path, local_skill_dir / license_path.name)
 
                 manifest = resolve_skill_manifest(plugin_policy, skill_name, normalize_text(plugin_manifest["version"]))
-                if config.get("standaloneVersion"):
+                if config.get("fingerprintSkills"):
+                    manifest["version"] = content_guidance_version(str(manifest["version"]), local_skill_dir)
+                elif config.get("standaloneVersion"):
                     manifest["version"] = content_guidance_version(
                         str(manifest["version"]), upstream_skill_dir, include_names=include_names,
                     )
                 validate_skill_manifest(local_skill_dir / "manifest.json", manifest)
                 (local_skill_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-                shutil.copy2(upstream_skill_md, local_skill_dir / "SKILL.md")
-                if config.get("licenseFile"):
-                    license_path = plugin_root / str(config["licenseFile"])
-                    shutil.copy2(license_path, local_skill_dir / license_path.name)
 
                 imported_skill_count += 1
 

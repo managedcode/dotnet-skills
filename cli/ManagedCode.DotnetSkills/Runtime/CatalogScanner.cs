@@ -43,7 +43,7 @@ internal static class CatalogScanner
                 "analyzer-config",
                 "code-analysis",
                 "complexity",
-                "crap-score",
+                "dotnet-test-runner",
             ]),
         new(
             "frontend-quality",
@@ -81,11 +81,10 @@ internal static class CatalogScanner
             "Testing",
             "Foundations",
             [
-                "run-tests",
-                "coverage-analysis",
+                "dotnet-test-runner",
                 "coverlet",
                 "reportgenerator",
-                "test-anti-patterns",
+                "test-review",
             ]),
         new(
             "testing-xunit",
@@ -95,11 +94,10 @@ internal static class CatalogScanner
             "Testing",
             "Frameworks",
             [
-                "run-tests",
-                "coverage-analysis",
+                "dotnet-test-runner",
                 "coverlet",
                 "reportgenerator",
-                "test-anti-patterns",
+                "test-review",
                 "xunit",
             ]),
         new(
@@ -110,11 +108,10 @@ internal static class CatalogScanner
             "Testing",
             "Frameworks",
             [
-                "run-tests",
-                "coverage-analysis",
+                "dotnet-test-runner",
                 "coverlet",
                 "reportgenerator",
-                "test-anti-patterns",
+                "test-review",
                 "nunit",
             ]),
         new(
@@ -125,13 +122,12 @@ internal static class CatalogScanner
             "Testing",
             "Frameworks",
             [
-                "run-tests",
-                "coverage-analysis",
+                "dotnet-test-runner",
                 "coverlet",
                 "reportgenerator",
-                "test-anti-patterns",
+                "test-review",
                 "mstest",
-                "writing-mstest-tests",
+                "test-authoring",
             ]),
         new(
             "testing-tunit",
@@ -141,11 +137,10 @@ internal static class CatalogScanner
             "Testing",
             "Frameworks",
             [
-                "run-tests",
-                "coverage-analysis",
+                "dotnet-test-runner",
                 "coverlet",
                 "reportgenerator",
-                "test-anti-patterns",
+                "test-review",
                 "tunit",
             ]),
         new(

@@ -27,9 +27,13 @@ public sealed class CatalogOrganizationTests
         AssertSkill(catalog, "avalonia", "Desktop & UI", "Frameworks");
         AssertSkill(catalog, "roslynk", ".NET Quality", "Code Quality");
         AssertSkill(catalog, "xunit", "Testing", "Frameworks");
-        AssertSkill(catalog, "code-testing-agent", "Testing Research", "Automation");
+        AssertSkill(catalog, "test-authoring", "Testing", "Foundations");
+        AssertSkill(catalog, "test-review", "Testing", "Quality");
+        AssertSkill(catalog, "ffmpeg-skill", "Desktop & UI", "Media");
+        AssertSkill(catalog, "cinetic", "Desktop & UI", "Media");
+        AssertSkill(catalog, "cinetic-studio", "Desktop & UI", "Media");
         AssertSkill(catalog, "stryker", "Testing Research", "Mutation");
-        AssertSkill(catalog, "test-gap-analysis", "Testing Research", "Experimental");
+        AssertSkill(catalog, "test-evidence", "Testing Research", "Experimental");
         AssertSkill(catalog, "csharp-scripts", ".NET Foundations", "Tooling");
         AssertSkill(catalog, "dotnet-pinvoke", ".NET Foundations", "Interop");
         AssertSkill(catalog, "msbuild-modernization", "MSBuild", "Build Pipelines");
@@ -39,7 +43,7 @@ public sealed class CatalogOrganizationTests
         AssertSkill(catalog, "cloc", "Diagnostics & Metrics", "Observability");
         AssertSkill(catalog, "complexity", ".NET Quality", "Code Quality");
         AssertSkill(catalog, "codeql", "Diagnostics & Metrics", "Static Analysis");
-        AssertSkill(catalog, "mtp-hot-reload", "Testing", "Foundations");
+        AssertSkill(catalog, "dotnet-test-runner", "Testing", "Foundations");
         AssertSkill(catalog, "migrate-xunit-to-xunit-v3", "Upgrades & Migration", "Testing migrations");
         AssertSkill(catalog, "legacy-aspnet", "Legacy", "Legacy frameworks");
         AssertSkill(catalog, "architecture", "Architecture", "Architecture");
@@ -91,7 +95,7 @@ public sealed class CatalogOrganizationTests
         Assert.Equal("Code Quality", dotnetQuality.Lane);
         Assert.DoesNotContain(dotnetQuality.Skills, skill => string.Equals(skill, "eslint", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(dotnetQuality.Skills, skill => string.Equals(skill, "complexity", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(dotnetQuality.Skills, skill => string.Equals(skill, "crap-score", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(dotnetQuality.Skills, skill => string.Equals(skill, "dotnet-test-runner", StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal(".NET Foundations", dotnetBase.Stack);
         Assert.Equal("Foundations", dotnetBase.Lane);
@@ -104,6 +108,9 @@ public sealed class CatalogOrganizationTests
             testingBase.Skills,
             skill => Assert.DoesNotContain("migrate-", skill, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(testingBase.Skills, skill => skill.Contains("mtp", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains("dotnet-test-runner", testingBase.Skills);
+        Assert.Contains("test-review", testingBase.Skills);
+        Assert.DoesNotContain("test-evidence", testingBase.Skills);
 
         Assert.All(
             testingMigrations.Skills,
@@ -114,7 +121,7 @@ public sealed class CatalogOrganizationTests
 
         Assert.True(CatalogOrganization.IsPrimaryBundle(dotnetQuality));
         Assert.Equal("Upgrades & Migration", testingMigrations.Stack);
-        Assert.DoesNotContain(testingMigrations.Skills, skill => skill == "mtp-hot-reload");
+        Assert.DoesNotContain(testingMigrations.Skills, skill => skill == "dotnet-test-runner");
         Assert.DoesNotContain(catalog.Packages, package => string.Equals(package.Name, "mcaf", StringComparison.Ordinal));
         var orleans = catalog.Packages.Single(package => string.Equals(package.Name, "orleans", StringComparison.Ordinal));
         Assert.DoesNotContain(orleans.Skills, skill => string.Equals(skill, "worker-services", StringComparison.OrdinalIgnoreCase));

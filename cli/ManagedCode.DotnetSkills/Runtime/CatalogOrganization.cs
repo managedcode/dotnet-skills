@@ -142,6 +142,7 @@ internal static class CatalogOrganization
         "exp-test-smell-detection",
         "exp-test-tagging",
         "mock-usage-analysis",
+        "test-evidence",
         "test-gap-analysis",
         "test-maintainability",
         "test-smell-detection",
@@ -572,6 +573,11 @@ internal static class CatalogOrganization
 
     private static string ResolveDesktopLane(string type, string package)
     {
+        if (package is "FFmpeg" or "Cinetic")
+        {
+            return "Media";
+        }
+
         if (string.Equals(package, "MVVM-Toolkit", StringComparison.OrdinalIgnoreCase)
             || string.Equals(package, "LibVLC", StringComparison.OrdinalIgnoreCase))
         {
@@ -590,7 +596,7 @@ internal static class CatalogOrganization
         }
 
         if (TestingQualityPackages.Contains(package)
-            || name is "coverage-analysis" or "crap-score" or "test-anti-patterns")
+            || name is "coverage-analysis" or "crap-score" or "test-anti-patterns" or "test-review")
         {
             return "Quality";
         }

@@ -42,3 +42,27 @@ directories:
           - skills/roslynk/**/*
           - LICENCE
           - README.md
+      - path: ffmpeg-skill
+        git:
+          url: https://github.com/kajisho5/ffmpeg-skill
+          ref: origin/main
+        includePaths:
+          - SKILL.md
+          - LICENSE
+          - package.json
+          - scripts/**/*
+          - templates/**/*
+          - references/**/*
+          - docs/contract.md
+          - mcp/**/*
+        excludePaths:
+          - references/architecture.ja.md
+          - references/process-pitfalls.md
+      - path: cinetic
+        git:
+          url: https://github.com/Leonxlnx/cinetic
+          ref: origin/main
+        includePaths:
+          - plugin.json
+          - LICENSE
+          - skills/**/*

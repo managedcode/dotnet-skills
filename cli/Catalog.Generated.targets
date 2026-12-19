@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- Preserve template dotfiles such as the .gitignore copied by Cinetic's project generator. -->
+    <NoDefaultExcludes Condition="'$(PackAsTool)' == 'true'">true</NoDefaultExcludes>
     <CatalogDefinitionsGeneratedFile>$(BaseIntermediateOutputPath)Generated/CatalogGeneratedDefinitions.g.cs</CatalogDefinitionsGeneratedFile>
     <CatalogPythonExecutable Condition="'$(CatalogPythonExecutable)' == '' and '$(OS)' == 'Windows_NT'">py -3</CatalogPythonExecutable>
     <CatalogPythonExecutable Condition="'$(CatalogPythonExecutable)' == '' and '$(OS)' != 'Windows_NT'">python3</CatalogPythonExecutable>

@@ -6,10 +6,10 @@ directories:
       sha: f16d260a3effee508f11ac5e9449cfa4619ef592
     path: blazingfastdotnet
   - git:
-      commitTitle: 'Merge pull request #1440 from dotnet/bot/weekly-version-sync...'
-      sha: be664fd4c036057473bf46a31023b243a45e00d4
+      commitTitle: 'Merge pull request #1331 from dotnet/abhitejjohn/pr-1088-eval-mirror...'
+      sha: 33c0c744b09ba5c8c0f73b0ec12cbedbc8806412
       tags:
-      - skill-validator-nightly-2-gbe664fd4
+      - skill-validator-nightly
     path: dotnet-skills
   - git:
       commitTitle: Add Cursor rules that reference the existing skill docs...
@@ -28,5 +28,17 @@ directories:
       tags:
       - 3.0.0-23-g74d12a5
     path: roslynk
+  - git:
+      commitTitle: 'chore(release): bump version to 4.40.43 [skip ci]'
+      sha: 69925be3fd4041630b760909738442b5b3cdc516
+      tags:
+      - v4.40.43
+    path: ffmpeg-skill
+  - git:
+      commitTitle: 'Merge pull request #30 from Leonxlnx/docs/github-sponsors...'
+      sha: 3f7836b6b7b49f09c4b9768d8930b1ca8004164b
+      tags:
+      - v3.0.0-2-g3f7836b
+    path: cinetic
   path: upstreams
 kind: LockConfig

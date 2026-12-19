@@ -293,6 +293,71 @@ description: A portable skill.
                     b"# Updated runtime guidance\n", (installed / "references" / "runtime.md").read_bytes(),
                 )
 
+    def test_media_import_tracks_payload_changes_without_upstream_version_bumps(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            external = root / "external-sources"
+            for name in ("ffmpeg-skill", "cinetic"):
+                shutil.copytree(REPO_ROOT / "external-sources" / "upstreams" / name, external / "upstreams" / name)
+
+            def refresh() -> dict[str, str]:
+                for name in ("ffmpeg-skill", "cinetic"):
+                    path = IMPORTER.CONFIG_ROOT / f"{name}.json"
+                    IMPORTER.import_source(path, IMPORTER.load_json(path))
+                return {
+                    path.parent.name: IMPORTER.load_json(path)["version"]
+                    for path in (root / "catalog").glob("Tools/*/skills/*/manifest.json")
+                }
+
+            with (
+                patch.object(IMPORTER, "ROOT", root),
+                patch.object(IMPORTER, "CATALOG_ROOT", root / "catalog"),
+                patch.object(IMPORTER, "EXTERNAL_SOURCES_ROOT", external),
+            ):
+                initial = refresh()
+                self.assertTrue({"ffmpeg-skill", "cinetic", "cinetic-studio"} <= initial.keys())
+                upstream = external / "upstreams"
+                for skill, version_file in (
+                    ("ffmpeg-skill", "ffmpeg-skill/package.json"),
+                    ("cinetic", "cinetic/plugin.json"),
+                    ("cinetic-studio", "cinetic/plugin.json"),
+                ):
+                    version = IMPORTER.load_json(upstream / version_file)["version"]
+                    self.assertTrue(initial[skill].startswith(version + "+source."))
+                (upstream / "ffmpeg-skill" / "README.md").write_text("Repository-only change")
+                self.assertEqual(initial, refresh())
+                for name, relative in (
+                    ("ffmpeg-skill", "ffmpeg-skill/templates/youtube.json"),
+                    ("cinetic", "cinetic/skills/cinetic/kit/scripts/new-film.mjs"),
+                    ("cinetic-studio", "cinetic/skills/cinetic-studio/scripts/stage.py"),
+                ):
+                    with self.subTest(skill=name):
+                        source = upstream / relative
+                        source.write_bytes(source.read_bytes() + b"\n")
+                        updated = refresh()
+                        self.assertEqual({name}, {key for key in initial if updated[key] != initial[key]})
+                        initial = updated
+
+    def test_implicit_plugin_skills_exclude_nested_fixtures_and_respect_explicit_empty_list(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            external = root / "external-sources"
+            source = external / "upstreams" / "dotnet-skills"
+            config = {**self.source_config(), "pluginOverrides": {}}
+            config_path = external / "imports" / "dotnet-skills.json"
+            self.write_skill(source, "first", "First")
+            self.write_skill(source / "skills" / "first" / "fixtures", "example", "Nested example")
+            plugin = {"name": "dotnet-skills", "version": "1.2.3"}
+            with (
+                patch.object(IMPORTER, "ROOT", root),
+                patch.object(IMPORTER, "CATALOG_ROOT", root / "catalog"),
+                patch.object(IMPORTER, "EXTERNAL_SOURCES_ROOT", external),
+            ):
+                self.write_json(source / "plugin.json", plugin)
+                self.assertEqual(1, IMPORTER.import_source(config_path, config)["skills"])
+                self.write_json(source / "plugin.json", {**plugin, "skills": []})
+                self.assertEqual(0, IMPORTER.import_source(config_path, config)["skills"])
+
     def test_root_plugin_skills_are_not_imported_twice_as_standalone(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "real-plugin"

@@ -49,7 +49,7 @@ CURATED_BUNDLES = [
             "analyzer-config",
             "code-analysis",
             "complexity",
-            "crap-score",
+            "dotnet-test-runner",
         ],
     },
     {
@@ -90,11 +90,10 @@ CURATED_BUNDLES = [
         "stack": "Testing",
         "lane": "Foundations",
         "skills": [
-            "run-tests",
-            "coverage-analysis",
+            "dotnet-test-runner",
             "coverlet",
             "reportgenerator",
-            "test-anti-patterns",
+            "test-review",
         ],
     },
     {
@@ -105,11 +104,10 @@ CURATED_BUNDLES = [
         "stack": "Testing",
         "lane": "Frameworks",
         "skills": [
-            "run-tests",
-            "coverage-analysis",
+            "dotnet-test-runner",
             "coverlet",
             "reportgenerator",
-            "test-anti-patterns",
+            "test-review",
             "xunit",
         ],
     },
@@ -121,11 +119,10 @@ CURATED_BUNDLES = [
         "stack": "Testing",
         "lane": "Frameworks",
         "skills": [
-            "run-tests",
-            "coverage-analysis",
+            "dotnet-test-runner",
             "coverlet",
             "reportgenerator",
-            "test-anti-patterns",
+            "test-review",
             "nunit",
         ],
     },
@@ -137,13 +134,12 @@ CURATED_BUNDLES = [
         "stack": "Testing",
         "lane": "Frameworks",
         "skills": [
-            "run-tests",
-            "coverage-analysis",
+            "dotnet-test-runner",
             "coverlet",
             "reportgenerator",
-            "test-anti-patterns",
+            "test-review",
             "mstest",
-            "writing-mstest-tests",
+            "test-authoring",
         ],
     },
     {
@@ -154,11 +150,10 @@ CURATED_BUNDLES = [
         "stack": "Testing",
         "lane": "Frameworks",
         "skills": [
-            "run-tests",
-            "coverage-analysis",
+            "dotnet-test-runner",
             "coverlet",
             "reportgenerator",
-            "test-anti-patterns",
+            "test-review",
             "tunit",
         ],
     },
@@ -442,7 +437,7 @@ def is_testing_research_skill(package: str, category: str, name: str) -> bool:
             "assertion-quality", "code-testing-agent", "exp-assertion-quality",
             "exp-mock-usage-analysis", "exp-test-gap-analysis", "exp-test-maintainability",
             "exp-test-smell-detection", "exp-test-tagging", "mock-usage-analysis",
-            "test-gap-analysis", "test-maintainability", "test-smell-detection", "test-tagging",
+            "test-evidence", "test-gap-analysis", "test-maintainability", "test-smell-detection", "test-tagging",
         }
         or package == "Stryker"
         or (package == "Official-DotNet-Experimental" and category.lower() == "testing")
@@ -568,6 +563,8 @@ def resolve_xr_spatial_lane(skill_type: str, package: str) -> str:
 
 
 def resolve_desktop_lane(skill_type: str, package: str) -> str:
+    if package in {"FFmpeg", "Cinetic"}:
+        return "Media"
     if package in {"MVVM-Toolkit", "LibVLC"}:
         return "Libraries"
     return resolve_entity_lane(skill_type)
@@ -576,7 +573,7 @@ def resolve_desktop_lane(skill_type: str, package: str) -> str:
 def resolve_testing_lane(package: str, name: str) -> str:
     if package in TESTING_FRAMEWORK_PACKAGES or name in {"writing-mstest-tests", "mstest", "nunit", "tunit", "xunit"}:
         return "Frameworks"
-    if package in TESTING_QUALITY_PACKAGES or name in {"coverage-analysis", "crap-score", "test-anti-patterns"}:
+    if package in TESTING_QUALITY_PACKAGES or name in {"coverage-analysis", "crap-score", "test-anti-patterns", "test-review"}:
         return "Quality"
     return "Foundations"
 

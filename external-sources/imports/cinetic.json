@@ -1,0 +1,27 @@
+{
+  "id": "cinetic",
+  "repository": "https://github.com/Leonxlnx/cinetic",
+  "sourceRoot": "upstreams/cinetic",
+  "docsBase": "https://github.com/Leonxlnx/cinetic/tree/main/skills",
+  "docsRoot": "https://github.com/Leonxlnx/cinetic",
+  "fingerprintSkills": true,
+  "titlePrefix": "Cinetic",
+  "managedPackagePrefix": "Cinetic",
+  "pluginDefaults": {
+    "type": "Tools",
+    "category": "Desktop",
+    "compatibility": "Cinetic Studio tools use Python 3.10+, FFmpeg with libx264 and ffprobe. Individual tools may require additional Python packages."
+  },
+  "pluginOverrides": {
+    "cinetic": {
+      "title": "Cinetic",
+      "skillOverrides": {
+        "cinetic": {
+          "compatibility": "The Remotion 4 kit requires Node.js 22+, FFmpeg 6+ and Chromium.",
+          "package_ecosystem": "npm",
+          "packages": ["remotion"]
+        }
+      }
+    }
+  }
+}

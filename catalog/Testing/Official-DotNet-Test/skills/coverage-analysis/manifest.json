@@ -1,9 +1,0 @@
-{
-  "version": "1.0.3",
-  "category": "Testing",
-  "compatibility": "Requires a .NET test project or solution.",
-  "packages": [
-    "coverlet.collector",
-    "coverlet.msbuild"
-  ]
-}

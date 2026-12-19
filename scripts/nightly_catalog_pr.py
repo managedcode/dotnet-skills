@@ -188,4 +188,4 @@ if __name__ == "__main__":
         reason = " ".join(str(exc).split())[:1500]
         output(error=reason)
         print(f"Error: {reason}", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from exc

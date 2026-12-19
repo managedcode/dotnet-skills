@@ -348,11 +348,12 @@ public sealed class InteractiveConsoleAppTests
         installer.Install([aspireSkill], layout, force: true);
 
         var installedManifestPath = Path.Combine(projectDirectory.Path, ".codex", "skills", aspireSkill.Name, "manifest.json");
-        var installedManifest = JsonNode.Parse(await File.ReadAllTextAsync(installedManifestPath))!.AsObject();
+        var installedManifest = JsonNode.Parse(await File.ReadAllTextAsync(installedManifestPath, TestContext.Current.CancellationToken))!.AsObject();
         installedManifest["version"] = "0.0.1";
         await File.WriteAllTextAsync(
             installedManifestPath,
-            installedManifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            installedManifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
+            TestContext.Current.CancellationToken);
 
         var prompts = new FakeInteractivePrompts(
             "Update all skills",
@@ -416,11 +417,12 @@ public sealed class InteractiveConsoleAppTests
         installer.Install([aspireSkill], layout, force: true);
 
         var installedManifestPath = Path.Combine(projectDirectory.Path, ".codex", "skills", aspireSkill.Name, "manifest.json");
-        var installedManifest = JsonNode.Parse(await File.ReadAllTextAsync(installedManifestPath))!.AsObject();
+        var installedManifest = JsonNode.Parse(await File.ReadAllTextAsync(installedManifestPath, TestContext.Current.CancellationToken))!.AsObject();
         installedManifest["version"] = "0.0.1";
         await File.WriteAllTextAsync(
             installedManifestPath,
-            installedManifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            installedManifest.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
+            TestContext.Current.CancellationToken);
 
         var prompts = new FakeInteractivePrompts(
             "Installed",

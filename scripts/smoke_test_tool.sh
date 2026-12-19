@@ -51,7 +51,13 @@ resolve_package() {
     exit 1
   fi
 
-  ls -t "${packages[@]}" | head -n 1
+  local newest="${packages[0]}" candidate
+  for candidate in "${packages[@]}"; do
+    if [[ "$candidate" -nt "$newest" ]]; then
+      newest="$candidate"
+    fi
+  done
+  printf '%s\n' "$newest"
 }
 
 skills_package="$(resolve_package dotnet-skills)"
@@ -116,6 +122,24 @@ dotnet skills install mcaf --bundled --target "$skills_path"
 test -f "$skills_path/mcaf/SKILL.md"
 dotnet skills remove mcaf --bundled --target "$skills_path"
 test ! -e "$skills_path/mcaf"
+
+dotnet skills install ffmpeg-skill cinetic cinetic-studio --bundled --target "$skills_path"
+test -f "$skills_path/ffmpeg-skill/scripts/render.py"
+test -f "$skills_path/ffmpeg-skill/templates/youtube.json"
+test -f "$skills_path/cinetic/kit/.gitignore"
+test -f "$skills_path/cinetic/kit/scripts/new-film.mjs"
+test -f "$skills_path/cinetic-studio/scripts/stage.py"
+for skill in ffmpeg-skill cinetic cinetic-studio; do
+  # Simulate a different source revision with the same upstream release number.
+  cp "$skills_path/$skill/manifest.json" "$skills_path/$skill.expected"
+  sed -E 's/\+source\.[[:xdigit:]]+/+source.previous/' "$skills_path/$skill.expected" > "$skills_path/$skill/manifest.json"
+  rm "$skills_path/$skill/SKILL.md"
+done
+dotnet skills update --bundled --target "$skills_path"
+for skill in ffmpeg-skill cinetic cinetic-studio; do
+  test -s "$skills_path/$skill/SKILL.md"
+  cmp "$skills_path/$skill.expected" "$skills_path/$skill/manifest.json"
+done
 
 if dotnet skills install bundle mcaf --bundled --target "$skills_path" >/dev/null 2>&1; then
   echo "The removed MCAF bundle unexpectedly installed successfully." >&2
