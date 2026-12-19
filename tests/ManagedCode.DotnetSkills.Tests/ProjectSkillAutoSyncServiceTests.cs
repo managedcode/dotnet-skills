@@ -44,4 +44,41 @@ public sealed class ProjectSkillAutoSyncServiceTests
         Assert.Contains(plan.ProtectedStaleSkills, skill => skill.Name == "coverlet");
         Assert.Contains(plan.ProtectedStaleSkills, skill => skill.Name == "graphify-dotnet");
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Prune_OnlyOwnsSkillsInstalledByAutoSync(bool manuallyInstalled)
+    {
+        using var project = new TemporaryDirectory();
+        var path = Path.Combine(project.Path, "App.csproj");
+        File.WriteAllText(path, """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <ItemGroup><PackageReference Include="xunit" Version="2.9.3" /></ItemGroup>
+            </Project>
+            """);
+        var catalog = TestCatalog.Load();
+        var service = new ProjectSkillAutoSyncService(catalog);
+        var installer = new SkillInstaller(catalog);
+        var layout = SkillInstallTarget.Resolve(null, AgentPlatform.Codex, InstallScope.Project, project.Path);
+        var selection = installer.SelectSkills(["xunit"], installAll: false);
+        if (manuallyInstalled)
+        {
+            installer.Install(selection, layout, force: false);
+        }
+
+        var plan = service.BuildPlan(project.Path, layout, installer, prune: false);
+        Assert.Contains(plan.DesiredSkills, skill => skill.Name == "xunit");
+        installer.Install(plan.DesiredSkills, layout, force: false);
+        service.SaveState(layout, plan);
+        File.WriteAllText(path, """<Project Sdk="Microsoft.NET.Sdk" />""");
+        var stale = service.BuildPlan(project.Path, layout, installer, prune: true);
+        Assert.Equal(!manuallyInstalled, stale.SkillsToRemove.Any(skill => skill.Name == "xunit"));
+
+        installer.Remove(stale.SkillsToRemove, layout);
+        Assert.Equal(manuallyInstalled, installer.IsInstalled(selection.Single(), layout));
+        installer.Install(selection, layout, force: false);
+        var afterManualInstall = service.BuildPlan(project.Path, layout, installer, prune: true);
+        Assert.DoesNotContain(afterManualInstall.SkillsToRemove, skill => skill.Name == "xunit");
+    }
 }

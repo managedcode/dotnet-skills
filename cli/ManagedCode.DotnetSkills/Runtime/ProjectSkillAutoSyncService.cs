@@ -24,6 +24,17 @@ internal sealed class ProjectSkillAutoSyncService(SkillCatalogPackage catalog)
     public ProjectSkillAutoSyncPlan BuildPlan(string? projectDirectory, SkillInstallLayout layout, SkillInstaller installer, bool prune)
     {
         var scanResult = recommender.Analyze(projectDirectory);
+        var installedSkills = installer.GetInstalledSkills(layout)
+            .ToDictionary(record => record.Skill.Name, StringComparer.OrdinalIgnoreCase);
+        return BuildPlan(scanResult, layout, installedSkills, prune);
+    }
+
+    public ProjectSkillAutoSyncPlan BuildPlan(
+        ProjectScanResult scanResult,
+        SkillInstallLayout layout,
+        IReadOnlyDictionary<string, InstalledSkillRecord> installedSkills,
+        bool prune)
+    {
         var desiredSkills = scanResult.Recommendations
             .Where(recommendation => recommendation.IsAutoInstallCandidate)
             .Select(recommendation => recommendation.Skill)
@@ -31,12 +42,15 @@ internal sealed class ProjectSkillAutoSyncService(SkillCatalogPackage catalog)
             .OrderBy(skill => skill.Name, StringComparer.Ordinal)
             .ToArray();
 
-        var installedSkills = installer.GetInstalledSkills(layout)
-            .ToDictionary(record => record.Skill.Name, StringComparer.OrdinalIgnoreCase);
         var previousState = stateStore.Load(layout.PrimaryRoot);
-        var matchedPreviousProject = prune
-            && !string.IsNullOrWhiteSpace(previousState.ProjectRoot)
+        var sameProject = !string.IsNullOrWhiteSpace(previousState.ProjectRoot)
             && string.Equals(previousState.ProjectRoot, scanResult.ProjectRoot.FullName, StringComparison.OrdinalIgnoreCase);
+        var matchedPreviousProject = prune && sameProject;
+        // An existing manual install must never become eligible for automatic removal.
+        var managed = sameProject
+            ? previousState.Skills.Where(installedSkills.ContainsKey).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        managed.UnionWith(desiredSkills.Select(skill => skill.Name).Where(name => !installedSkills.ContainsKey(name)));
         var desiredNames = desiredSkills
             .Select(skill => skill.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -67,13 +81,15 @@ internal sealed class ProjectSkillAutoSyncService(SkillCatalogPackage catalog)
             removable.Add(installed.Skill);
         }
 
+        managed.ExceptWith(removable.Select(skill => skill.Name));
         return new ProjectSkillAutoSyncPlan(
             scanResult,
             desiredSkills,
             removable,
             protectedStale,
             previousState,
-            matchedPreviousProject);
+            matchedPreviousProject,
+            managed);
     }
 
     public void SaveState(SkillInstallLayout layout, ProjectSkillAutoSyncPlan plan)
@@ -81,7 +97,7 @@ internal sealed class ProjectSkillAutoSyncService(SkillCatalogPackage catalog)
         stateStore.Save(
             layout.PrimaryRoot,
             plan.ScanResult.ProjectRoot.FullName,
-            plan.DesiredSkills.Select(skill => skill.Name));
+            plan.ManagedSkills);
     }
 
     public static bool IsProtected(SkillEntry skill)
@@ -151,4 +167,5 @@ internal sealed record ProjectSkillAutoSyncPlan(
     IReadOnlyList<SkillEntry> SkillsToRemove,
     IReadOnlyList<SkillEntry> ProtectedStaleSkills,
     AutoManagedSkillState PreviousState,
-    bool MatchedPreviousProject);
+    bool MatchedPreviousProject,
+    IReadOnlySet<string> ManagedSkills);

@@ -156,6 +156,17 @@ internal sealed class SkillInstaller(SkillCatalogPackage catalog)
             removedCount++;
         }
 
+        if (skills.Count > 0)
+        {
+            var store = new AutoManagedSkillStateStore();
+            var state = store.Load(layout.PrimaryRoot);
+            var remaining = state.Skills.Except(skills.Select(skill => skill.Name), StringComparer.OrdinalIgnoreCase).ToArray();
+            if (remaining.Length != state.Skills.Count && !string.IsNullOrWhiteSpace(state.ProjectRoot))
+            {
+                store.Save(layout.PrimaryRoot, state.ProjectRoot, remaining);
+            }
+        }
+
         return new SkillRemoveSummary(removedCount, missingSkills);
     }
 
