@@ -235,7 +235,7 @@ internal sealed partial class InteractiveConsoleApp
     // restored by tag identity because every row index moved. TreeTableControl holds the nesting
     // itself, so expansion is the control's business: the rows are built once, the caret and the
     // guide are drawn by the control, and the selection survives a toggle because the rows do.
-    private void BuildCollectionRows(TreeTableControl table, IReadOnlyList<CollectionCatalogView> views)
+    private static void BuildCollectionRows(TreeTableControl table, IReadOnlyList<CollectionCatalogView> views)
     {
         table.ClearRows();
 

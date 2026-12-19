@@ -48,7 +48,7 @@ public sealed class ProjectSkillAutoSyncServiceTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Prune_OnlyOwnsSkillsInstalledByAutoSync(bool manuallyInstalled)
+    public void PruneOnlyRemovesSkillsInstalledByAutoSync(bool manuallyInstalled)
     {
         using var project = new TemporaryDirectory();
         var path = Path.Combine(project.Path, "App.csproj");
