@@ -2,8 +2,8 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: Add note to avoid multidimensional arrays...
-      sha: 58c726be7d60a73289ea606a24cd6b60ba963185
+      commitTitle: more hints
+      sha: 21b6165c2e193fbb696f3531ebc853393c2c2486
     path: blazingfastdotnet
   - git:
       commitTitle: 'Merge pull request #1331 from dotnet/abhitejjohn/pr-1088-eval-mirror...'

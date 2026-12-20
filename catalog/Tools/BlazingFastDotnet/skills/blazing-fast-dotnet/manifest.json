@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0+source.193a7dacddf85297",
+  "version": "1.0.0+source.344a3909ebccf0e4",
   "category": "Metrics",
   "compatibility": "Targets .NET 10 and 11 performance tuning; validate runtime-specific advice with measurements. Some profiling workflows require Linux perf."
 }
