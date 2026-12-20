@@ -150,6 +150,7 @@ For simple functions, create a self-contained console application that calls the
 - Redundant computations that the JIT doesn't hoist out of loops or remove through common subexpression elimination (CSE).
 - Store-to-load forwarding stalls, e.g. writing a struct field by field and reading it back with a wider load.
 - Huge methods (giant `switch`, generated code, heavy inlining) running out of JIT-tracked locals (1024 by default, including JIT temps). Locals over the limit are untracked: they stay on the stack and miss most optimizations. Near the limit, the JIT also stops inlining (`too many locals` in inlining-failure events). Disasm shows lots of stack spills. Split the method, or try `DOTNET_JitMaxLocalsToTrack=0x10000` (see the knobs table).
+- Register spills across calls in hot loops: even a rarely taken `[NoInlining]` call inside a loop caps live loop variables to x64's callee-saved registers (5 on Unix, 7 on Windows), spilling the rest to the stack every iteration.
 - Bad data locality causing cache misses.
 - Code alignment noise. Loop or branch placement, Intel JCC erratum - not something we can control, just to keep in mind when analyzing performance variations.
 - GC's alignment is 8 bytes (64-bit), which might not be suitable for SIMD optimizations (e.g. AVX512 might penalize every load/store if misaligned since the cache line is 64 bytes).
@@ -170,7 +171,7 @@ DOTNET_JitDisasmOnlyOptimized=1    # show only Tier-1/FullOpts code
 > [!TIP]
 > Set them only for the app process, not for `dotnet run`, which would also dump the SDK's own methods.
 
-- A method is compiled several times as it tiers up. Judge the last version: header `; Tier1 code` (or `; Tier1-OSR code` / `; FullOpts code`), ideally with `; optimized using Dynamic PGO`. `; Tier0 code` and `; Instrumented Tier0 code` are unoptimized.
+- A method is compiled several times as it tiers up. Judge the last version: header `; Tier1 code` (or `; Tier1-OSR code` / `; FullOpts code`), ideally with `; optimized using Dynamic PGO`. `; Tier0 code` and `; Instrumented Tier0 code` are unoptimized. Methods with `stackalloc` stay at `Tier0-FullOpts` (`Synthesized PGO`), hitting a long loop on call #1 triggers `Tier1-OSR` before Dynamic PGO data is collected (warm up with 30+ short calls first), and newly JITted methods reset the 100 ms tiering timer.
 - BCL methods precompiled with ReadyToRun show up only once they get hot and are re-jitted at Tier1.
 - NativeAOT: pass the same options to ILC, e.g. `<IlcArg Include="--codegenopt:JitDisasm=Test" />` and `<IlcArg Include="--codegenopt:JitStdOutFile=jit.txt" />`.
 - Inlining decisions: `DOTNET_JitPrintInlinedMethods` needs a Checked JIT. On the Release runtime, collect the `MethodJitInliningSucceeded`/`MethodJitInliningFailed` events (with the reason) via `dotnet-trace collect --providers Microsoft-Windows-DotNETRuntime:0x1000:5`.
@@ -186,7 +187,7 @@ DOTNET_JitDisasmOnlyOptimized=1    # show only Tier-1/FullOpts code
 - Use [`[LoggerMessage]`](https://learn.microsoft.com/dotnet/core/extensions/logging/source-generation) source-generated logging to avoid template parsing, boxing, and temporary allocations. Still guard expensive argument computation with `IsEnabled`.
 - Use [`[GeneratedRegex]`](https://learn.microsoft.com/dotnet/standard/base-types/regular-expression-source-generators) for compile-time-known patterns instead of runtime pattern compilation. Preserve options, culture, and match timeouts.
 - Prefer optimized bulk APIs over handwritten loops: `Span.CopyTo`, `Clear`, `Fill`, `SequenceEqual`, and `IndexOf` already have specialized implementations, including SIMD where appropriate.
-- Use RVA-backed spans `static ReadOnlySpan<long> RVA => [1, 2, 3];` for immutable data (only primitives, e.g., `long`, `byte`, `char`) - the data will be embedded into metadata, and the JIT will be able to perform constant folding on it.
+- Use RVA-backed spans `static ReadOnlySpan<long> RVA => [1, 2, 3];` for immutable data (only primitives, e.g., `long`, `byte`, `char`) - the data will be embedded into metadata, the JIT can constant-fold it without static-base checks, and indexing a 256-entry RVA span by `byte` eliminates the bounds check too.
 - Prefer static lambdas and state-passing overloads in hot paths to avoid capturing closures.
 - Parse and format UTF-8 directly: numeric `TryParse(ReadOnlySpan<byte>, ...)` and `TryFormat(Span<byte>, ...)` avoid intermediate strings and UTF-8/UTF-16 transcoding. Preserve culture and formatting semantics.
 - Cache `SearchValues<char>` / `SearchValues<byte>` for repeated searches against fixed sets; use `SearchValues<string>` for multi-substring searches. Construction has a cost, so do not create these per call.
@@ -205,7 +206,7 @@ DOTNET_JitDisasmOnlyOptimized=1    # show only Tier-1/FullOpts code
 - For BenchmarkDotNet methodology, see the [dotnet/runtime microbenchmark skill](https://github.com/dotnet/runtime/blob/main/.github/skills/microbenchmark/SKILL.md).
 - `AggressiveOptimization` is usually a deoptimization.
 - Overusing `AggressiveInlining` may hurt performance (e.g. by exhausting the inliner's time budget or increasing the number of tracked local variables).
-- Moving rarely taken paths (grow/resize, slow fallback) into a separate method marked with  `[MethodImpl(MethodImplOptions.NoInlining)]` may improve performance (as `List<T>.Add` does with `AddWithResize`), but it may also hinder escape analysis.
+- Moving rarely taken paths (grow/resize, slow fallback) into a separate method marked with `[MethodImpl(MethodImplOptions.NoInlining)]` may improve performance (as `List<T>.Add` does with `AddWithResize`), but it may also hinder escape analysis. Avoid passing hot loop locals by `ref` into that helper (including `Array.Resize(ref arr, ...)`): doing so address-takes them for the whole method, causing stack spills and breaking BCE; return updated `(arr, cursor)` by value instead.
 - Don't put too much data into TLS (Thread-Local Storage) - excessive use can lead to increased memory usage and cache pressure, reducing overall performance (there can be a lot of threads, each with its own copy).
 - Consider `CollectionsMarshal.AsSpan(list)` for `List<T>` (there is no `List<T>.AsSpan()`), or `.AsSpan()` on collections that support it, to avoid unnecessary overhead from bound and covariance checks, and to enable span-based algorithms directly on the collection's underlying memory. Don't add or remove list items while the span is in use.
 - Avoid multidimensional arrays (`T[,]`, `T[,,]`): they are poorly optimized by the JIT (e.g. no bounds check elimination). Prefer a flat `T[]` (`data[row * width + col]`) or jagged `T[][]`.
@@ -461,6 +462,7 @@ static short HorizontalMax(Vector128<short> x)
 ```
 
 - **Cross-platform lane and match intrinsics (.NET 11+)**: prefer `Vector128/256/512` `ZipLower`/`ZipUpper`, `UnzipEven`/`UnzipOdd`, and `Reverse` over generic table `Shuffle` (they lower to fixed single-instruction unpacks/shuffles). On ARM64, there is no `movemask` instruction, so prefer `Vector128.IndexOf` / `IndexOfWhereAllBitsSet` / `Count` over `ExtractMostSignificantBits()` + `TrailingZeroCount` unless iterating multiple set bits.
+- **128-entry byte LUTs on AVX-512 VBMI**: `Avx512Vbmi.PermuteVar64x8x2(lo64, indices, hi64)` (`vpermt2b`) classifies 64 ASCII bytes against two 64-byte RVA tables in one safe instruction (useful for lexers, tokenizers, and UTF-8/JSON scanners).
 
 ### Span.Slice and range syntax
 
@@ -661,7 +663,7 @@ Most of these knobs are relevant only for server workloads or performance-critic
 | --- | --- | --- | --- |
 | ⭐`DOTNET_SYSTEM_NET_SOCKETS_INLINE_COMPLETIONS` | `0` | `1` | Run I/O continuations directly on poller threads instead of dispatching them to workers - beneficial for workloads with many small requests. ⚠️ Blocking or lengthy continuations can stall I/O ⚠️ Kestrel still dispatches application code to the thread pool unless its `SocketTransportOptions.UnsafePreferInlineScheduling` is also set, which then runs request handlers on the I/O threads. |
 | ⭐`DOTNET_ThreadPool_UnfairSemaphoreSpinLimit` | `70` in .NET 10.0; `1024` in current .NET 11.0 | `0`, `0x400`, `0xC00` | Trade worker wake latency against CPU spent spinning. `0` might be useful as a mitigation for high CPU usage (especially on arm64) at the cost of throughput. Large values might improve synthetic benchmark performance. |
-| ⭐`DOTNET_GCDynamicAdaptationMode` | `1` | `0` | Disable DATAS for server GC. Can improve throughput at the expense of memory; compare against tuning DATAS (e.g. `DOTNET_GCDGen0GrowthPercent`) rather than disabling it. |
+| ⭐`DOTNET_GCDynamicAdaptationMode` | `1` | `0` | Disable DATAS for server GC. Can improve throughput at the expense of memory (especially on bursty parallel phases following quiet/single-threaded work where DATAS shrinks heaps and gen0 budgets); compare against tuning DATAS (e.g. `DOTNET_GCDGen0GrowthPercent`) or Workstation GC rather than disabling it blindly. |
 | ⭐`DOTNET_HillClimbing_Disable` | `0` | `1` | Disable ThreadPool hill climbing (improves time to steady state). |
 | `DOTNET_SYSTEM_NET_SOCKETS_THREAD_COUNT` | Automatic; processor count when inline completions are enabled | `1`, `2`, `4`, `8`, up to processor count | Tune I/O poller count. Fewer pollers can reduce scheduling and cache overhead; too few can serialize processing. Values are decimal. |
 | `DOTNET_gcServer` | varies by environment | `1` | Typically enabled by default for server workloads. Might improve the performance of desktop/console tools. |
