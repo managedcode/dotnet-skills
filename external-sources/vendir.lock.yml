@@ -28,10 +28,10 @@ directories:
       - 3.0.0-29-g7f5b5cc
     path: roslynk
   - git:
-      commitTitle: 'chore(release): bump version to 4.40.43 [skip ci]'
-      sha: 69925be3fd4041630b760909738442b5b3cdc516
+      commitTitle: 'chore(release): bump version to 4.40.44 [skip ci]'
+      sha: 6e452fe4f3f1d15787a02c061e4a7736bf1fa2b6
       tags:
-      - v4.40.43
+      - v4.40.44
     path: ffmpeg-skill
   - git:
       commitTitle: 'Merge pull request #30 from Leonxlnx/docs/github-sponsors...'

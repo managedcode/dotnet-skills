@@ -1,5 +1,5 @@
 {
-  "version": "4.40.43+source.1274d7837b43407d",
+  "version": "4.40.44+source.31afba80d1c5bc21",
   "category": "Desktop",
   "compatibility": "Requires Python 3.10+ and local FFmpeg 6.1+ with ffprobe on PATH.",
   "packages": [
