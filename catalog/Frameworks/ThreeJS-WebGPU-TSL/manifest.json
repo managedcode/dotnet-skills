@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/dgreenheck/webgpu-claude-skill",
     "docs": "https://github.com/dgreenheck/webgpu-claude-skill/tree/main/skills/webgpu-threejs-tsl"
+  },
+  "credits": {
+    "author": "Dan Greenheck",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/dgreenheck",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/dgreenheck/webgpu-claude-skill#license"
   }
 }

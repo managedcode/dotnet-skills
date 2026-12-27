@@ -1,6 +1,13 @@
 {
   "id": "dotnet-skills",
   "repository": "https://github.com/dotnet/skills",
+  "credits": {
+    "author": ".NET Foundation and contributors",
+    "authorType": "Organization",
+    "authorUrl": "https://github.com/dotnet",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/dotnet/skills/blob/main/LICENSE"
+  },
   "sourceRoot": "upstreams/dotnet-skills",
   "docsBase": "https://github.com/dotnet/skills/tree/main/plugins",
   "titlePrefix": "Official .NET skills",

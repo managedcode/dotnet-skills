@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/dotnet/skills",
     "docs": "https://github.com/dotnet/skills/tree/main/plugins/dotnet-nuget"
+  },
+  "credits": {
+    "author": ".NET Foundation and contributors",
+    "authorType": "Organization",
+    "authorUrl": "https://github.com/dotnet",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/dotnet/skills/blob/main/LICENSE"
   }
 }

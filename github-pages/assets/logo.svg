@@ -1,22 +1,11 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1a1a2e"/>
-      <stop offset="100%" stop-color="#16213e"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="28" y1="32" x2="100" y2="96" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#6366f1"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="32" fill="url(#bg)"/>
-  <!-- Terminal cursor bracket -->
-  <path d="M38 40L56 64L38 88" stroke="url(#accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect width="128" height="128" rx="32" fill="#512bd4"/>
+  <!-- Terminal prompt -->
+  <path d="M38 40L56 64L38 88" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Dot grid representing skills -->
-  <circle cx="76" cy="52" r="5" fill="#818cf8" opacity="0.9"/>
-  <circle cx="92" cy="52" r="5" fill="#818cf8" opacity="0.6"/>
-  <circle cx="76" cy="68" r="5" fill="#818cf8" opacity="0.7"/>
-  <circle cx="92" cy="68" r="5" fill="#818cf8" opacity="0.4"/>
-  <circle cx="76" cy="84" r="5" fill="#818cf8" opacity="0.5"/>
-  <circle cx="92" cy="84" r="5" fill="#818cf8" opacity="0.3"/>
+  <g fill="#ffffff">
+    <circle cx="76" cy="52" r="5"/><circle cx="92" cy="52" r="5" opacity=".7"/>
+    <circle cx="76" cy="68" r="5" opacity=".8"/><circle cx="92" cy="68" r="5" opacity=".5"/>
+    <circle cx="76" cy="84" r="5" opacity=".6"/><circle cx="92" cy="84" r="5" opacity=".4"/>
+  </g>
 </svg>

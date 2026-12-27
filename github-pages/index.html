@@ -6,7 +6,7 @@
   <title>PAGE_TITLE_PLACEHOLDER</title>
   <meta name="description" content="PAGE_DESCRIPTION_PLACEHOLDER">
   <meta name="keywords" content="PAGE_KEYWORDS_PLACEHOLDER">
-  <meta name="author" content="ManagedCode">
+  <meta name="author" content="PAGE_AUTHOR_PLACEHOLDER">
   <meta name="generator" content="dotnet-skills site generator">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="googlebot" content="index, follow">
@@ -28,7 +28,7 @@
   <meta name="twitter:image" content="SOCIAL_IMAGE_URL_PLACEHOLDER">
   <meta name="twitter:site" content="@managedcode">
 
-  <meta name="theme-color" content="#1a1a1a">
+  <meta name="theme-color" content="#f9f7f5">
   <meta name="application-name" content="dotnet-skills">
   <meta name="color-scheme" content="light">
 
@@ -56,9 +56,12 @@ PAGE_JSON_LD_PLACEHOLDER
 PAGE_EXTRA_HEAD_PLACEHOLDER
 
   <link rel="icon" type="image/svg+xml" href="ROOT_PREFIX_PLACEHOLDERassets/logo.svg?v=ASSET_VERSION_PLACEHOLDER">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="ROOT_PREFIX_PLACEHOLDERassets/site.css?v=ASSET_VERSION_PLACEHOLDER">
 </head>
 <body class="BODY_CLASS_PLACEHOLDER">
@@ -97,21 +100,22 @@ PAGE_MAIN_CONTENT_PLACEHOLDER
   </main>
 
   <footer class="site-footer">
+    <div class="shell footer-wordmark" aria-hidden="true">dotnet skills</div>
+
     <div class="shell footer-grid">
       <div class="footer-brand">
-        <h2>dotnet-skills</h2>
-        <p>Shared .NET skills and orchestration agents for Claude Code, GitHub Copilot, Gemini, Codex, and Junie.</p>
+        <p>.NET skills for Claude Code, GitHub Copilot, Gemini, Codex, Junie, and Grok Build.</p>
       </div>
 
       <div class="footer-column">
-        <h3>Browse</h3>
+        <h2>Browse</h2>
         <ul>
 FOOTER_BROWSE_PLACEHOLDER
         </ul>
       </div>
 
       <div class="footer-column">
-        <h3>Project</h3>
+        <h2>Project</h2>
         <ul>
           <li><a href="https://managed-code.com/" target="_blank" rel="noopener noreferrer">ManagedCode website</a></li>
           <li><a href="https://github.com/managedcode/dotnet-skills" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
@@ -140,7 +144,7 @@ FOOTER_BROWSE_PLACEHOLDER
 
       <div class="modal-meta">
         <span class="tag" id="skill-modal-version">v1.0.0</span>
-        <span class="tag tag-accent" id="skill-modal-collection">Collection</span>
+        <span class="tag" id="skill-modal-collection">Collection</span>
       </div>
 
       <p class="modal-description" id="skill-modal-description"></p>

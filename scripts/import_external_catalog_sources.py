@@ -8,6 +8,8 @@ import re
 import shutil
 from pathlib import Path
 
+from catalog_index import read_package_credits
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_ROOT = ROOT / "catalog"
@@ -487,6 +489,9 @@ def validate_config(config_path: Path, config: dict) -> None:
     ):
         raise ValueError(f"{config_path} rootSkillExtras must list existing top-level payload names")
 
+    if not read_package_credits(config_path, config):
+        raise ValueError(f"{config_path} must define `credits` for the original author")
+
     if "licenseFile" in config:
         license_value = validate_scalar_string(config_path, "licenseFile", config["licenseFile"])
         license_path = Path(license_value)
@@ -724,6 +729,9 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
                     "docs": docs_url,
                 },
             }
+            package_credits = read_package_credits(config_path, config)
+            if package_credits:
+                package_manifest["credits"] = package_credits
             (temp_package_dir / "manifest.json").write_text(json.dumps(package_manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
             if "skills" in plugin_manifest:

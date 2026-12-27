@@ -195,6 +195,7 @@ Package manifests also carry package-scope metadata:
 - `links.repository` for the upstream repository URL
 - `links.docs` for the primary documentation URL when known
 - `links.nuget` for the representative NuGet package URL when known
+- `credits` for packages imported from another repository: `author`, `authorType`, `authorUrl`, `license`, and `licenseUrl`. The importer writes it from `external-sources/imports/*.json`; do not edit it in `catalog/`
 
 Keep the original project repository in `links.repository`, distinct from the catalog source. Public skill pages also expose project repository URLs explicitly referenced in `SKILL.md` and Markdown files under `references/`, including imported upstream content. Reference-only repositories are deduplicated by repository identity; their Markdown stays unchanged.
 

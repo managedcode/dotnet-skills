@@ -1,6 +1,13 @@
 {
   "id": "astro",
   "repository": "https://github.com/withastro/astro",
+  "credits": {
+    "author": "Astro Technology Company",
+    "authorType": "Organization",
+    "authorUrl": "https://github.com/withastro",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/withastro/astro/blob/main/LICENSE"
+  },
   "sourceRoot": "upstreams/astro",
   "docsBase": "https://github.com/withastro/astro/tree/main/.agents/skills",
   "titlePrefix": "Official Astro skills",

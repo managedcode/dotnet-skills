@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/withastro/astro",
     "docs": "https://github.com/withastro/astro/tree/main/.agents/skills/astro-developer"
+  },
+  "credits": {
+    "author": "Astro Technology Company",
+    "authorType": "Organization",
+    "authorUrl": "https://github.com/withastro",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/withastro/astro/blob/main/LICENSE"
   }
 }

@@ -21,14 +21,26 @@
     }
 
     navigator.clipboard.writeText(text).then(() => {
-      if (!button) {
+      if (!button || button.classList.contains("is-copied")) {
         return;
       }
 
-      const originalLabel = button.textContent;
-      button.textContent = "Copied";
+      // Icon buttons hold an SVG, so swap child nodes instead of text only.
+      const isIconButton = Boolean(button.querySelector("svg"));
+      const originalNodes = Array.from(button.childNodes);
+      const originalLabel = button.getAttribute("aria-label");
+      button.classList.add("is-copied");
+      button.replaceChildren(document.createTextNode(isIconButton ? "\u2713" : "Copied"));
+      if (isIconButton) {
+        button.setAttribute("aria-label", "Copied");
+      }
+
       window.setTimeout(() => {
-        button.textContent = originalLabel;
+        button.classList.remove("is-copied");
+        button.replaceChildren(...originalNodes);
+        if (isIconButton && originalLabel !== null) {
+          button.setAttribute("aria-label", originalLabel);
+        }
       }, 1400);
     });
   }
@@ -145,58 +157,95 @@
 
   function initListingFilters() {
     const input = document.getElementById("search-input");
+    const select = document.getElementById("filter-select");
     const homeResults = document.getElementById("home-search-results");
-    const homeCount = document.getElementById("home-search-count");
     const cards = Array.from((homeResults || document).querySelectorAll(".js-filter-card"));
     const tabs = Array.from(document.querySelectorAll(".filter-tab"));
+    const grid = document.getElementById("listing-grid");
+    const count = document.getElementById("listing-count");
     const emptyState = document.getElementById("listing-empty");
+    const showAll = document.getElementById("show-all");
     const configuredListPath = pageData.querySyncPath || "";
     const listPath = configuredListPath ? new URL(configuredListPath, window.location.origin).pathname : window.location.pathname;
-    let activeFilter = tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.filter || "all";
 
     if (!input && tabs.length === 0) {
       return;
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get("q");
-    const initialFilter = params.get("filter");
+    const defaultCount = count?.textContent || "";
+    const titles = new Map(cards.map((card) => [
+      card,
+      (card.querySelector("h3") || card.querySelector(".nuget-table-skill"))?.textContent.trim().toLowerCase() || "",
+    ]));
+    const filters = select
+      ? Array.from(select.options, (option) => option.value)
+      : tabs.map((tab) => tab.dataset.filter || "all");
+    let activeFilter = select?.value || tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.filter || "all";
+    let isExpanded = !showAll;
 
-    if (input && initialQuery) {
-      input.value = initialQuery;
+    const params = new URLSearchParams(window.location.search);
+    if (input && params.get("q")) {
+      input.value = params.get("q");
+    }
+    if (filters.includes(params.get("filter"))) {
+      activeFilter = params.get("filter");
     }
 
-    if (initialFilter && tabs.some((tab) => tab.dataset.filter === initialFilter)) {
-      activeFilter = initialFilter;
-      tabs.forEach((tab) => {
-        tab.classList.toggle("is-active", tab.dataset.filter === initialFilter);
-      });
+    // Matches in the name come before matches in the description.
+    function rank(card, query) {
+      if (!query) return 0;
+      const position = titles.get(card).indexOf(query);
+      if (position === 0) return 0;
+      return position > 0 ? 1 : 2;
     }
 
     function applyFilters() {
       const query = (input?.value || "").trim().toLowerCase();
+      const isFiltered = Boolean(query) || activeFilter !== "all";
+      const limit = isExpanded || isFiltered ? Infinity : Number(showAll.dataset.pageSize);
       let visibleCount = 0;
 
       cards.forEach((card) => {
         const filterText = (card.dataset.filtertext || "").toLowerCase();
         const filterValue = card.dataset.collection || card.dataset.category || "";
-        const matchesQuery = !query || filterText.includes(query);
-        const matchesFilter = activeFilter === "all" || filterValue === activeFilter;
-        const visible = matchesQuery && matchesFilter;
+        const matches = (!query || filterText.includes(query))
+          && (activeFilter === "all" || filterValue === activeFilter);
 
-        card.classList.toggle("is-hidden", !visible);
-        if (visible) {
+        if (matches) {
           visibleCount += 1;
         }
+        card.classList.toggle("is-hidden", !matches || visibleCount > limit);
       });
 
+      if (grid) {
+        const ordered = cards
+          .map((card, index) => ({ card, index, rank: rank(card, query) }))
+          .sort((left, right) => left.rank - right.rank || left.index - right.index);
+        grid.append(...ordered.map((entry) => entry.card));
+      }
+
+      if (select) {
+        select.value = activeFilter;
+      }
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.filter === activeFilter;
+        tab.classList.toggle("is-active", isActive);
+        tab.setAttribute("aria-pressed", String(isActive));
+      });
+
+      if (showAll) {
+        showAll.hidden = isFiltered || visibleCount <= limit;
+      }
       if (emptyState) {
         emptyState.classList.toggle("is-hidden", visibleCount !== 0);
       }
-
       if (homeResults) {
         homeResults.hidden = !query;
-        homeCount.textContent = query ? `${visibleCount} ${visibleCount === 1 ? "skill" : "skills"} found` : "";
+      }
+      if (count) {
+        count.textContent = isFiltered
+          ? `${visibleCount} ${visibleCount === 1 ? "skill" : "skills"} found`
+          : defaultCount;
       }
 
       const nextParams = new URLSearchParams(window.location.search);
@@ -206,28 +255,46 @@
         nextParams.delete("q");
       }
 
-      if (activeFilter !== "all" && tabs.length > 0) {
+      if (activeFilter !== "all") {
         nextParams.set("filter", activeFilter);
       } else {
         nextParams.delete("filter");
       }
 
       const nextQuery = nextParams.toString();
-      const nextUrl = nextQuery ? `${listPath}?${nextQuery}` : listPath;
+      const nextUrl = `${nextQuery ? `${listPath}?${nextQuery}` : listPath}${window.location.hash}`;
       window.history.replaceState({}, "", nextUrl);
     }
 
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         activeFilter = tab.dataset.filter || "all";
-        tabs.forEach((candidate) => candidate.classList.toggle("is-active", candidate === tab));
         applyFilters();
       });
     });
 
-    if (input) {
-      input.addEventListener("input", applyFilters);
-    }
+    select?.addEventListener("change", () => {
+      activeFilter = select.value;
+      applyFilters();
+    });
+
+    showAll?.addEventListener("click", () => {
+      isExpanded = true;
+      applyFilters();
+    });
+
+    document.querySelectorAll("[data-clear-search]").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeFilter = "all";
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+        applyFilters();
+      });
+    });
+
+    input?.addEventListener("input", applyFilters);
 
     if (homeResults) {
       input.closest("form").addEventListener("submit", (event) => {

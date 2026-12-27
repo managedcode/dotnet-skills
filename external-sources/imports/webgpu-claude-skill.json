@@ -1,6 +1,13 @@
 {
   "id": "webgpu-claude-skill",
   "repository": "https://github.com/dgreenheck/webgpu-claude-skill",
+  "credits": {
+    "author": "Dan Greenheck",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/dgreenheck",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/dgreenheck/webgpu-claude-skill#license"
+  },
   "sourceRoot": "upstreams/webgpu-claude-skill",
   "docsBase": "https://github.com/dgreenheck/webgpu-claude-skill/tree/main/skills",
   "titlePrefix": "Three.js skills",

@@ -1,97 +1,57 @@
 /* ================================================================
-   Header — navigation, brand, release pill
+   Header — brand and navigation
    ================================================================ */
 
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(248, 248, 246, 0.85);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid var(--line);
-}
+.site-header { position: sticky; top: 0; z-index: 100; background: var(--paper); }
 
-.site-header-inner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 48px;
-}
+.site-header-inner { display: flex; align-items: center; gap: 24px; height: 72px; }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: -0.02em;
+  gap: 10px;
   margin-right: auto;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.brand-logo { width: 22px; height: 22px; }
+.brand-logo { width: 28px; height: 28px; }
 
-.site-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
+.site-header-actions { display: flex; align-items: center; gap: 28px; }
+.site-nav { display: flex; align-items: center; gap: 28px; }
 
 .nav-link {
-  padding: 4px 10px;
-  border-radius: var(--r);
-  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink-2);
-  transition: all 100ms;
+  white-space: nowrap;
+  transition: border-color var(--ease), color var(--ease);
 }
 
-.nav-link:hover {
-  color: var(--ink);
-  background: rgba(0,0,0,0.04);
-}
+.nav-link:hover { color: var(--ink); border-color: var(--line-strong); }
 
-.header-external-links {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
+.header-external-links { display: inline-flex; align-items: center; }
 
 .header-icon-link {
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--r);
-  border: 1px solid var(--line-strong);
-  background: var(--bg-elevated);
-  color: var(--ink);
-  transition: all 100ms ease;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ink-inverse);
+  transition: background var(--ease), color var(--ease);
 }
 
-.header-icon-link:hover {
-  background: rgba(0,0,0,0.04);
-  color: var(--ink);
-}
+.header-icon-link:hover { background: var(--accent); }
+.header-icon-link svg { width: 18px; height: 18px; }
 
-.header-icon-link svg {
-  width: 15px;
-  height: 15px;
-}
-
-body.page-home .nav-link-home,
 body.page-packages .nav-link-packages,
 body.page-bundles .nav-link-bundles,
 body.page-collections .nav-link-collections,
 body.page-skills .nav-link-skills,
 body.page-agents .nav-link-agents,
-body.page-about .nav-link-about {
-  color: var(--ink);
-  background: rgba(0,0,0,0.06);
-}
+body.page-about .nav-link-about { color: var(--ink); border-color: var(--accent); }

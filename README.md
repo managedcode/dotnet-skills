@@ -300,7 +300,7 @@ Official imports may keep their upstream skill ids instead of being renamed to m
 
 Roslynk is imported verbatim from its [official skill tree](https://github.com/mrpmorris/Roslynk/tree/master/skills/roslynk), including its references and MIT license, and refreshed nightly. Watches track the skill's `SKILL.md`, upstream branch commits, and releases. Install it with `dotnet skills install roslynk`. Avalonia 11/12 guidance lives in `Desktop & UI`; `dotnet skills recommend` and `dotnet skills install --auto` detect Avalonia package signals. Install it directly with `dotnet skills install avalonia`. Both surfaces have upstream watches; the catalog, NuGet tools, and site are delivered together by the release workflow.
 
-Blazing Fast .NET is imported verbatim from [EgorBo/BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet), pinned through vendir and refreshed nightly. Install its performance-tuning guidance with `dotnet skills install blazing-fast-dotnet`; browse it under `Diagnostics & Metrics -> Performance`. Its upstream notes target measured tuning experiments for .NET 10 and 11.
+Blazing Fast .NET is written by [Egor Bogatov](https://github.com/EgorBo) and published under the MIT license in [EgorBo/BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet). This catalog ships an unchanged copy, pinned through vendir and refreshed nightly. Install its performance-tuning guidance with `dotnet skills install blazing-fast-dotnet`; browse it under `Diagnostics & Metrics -> Performance`. Its upstream notes target measured tuning experiments for .NET 10 and 11.
 
 Under **Desktop & UI → Media**, use `ffmpeg-skill` to edit existing footage, `cinetic-studio` for new motion design projects, and `cinetic` for the Remotion kit. The nightly import tracks each skill's files independently, including scripts, templates and assets. After a catalog release, update installed copies in the same target with `dotnet skills update`.
 
@@ -409,19 +409,26 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide, and use the GitHub co
 
 This catalog builds on the work of many open-source projects and their authors:
 
+### Imported skills
+
+These skills belong to their authors. The catalog copies their text unchanged from the original repositories, checks for new versions nightly, and names the author, repository, and license on every skill page.
+
+| Source | Author | License | What it adds |
+|--------|--------|---------|--------------|
+| [EgorBo/BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet) | [Egor Bogatov](https://github.com/EgorBo) | [MIT](https://github.com/EgorBo/BlazingFastDotnet/blob/main/LICENSE) | .NET performance tuning |
+| [dotnet/skills](https://github.com/dotnet/skills) | [.NET Foundation and contributors](https://github.com/dotnet) | [MIT](https://github.com/dotnet/skills/blob/main/LICENSE) | Official .NET skills and agents |
+| [mrpmorris/Roslynk](https://github.com/mrpmorris/Roslynk) | [Peter Morris](https://github.com/mrpmorris) | [MIT](https://github.com/mrpmorris/Roslynk/blob/master/LICENCE) | Roslyn code navigation and diagnostics over MCP |
+| [withastro/astro](https://github.com/withastro/astro) | [Astro Technology Company](https://github.com/withastro) | [MIT](https://github.com/withastro/astro/blob/main/LICENSE) | Official `astro-developer` skill |
+| [dgreenheck/webgpu-claude-skill](https://github.com/dgreenheck/webgpu-claude-skill) | [Dan Greenheck](https://github.com/dgreenheck) | [MIT](https://github.com/dgreenheck/webgpu-claude-skill#license) | Three.js WebGPU and TSL |
+| [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | [kajisho5](https://github.com/kajisho5) | [MIT](https://github.com/kajisho5/ffmpeg-skill/blob/main/LICENSE) | Local video and audio editing with FFmpeg |
+| [vostride/agent-qa](https://github.com/vostride/agent-qa) | [Pranshu Chittora](https://github.com/vostride) | [FSL-1.1-ALv2](https://github.com/vostride/agent-qa/blob/main/LICENSE.md) | UI test authoring, debugging, and triage |
+| [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) | [Leonxlnx](https://github.com/Leonxlnx) | [MIT](https://github.com/Leonxlnx/cinetic/blob/main/LICENSE) | Cinetic Studio and the Remotion kit |
+
 ### Inspiration & Standards
 
 | Project | Authors | Description |
 |---------|---------|-------------|
 | [MCAF](https://mcaf.managed-code.com/) | Managed Code | Framework for building real software with AI coding agents through repo-native context, verification, `AGENTS.md`, and skills |
-| [dotnet/skills](https://github.com/dotnet/skills) | Microsoft, .NET team | Official .NET skills repository vendir-imported into this catalog for upstream task-specific skills and agents |
-| [withastro/astro](https://github.com/withastro/astro) | Astro Technology Company | Official Astro `astro-developer` skill vendir-imported with pinned source and upstream-change tracking |
-| [webgpu-claude-skill](https://github.com/dgreenheck/webgpu-claude-skill) | Dan Greenheck | Three.js WebGPU and TSL skill vendir-imported with pinned source and upstream-change tracking |
-| [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet) | Egor Bogatov | .NET performance tuning skill imported verbatim with pinned source and nightly refresh |
-| [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | kajisho5 | Local video and audio editing with FFmpeg |
-| [agent-qa](https://github.com/vostride/agent-qa) | Pranshu Chittora | UI test authoring, debugging, knowledge and triage |
-| [Cinetic](https://github.com/Leonxlnx/cinetic) | Leonxlnx | Cinetic Studio and the Remotion kit |
-| [Roslynk](https://github.com/mrpmorris/Roslynk) | Peter Morris | Roslyn MCP semantic-navigation and diagnostics skill imported verbatim with pinned source and upstream-change tracking |
 | [Agent Skills Standard](https://agentskills.io) | Anthropic | Open specification for portable agent skill packages |
 | [Claude Code](https://code.claude.com) | Anthropic | Subagent architecture that shaped our orchestration agent design |
 

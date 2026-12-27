@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/vostride/agent-qa",
     "docs": "https://github.com/vostride/agent-qa/tree/main/skills/agent-qa-knowledge"
+  },
+  "credits": {
+    "author": "Pranshu Chittora",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/vostride",
+    "license": "FSL-1.1-ALv2",
+    "licenseUrl": "https://github.com/vostride/agent-qa/blob/main/LICENSE.md"
   }
 }

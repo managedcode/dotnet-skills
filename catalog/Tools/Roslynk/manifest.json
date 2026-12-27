@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/mrpmorris/Roslynk",
     "docs": "https://github.com/mrpmorris/Roslynk/tree/master/skills/roslynk"
+  },
+  "credits": {
+    "author": "Peter Morris",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/mrpmorris",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/mrpmorris/Roslynk/blob/master/LICENCE"
   }
 }

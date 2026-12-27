@@ -1,6 +1,13 @@
 {
   "id": "roslynk",
   "repository": "https://github.com/mrpmorris/Roslynk",
+  "credits": {
+    "author": "Peter Morris",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/mrpmorris",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/mrpmorris/Roslynk/blob/master/LICENCE"
+  },
   "sourceRoot": "upstreams/roslynk",
   "docsBase": "https://github.com/mrpmorris/Roslynk/tree/master/skills",
   "docsRoot": "https://github.com/mrpmorris/Roslynk/tree/master",

@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/Leonxlnx/cinetic",
     "docs": "https://github.com/Leonxlnx/cinetic"
+  },
+  "credits": {
+    "author": "Leonxlnx",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/Leonxlnx",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/Leonxlnx/cinetic/blob/main/LICENSE"
   }
 }

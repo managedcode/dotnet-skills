@@ -1,6 +1,13 @@
 {
   "id": "cinetic",
   "repository": "https://github.com/Leonxlnx/cinetic",
+  "credits": {
+    "author": "Leonxlnx",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/Leonxlnx",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/Leonxlnx/cinetic/blob/main/LICENSE"
+  },
   "sourceRoot": "upstreams/cinetic",
   "docsBase": "https://github.com/Leonxlnx/cinetic/tree/main/skills",
   "docsRoot": "https://github.com/Leonxlnx/cinetic",

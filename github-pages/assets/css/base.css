@@ -3,27 +3,115 @@
    ================================================================ */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: 16px;
   line-height: 1.6;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--paper);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+strong { font-weight: 700; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-code, pre {
-  font-family: "JetBrains Mono", "SF Mono", "Consolas", monospace;
-  font-size: 0.85em;
+
+code, pre { font-family: var(--font-mono); font-size: 0.875em; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .site-backdrop { display: none; }
 .is-hidden { display: none !important; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Links inside running text */
+.page-lead a,
+.byline-source a,
+.release-line a,
+.services-line a,
+.section-header p a,
+.row-list a,
+.sidebar-card p a,
+.article-copy p a,
+.article-copy li a,
+.fact-list a,
+.reference-list a,
+.credits-table a,
+.empty-state a,
+.services-bridge__link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color var(--ease);
+}
+
+.page-lead a:hover,
+.byline-source a:hover,
+.release-line a:hover,
+.services-line a:hover,
+.section-header p a:hover,
+.row-list a:hover,
+.sidebar-card p a:hover,
+.article-copy p a:hover,
+.article-copy li a:hover,
+.fact-list a:hover,
+.reference-list a:hover,
+.credits-table a:hover,
+.empty-state a:hover,
+.services-bridge__link:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* The words that matter in a page title */
+mark { background: none; color: var(--accent-light); }
+
+/* Short code inside running text */
+.page-lead code,
+p code, li code, dd code, td code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}

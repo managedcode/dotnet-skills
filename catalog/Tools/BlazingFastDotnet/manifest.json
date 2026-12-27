@@ -5,5 +5,12 @@
   "links": {
     "repository": "https://github.com/EgorBo/BlazingFastDotnet",
     "docs": "https://github.com/EgorBo/BlazingFastDotnet"
+  },
+  "credits": {
+    "author": "Egor Bogatov",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/EgorBo",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/EgorBo/BlazingFastDotnet/blob/main/LICENSE"
   }
 }

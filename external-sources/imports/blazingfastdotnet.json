@@ -1,10 +1,18 @@
 {
   "id": "blazingfastdotnet",
   "repository": "https://github.com/EgorBo/BlazingFastDotnet",
+  "credits": {
+    "author": "Egor Bogatov",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/EgorBo",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/EgorBo/BlazingFastDotnet/blob/main/LICENSE"
+  },
   "sourceRoot": "upstreams/blazingfastdotnet",
   "docsBase": "https://github.com/EgorBo/BlazingFastDotnet/blob/main",
   "docsRoot": "https://github.com/EgorBo/BlazingFastDotnet",
   "standaloneVersion": "1.0.0",
+  "licenseFile": "LICENSE",
   "titlePrefix": "Blazing Fast .NET",
   "managedPackagePrefix": "BlazingFastDotnet",
   "pluginDefaults": {

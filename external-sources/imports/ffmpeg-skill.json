@@ -1,6 +1,13 @@
 {
   "id": "ffmpeg-skill",
   "repository": "https://github.com/kajisho5/ffmpeg-skill",
+  "credits": {
+    "author": "kajisho5",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/kajisho5",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/kajisho5/ffmpeg-skill/blob/main/LICENSE"
+  },
   "sourceRoot": "upstreams/ffmpeg-skill",
   "docsBase": "https://github.com/kajisho5/ffmpeg-skill/blob/main",
   "docsRoot": "https://github.com/kajisho5/ffmpeg-skill",

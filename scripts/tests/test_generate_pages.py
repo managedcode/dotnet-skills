@@ -91,6 +91,124 @@ https://github.com/OWNER/TOOL/issues/1
                 self.assertIn({"label": "Repository", "url": repository}, payload["upstreamLinks"])
 
 
+class ImportedCreditsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        selected = [
+            skill for skill in generate_pages.collect_skills() if skill["name"] in {"blazing-fast-dotnet", "aspire"}
+        ]
+        documents = generate_pages.load_skill_documents(selected, "https://example.com/")
+        cls.skills = {skill["name"]: skill for skill in documents}
+
+    def test_imported_page_credits_author_repository_and_license(self) -> None:
+        skill = self.skills["blazing-fast-dotnet"]
+        page = generate_pages.render_skill_detail_page(skill, [], [], "../../")
+        byline = page.split('<p class="byline">', 1)[1].split("</p>", 1)[0]
+        source_card = page.split("<h2>Original source</h2>", 1)[1].split("</div>\n", 1)[0]
+        for surface in (byline, source_card):
+            with self.subTest(surface=surface[:40]):
+                self.assertIn(">Egor Bogatov</a>", surface)
+                self.assertIn('href="https://github.com/EgorBo/BlazingFastDotnet"', surface)
+                self.assertIn('href="https://github.com/EgorBo/BlazingFastDotnet/blob/main/LICENSE"', surface)
+                self.assertNotIn("ManagedCode", surface)
+        self.assertNotIn("our senior team ships with", page)
+        self.assertIn(">Egor Bogatov</a>", generate_pages.render_skill_card(skill, "../"))
+
+    def test_mentioned_repositories_stay_apart_from_the_source(self) -> None:
+        sidebar = generate_pages.render_upstream_sidebar(self.skills["blazing-fast-dotnet"])
+        source_card, mentions_card = sidebar.split("<h2>Also mentioned</h2>", 1)
+        self.assertIn('href="https://github.com/dotnet/runtime"', mentions_card)
+        self.assertNotIn('href="https://github.com/dotnet/runtime"', source_card)
+        self.assertNotIn('href="https://github.com/EgorBo/BlazingFastDotnet"', mentions_card)
+
+    def test_structured_data_names_the_original_author(self) -> None:
+        imported = generate_pages.build_skill_json_ld("https://example.com/", self.skills["blazing-fast-dotnet"], [])[0]
+        self.assertEqual(
+            {"@type": "Person", "name": "Egor Bogatov", "url": "https://github.com/EgorBo"}, imported["author"]
+        )
+        self.assertEqual("https://github.com/EgorBo/BlazingFastDotnet", imported["isBasedOn"])
+        self.assertIn("EgorBo/BlazingFastDotnet", imported["license"])
+        local = generate_pages.build_skill_json_ld("https://example.com/", self.skills["aspire"], [])[0]
+        self.assertEqual({"@id": "https://example.com/#organization"}, local["author"])
+        self.assertNotIn("isBasedOn", local)
+
+    def test_local_skill_is_not_credited_to_the_project_it_covers(self) -> None:
+        byline = generate_pages.render_byline(self.skills["aspire"])
+        self.assertIn("Maintained by", byline)
+        self.assertIn(">ManagedCode</a>", byline)
+        self.assertIn("Covers", byline)
+
+    def test_every_card_names_an_author(self) -> None:
+        for name, author in (("blazing-fast-dotnet", "Egor Bogatov"), ("aspire", "ManagedCode")):
+            with self.subTest(skill=name):
+                card = generate_pages.render_skill_card(self.skills[name], "../")
+                self.assertRegex(card, rf'<span class="card-author">by <a [^>]+>{author}</a></span>')
+
+    def test_home_lists_every_author_with_what_they_added(self) -> None:
+        section = generate_pages.render_authors_section(
+            list(self.skills.values()), generate_pages.parse_credits_from_readme(), ""
+        )
+        imported, local = section.split("<li>")[1:]
+        self.assertIn(">Egor Bogatov</a>", imported)
+        self.assertIn(".NET performance tuning", imported)
+        self.assertIn(">ManagedCode</a>", local)
+        self.assertIn("1 of the 2 skills come from outside authors", section)
+
+    def test_directory_opens_with_one_skill_per_author(self) -> None:
+        skills = [
+            {"name": name, "credits": {"author": author} if author else None}
+            for name, author in (("a", ""), ("b", ""), ("c", "One"), ("d", "One"), ("e", "Two"))
+        ]
+        ordered = [skill["name"] for skill in generate_pages.lead_with_every_author(skills)]
+        self.assertEqual(["c", "e", "a", "b", "d"], ordered)
+
+    def test_imported_outline_opens_the_pinned_original(self) -> None:
+        skill = self.skills["blazing-fast-dotnet"]
+        self.assertRegex(
+            skill["document_url"], r"^https://github\.com/EgorBo/BlazingFastDotnet/blob/[0-9a-f]{40}/SKILL\.md$"
+        )
+        outline = generate_pages.render_outline(skill)
+        self.assertIn(f'href="{skill["document_url"]}#aspnet-core"', outline)
+
+    def test_readme_credits_keep_their_own_headers(self) -> None:
+        blocks = {block["title"]: block for block in generate_pages.parse_credits_from_readme()}
+        self.assertEqual(["Source", "Author", "License", "What it adds"], blocks["Imported skills"]["headers"])
+        for title, block in blocks.items():
+            with self.subTest(block=title):
+                self.assertNotIn(block["headers"], block["rows"])
+        rendered = generate_pages.render_credits_blocks(generate_pages.parse_credits_from_readme())
+        self.assertIn('id="credits"', rendered)
+        self.assertNotIn("<td data-label=\"Source\">Source", rendered)
+
+
+class MarkdownPresentationTests(unittest.TestCase):
+    def test_outline_groups_by_the_two_levels_below_the_title(self) -> None:
+        single = "# Title\n## First\n### Child\n```bash\n# comment\n```\n## Contents\n### Hidden\n## First\n"
+        self.assertEqual(
+            [("First", "first", ["Child"]), ("First", "first-1", [])],
+            [(e["title"], e["anchor"], [c["title"] for c in e["children"]]) for e in generate_pages.markdown_outline(single)],
+        )
+        parts = "# Title\n# Part A\n## One\n### Deep\n# Part B\n"
+        self.assertEqual(
+            [("Part A", ["One"]), ("Part B", [])],
+            [(e["title"], [c["title"] for c in e["children"]]) for e in generate_pages.markdown_outline(parts)],
+        )
+
+    def test_relative_links_open_the_source_document(self) -> None:
+        source = "https://github.com/o/r/blob/abc/skills/x/SKILL.md"
+        text = "See [a](references/a.md), [b](https://example.com/b), and [c](#part)."
+        self.assertEqual(
+            "See [a](https://github.com/o/r/blob/abc/skills/x/references/a.md), "
+            f"[b](https://example.com/b), and [c]({source}#part).",
+            generate_pages.absolutize_links(text, source),
+        )
+
+    def test_routing_labels_are_separated_from_the_summary(self) -> None:
+        lead, labels = generate_pages.split_description("Do work. USE FOR: a, b. DO NOT USE FOR: c.")
+        self.assertEqual("Do work.", lead)
+        self.assertEqual({"USE FOR", "DO NOT USE FOR"}, set(labels))
+
+
 class PackageSignalRenderingTests(unittest.TestCase):
     def test_delimited_prefix_is_consistent_across_public_surfaces(self) -> None:
         skill = {

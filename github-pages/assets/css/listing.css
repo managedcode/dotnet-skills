@@ -1,57 +1,125 @@
 /* ================================================================
-   Listing — toolbar, search, filter tabs
+   Listing — search, filters, package table
    ================================================================ */
 
-.listing-toolbar { display: grid; gap: 10px; margin-bottom: 16px; }
+.listing-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 .search-input {
   width: 100%;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--r);
+  height: 48px;
+  padding: 0 18px;
   border: 1px solid var(--line-strong);
-  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
-  box-shadow: var(--shadow-xs);
+  transition: border-color var(--ease);
 }
 
-.search-input::placeholder { color: var(--ink-3); }
-.search-input:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: -1px;
-  border-color: transparent;
+.search-input::placeholder { color: var(--ink-3); opacity: 1; }
+.search-input:hover { border-color: var(--ink-3); }
+.search-input:focus { border-color: var(--ink); outline: 1px solid var(--ink); outline-offset: 0; }
+
+select.search-input {
+  appearance: none;
+  padding-right: 44px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
-.filter-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.listing-count { margin-bottom: -12px; color: var(--ink-2); }
+.show-all { display: flex; justify-content: center; }
+
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .filter-tab {
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 5px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--bg-elevated);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--ink-2);
   font: inherit;
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 100ms;
+  transition: border-color var(--ease), color var(--ease), background var(--ease);
 }
 
-.filter-tab:hover { background: var(--bg-sunken); color: var(--ink); }
+.filter-tab:hover { border-color: var(--ink); color: var(--ink); }
+.filter-tab.is-active { border-color: var(--ink); background: var(--ink); color: var(--ink-inverse); }
 
-.filter-tab.is-active {
+.empty-state {
+  padding: 40px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.empty-state .button { margin-top: 16px; }
+
+/* ---- NuGet packages ---- */
+
+.nuget-table-wrap,
+.platform-table-wrap,
+.credits-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.nuget-table,
+.platform-table,
+.credits-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+
+.nuget-table th,
+.platform-table th,
+.credits-table th {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: left;
+}
+
+.nuget-table td,
+.platform-table td,
+.credits-table td { padding: 14px 20px; vertical-align: top; }
+.platform-table td { vertical-align: middle; }
+
+.nuget-table tr + tr td,
+.platform-table tr + tr td,
+.credits-table tr + tr td { border-top: 1px solid var(--line); }
+.platform-table td:first-child { font-weight: 500; }
+
+.nuget-table-id { width: 42%; }
+.nuget-table-skill { width: 26%; }
+.nuget-table-skill a { font-weight: 500; }
+.nuget-table-skill a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nuget-table-skill a { font-size: 17px; }
+.nuget-table .card-cmd-row { margin: 0; }
+
+.nuget-row, .nuget-sidebar-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.nuget-chip { border-radius: 6px; padding: 2px 8px; font-family: var(--font-mono); font-size: 13px; }
+
+/* ---- Platforms ---- */
+
+.platform-table { font-size: 16px; }
+.platform-table td:first-child { font-size: 18px; }
+
+.platform-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 14px;
+  border-radius: var(--radius-small);
   background: var(--ink);
   color: var(--ink-inverse);
-  border-color: var(--ink);
-}
-
-.empty-state, .note-strip { padding: 16px; border-radius: var(--r); }
-.empty-state {
-  text-align: center;
-  color: var(--ink-3);
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-xs);
+  font-size: 13px;
+  font-weight: 700;
 }

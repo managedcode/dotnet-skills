@@ -1,20 +1,19 @@
 {
   "sitePrimary": [
-    "home",
-    "packages",
-    "bundles",
-    "collections",
     "skills",
+    "collections",
+    "bundles",
     "agents",
+    "packages",
     "about"
   ],
   "siteFooterBrowse": [
     "home",
-    "packages",
-    "bundles",
-    "collections",
     "skills",
+    "collections",
+    "bundles",
     "agents",
+    "packages",
     "about"
   ],
   "cliSections": [

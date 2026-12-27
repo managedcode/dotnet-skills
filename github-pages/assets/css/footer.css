@@ -1,44 +1,42 @@
 /* ================================================================
-   Footer
+   Footer — dark panel with the wordmark
    ================================================================ */
 
 .site-footer {
-  padding: 28px 0 36px;
-  border-top: 1px solid var(--line);
+  margin: 0 12px 12px;
+  padding: 24px 0 32px;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--console);
+  color: var(--ink-inverse);
 }
 
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 0.8fr 0.8fr;
-  gap: 24px;
-  padding: 20px 0;
+.footer-wordmark {
+  margin-bottom: 40px;
+  font-size: min(18vw, 16.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  text-indent: -0.03em;
+  white-space: nowrap;
 }
 
-.footer-brand h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
-.footer-brand p { font-size: 12px; color: var(--ink-2); margin: 0; }
-.footer-column h3 {
-  margin: 0 0 8px;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
-}
-
-.footer-column ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-.footer-column a { color: var(--ink-2); font-size: 12px; }
-.footer-column a:hover { color: var(--ink); }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 48px; }
+.footer-brand p { max-width: 30ch; font-size: 24px; line-height: 1.35; letter-spacing: -0.02em; }
+.footer-column h2 { margin-bottom: 14px; font-size: 1rem; }
+.footer-column ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.footer-column a, .footer-bottom { color: var(--dark-ink-2); }
+.footer-column a:hover, .footer-bottom a:hover { color: var(--ink-inverse); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer :focus-visible { outline-color: var(--accent-light); }
 
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 11px;
-  color: var(--ink-3);
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--dark-line);
+  font-size: 15px;
 }
 
 .footer-bottom a { text-decoration: underline; text-underline-offset: 3px; }
-.footer-bottom a:hover { color: var(--ink); }

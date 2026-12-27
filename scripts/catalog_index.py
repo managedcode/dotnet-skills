@@ -15,6 +15,7 @@ CLI_PROJECT = ROOT / "cli" / "ManagedCode.DotnetSkills" / "ManagedCode.DotnetSki
 EXTERNAL_IMPORT_CONFIG_ROOT = ROOT / "external-sources" / "imports"
 
 LINK_KEYS = ("repository", "docs", "nuget")
+CREDIT_KEYS = ("author", "authorType", "authorUrl", "license", "licenseUrl")
 MARKDOWN_LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]+\]\((?P<target><[^>]+>|[^)\s]+)")
 
 CURATED_BUNDLES = [
@@ -990,6 +991,24 @@ def _read_package_links(manifest_path: Path, package_manifest: dict) -> dict[str
     return links
 
 
+def read_package_credits(manifest_path: Path, manifest: dict) -> dict[str, str]:
+    """Read the original author and license of an imported package. Repo-authored packages have none."""
+    raw_credits = manifest.get("credits")
+    if raw_credits is None:
+        return {}
+    if not isinstance(raw_credits, dict) or set(raw_credits) != set(CREDIT_KEYS):
+        raise ValueError(f"{manifest_path} field `credits` must define exactly: {', '.join(CREDIT_KEYS)}")
+    for key in CREDIT_KEYS:
+        value = raw_credits[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{manifest_path} field `credits.{key}` must be a non-empty string")
+        if key.endswith("Url") and not value.startswith("https://"):
+            raise ValueError(f"{manifest_path} field `credits.{key}` must be an https URL")
+    if raw_credits["authorType"] not in ("Person", "Organization"):
+        raise ValueError(f"{manifest_path} field `credits.authorType` must be Person or Organization")
+    return {key: raw_credits[key].strip() for key in CREDIT_KEYS}
+
+
 @lru_cache(maxsize=1)
 def load_token_counts() -> dict[str, int]:
     try:
@@ -1038,6 +1057,7 @@ def collect_skills(include_token_counts: bool = False) -> list[dict[str, object]
             manifest_path, package_manifest = load_package_manifest(package_dir)
             ensure_no_legacy_package_skill_map(manifest_path, package_manifest)
             package_links = _read_package_links(manifest_path, package_manifest)
+            package_credits = read_package_credits(manifest_path, package_manifest)
             skills_subdir = package_dir / "skills"
             if not skills_subdir.is_dir():
                 continue
@@ -1093,6 +1113,8 @@ def collect_skills(include_token_counts: bool = False) -> list[dict[str, object]
 
                 if package_links:
                     skill_entry["links"] = package_links
+                if package_credits:
+                    skill_entry["credits"] = package_credits
                 for key in ("packages", "package_prefix", "package_ecosystem"):
                     if key in skill_manifest_metadata:
                         skill_entry[key] = skill_manifest_metadata[key]
@@ -1125,6 +1147,7 @@ def collect_agents() -> list[dict[str, object]]:
             manifest_path, package_manifest = load_package_manifest(package_dir)
             ensure_no_legacy_package_skill_map(manifest_path, package_manifest)
             package_links = _read_package_links(manifest_path, package_manifest)
+            package_credits = read_package_credits(manifest_path, package_manifest)
             agents_dir = package_dir / "agents"
             if not agents_dir.is_dir():
                 continue
@@ -1156,6 +1179,8 @@ def collect_agents() -> list[dict[str, object]]:
                 }
                 if package_links:
                     agent_entry["links"] = package_links
+                if package_credits:
+                    agent_entry["credits"] = package_credits
                 agent_entry.update(_read_agent_manifest_metadata(agent_manifest_path, agent_manifest))
                 agents.append(agent_entry)
 

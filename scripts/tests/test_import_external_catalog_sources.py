@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,11 +12,21 @@ from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = REPO_ROOT / "scripts" / "import_external_catalog_sources.py"
+sys.path.insert(0, str(MODULE_PATH.parent))
 SPEC = importlib.util.spec_from_file_location("import_external_catalog_sources", MODULE_PATH)
 if SPEC is None or SPEC.loader is None:
     raise RuntimeError(f"Failed to load import_external_catalog_sources module from {MODULE_PATH}")
 IMPORTER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(IMPORTER)
+
+
+CREDITS = {
+    "author": "Upstream Author",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/upstream-author",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/upstream-author/project/blob/main/LICENSE",
+}
 
 
 class ImportExternalCatalogSourcesTests(unittest.TestCase):
@@ -41,6 +52,7 @@ class ImportExternalCatalogSourcesTests(unittest.TestCase):
             "standaloneVersionFile": "plugins/dotnet/plugin.json",
             "titlePrefix": "Official .NET skills",
             "managedPackagePrefix": "Official-DotNet",
+            "credits": dict(CREDITS),
             "replaceSkillConflicts": True,
             "pluginDefaults": {
                 "type": "Platform", "category": "Core", "compatibility": "Requires .NET.",
@@ -401,6 +413,51 @@ description: A portable skill.
             with self.assertRaisesRegex(ValueError, "only one"):
                 IMPORTER.discover_repository_version(source, "package.json", "1.0.0")
 
+    def test_every_import_config_credits_the_original_author(self) -> None:
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        imported = readme.split("### Imported skills", 1)[1].split("\n### ", 1)[0]
+        configs = sorted(IMPORTER.CONFIG_ROOT.glob("*.json"))
+        self.assertTrue(configs)
+        for config_path in configs:
+            with self.subTest(config=config_path.name):
+                config = IMPORTER.load_json(config_path)
+                credits = IMPORTER.read_package_credits(config_path, config)
+                self.assertTrue(credits)
+                row = next(line for line in imported.splitlines() if f"]({config['repository']})" in line)
+                self.assertIn(f"[{credits['author']}]({credits['authorUrl']})", row)
+                self.assertIn(f"[{credits['license']}]({credits['licenseUrl']})", row)
+
+    def test_credits_are_required_validated_and_written_to_the_package(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            external = root / "external-sources"
+            source = external / "upstreams" / "dotnet-skills"
+            self.write_json(source / "plugins" / "dotnet" / "plugin.json", {
+                "name": "dotnet", "version": "1.2.3", "skills": ["./skills/"],
+            })
+            self.write_skill(source / "plugins" / "dotnet", "first", "First skill")
+            config = {**self.source_config(), "pluginOverrides": {}}
+            config_path = external / "imports" / "dotnet-skills.json"
+            with (
+                patch.object(IMPORTER, "ROOT", root),
+                patch.object(IMPORTER, "CATALOG_ROOT", root / "catalog"),
+                patch.object(IMPORTER, "EXTERNAL_SOURCES_ROOT", external),
+            ):
+                for message, credits in (
+                    ("must define `credits`", None),
+                    ("must define exactly", {"author": "Upstream Author"}),
+                    ("credits.author` must be", {**CREDITS, "author": " "}),
+                    ("must be an https URL", {**CREDITS, "authorUrl": "javascript:alert(1)"}),
+                    ("must be Person or Organization", {**CREDITS, "authorType": "Robot"}),
+                ):
+                    with self.subTest(credits=credits), self.assertRaisesRegex(ValueError, message):
+                        IMPORTER.validate_config(config_path, {**config, "credits": credits})
+                IMPORTER.validate_config(config_path, config)
+                IMPORTER.import_source(config_path, config)
+            manifests = list((root / "catalog").glob("*/*/manifest.json"))
+            self.assertEqual(1, len(manifests))
+            self.assertEqual(CREDITS, IMPORTER.load_json(manifests[0])["credits"])
+
     def test_upstream_license_must_exist_within_source_root(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -479,6 +536,7 @@ description: A portable skill.
                 "docsBase": "https://github.com/dotnet/skills/tree/main/plugins",
                 "titlePrefix": "Official .NET skills",
                 "managedPackagePrefix": "Official-DotNet",
+                "credits": dict(CREDITS),
                 "pluginDefaults": {
                     "type": "Platform",
                     "category": "AI",
@@ -536,6 +594,7 @@ description: A portable skill.
                 "docsBase": "https://github.com/dgreenheck/webgpu-claude-skill/tree/main/skills",
                 "titlePrefix": "Three.js skills",
                 "managedPackagePrefix": "ThreeJS",
+                "credits": dict(CREDITS),
                 "pluginDefaults": {
                     "type": "Frameworks",
                     "category": "Web",
@@ -631,6 +690,7 @@ description: A portable skill.
                 "docsBase": "https://github.com/withastro/astro/tree/main/.agents/skills",
                 "titlePrefix": "Official Astro skills",
                 "managedPackagePrefix": "Official-Astro",
+                "credits": dict(CREDITS),
                 "pluginDefaults": {
                     "type": "Frameworks",
                     "category": "Web",

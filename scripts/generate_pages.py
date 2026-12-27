@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from datetime import date
+import hashlib
 import html
 import json
 import os
@@ -24,6 +25,7 @@ SITEMAP_PATH = OUTPUT_DIR / "sitemap.xml"
 ROBOTS_PATH = OUTPUT_DIR / "robots.txt"
 CNAME_PATH = OUTPUT_DIR / "CNAME"
 NAVIGATION_CONFIG_PATH = REPO_ROOT / "config" / "navigation-surfaces.json"
+EXTERNAL_SOURCES_ROOT = REPO_ROOT / "external-sources"
 
 DEFAULT_SITE_URL = "https://skills.managed-code.com/"
 DEFAULT_RELEASES_URL = "https://github.com/managedcode/dotnet-skills/releases/tag/"
@@ -33,6 +35,10 @@ SOCIAL_IMAGE_PATH = "assets/social-card.svg"
 GITHUB_REPOSITORY_URL = "https://github.com/managedcode/dotnet-skills"
 NUGET_PACKAGE_URL = "https://www.nuget.org/packages/dotnet-skills"
 MANAGEDCODE_WEBSITE_URL = "https://managed-code.com/"
+# Lists shorter than this fit on one screen and need no search field.
+SEARCHABLE_LIST_SIZE = 10
+# The skill directory opens with this many cards; one button shows the rest.
+DIRECTORY_PAGE_SIZE = 24
 
 LEGACY_DIRECT_REDIRECTS = {
     "bundles/core/": "bundles/foundations/",
@@ -64,6 +70,7 @@ PLACEHOLDERS = {
     "page_title": "PAGE_TITLE_PLACEHOLDER",
     "page_description": "PAGE_DESCRIPTION_PLACEHOLDER",
     "page_keywords": "PAGE_KEYWORDS_PLACEHOLDER",
+    "page_author": "PAGE_AUTHOR_PLACEHOLDER",
     "canonical_url": "CANONICAL_URL_PLACEHOLDER",
     "og_type": "OG_TYPE_PLACEHOLDER",
     "social_image": "SOCIAL_IMAGE_URL_PLACEHOLDER",
@@ -412,6 +419,88 @@ def parse_markdown_sections(markdown_text: str) -> dict[str, list[str]]:
     return sections
 
 
+OUTLINE_SKIPPED_HEADINGS = {"contents", "table of contents", "license"}
+RELATIVE_LINK_RE = re.compile(r"\]\((?![A-Za-z][A-Za-z0-9+.-]*:|//)([^)\s]+)\)")
+DESCRIPTION_LABEL_RE = re.compile(r"\b(DO NOT USE FOR|DO NOT USE WHEN|USE FOR|USE ONLY WHEN|INVOKES|LOADS REFERENCES):\s*")
+
+
+def iterate_prose_lines(markdown_text: str):
+    """Yield (line, is_prose) so callers can ignore fenced code."""
+    fence = ""
+    for line in markdown_text.splitlines():
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker and not fence:
+            fence = marker.group(1)
+            yield line, False
+        elif fence:
+            if marker and marker.group(1).startswith(fence):
+                fence = ""
+            yield line, False
+        else:
+            yield line, True
+
+
+def absolutize_links(markdown_text: str, document_url: str) -> str:
+    """Point relative links at the source document, because skill files are not served by the site."""
+    def rewrite(match: re.Match[str]) -> str:
+        return f"]({urljoin(document_url, match.group(1))})"
+
+    return "\n".join(
+        RELATIVE_LINK_RE.sub(rewrite, line) if is_prose else line
+        for line, is_prose in iterate_prose_lines(markdown_text)
+    )
+
+
+def markdown_outline(markdown_text: str) -> list[dict]:
+    """Collect the top two heading levels below the title, with GitHub-compatible anchors.
+
+    Most documents have one H1 title followed by H2 sections. Some use an H1 for every part,
+    so those parts become the top level instead of being dropped.
+    """
+    headings: list[tuple[int, dict]] = []
+    used_anchors: dict[str, int] = {}
+    for line, is_prose in iterate_prose_lines(markdown_text):
+        heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*$", line) if is_prose else None
+        if not heading:
+            continue
+        title = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", heading.group(2)).replace("**", "")
+        anchor = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+        repeat = used_anchors.get(anchor, 0)
+        used_anchors[anchor] = repeat + 1
+        entry = {"title": title, "anchor": f"{anchor}-{repeat}" if repeat else anchor, "children": []}
+        headings.append((len(heading.group(1)), entry))
+
+    has_part_titles = sum(level == 1 for level, _ in headings) > 1
+    if has_part_titles and headings[0][0] == 1:
+        headings = headings[1:]
+    top_level = 1 if has_part_titles else 2
+
+    outline: list[dict] = []
+    skipping = False
+    for level, entry in headings:
+        if level == top_level:
+            skipping = plain_text(entry["title"]).strip().lower() in OUTLINE_SKIPPED_HEADINGS
+            if not skipping:
+                outline.append(entry)
+        elif level == top_level + 1 and outline and not skipping:
+            outline[-1]["children"].append(entry)
+    return outline
+
+
+def split_description(description: str) -> tuple[str, dict[str, str]]:
+    """Separate the human-readable summary from the routing labels written for coding assistants."""
+    parts = DESCRIPTION_LABEL_RE.split(description.strip())
+    lead = parts[0].strip()
+    if not lead:
+        return description.strip(), {}
+    return lead, {label: text.strip() for label, text in zip(parts[1::2], parts[2::2]) if text.strip()}
+
+
+def plain_text(value: str) -> str:
+    """Drop inline code marks where Markdown is not rendered."""
+    return value.replace("`", "")
+
+
 INLINE_TOKEN_RE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*")
 
 
@@ -535,6 +624,12 @@ def trim_text(value: str, limit: int) -> str:
     return truncated + "…"
 
 
+def page_description(item: dict) -> str:
+    """Describe a page for search results and link previews, crediting the author of an import."""
+    byline = f"By {item['credits']['author']}. " if item.get("credits") else ""
+    return trim_text(byline + plain_text(split_description(item["description"])[0]), 156)
+
+
 def preview_text(value: str, limit: int = 180) -> str:
     """Create a calmer card preview without dumping full descriptions into list pages."""
     first_sentence = re.split(r"(?<=[.!?])\s+", value.strip(), maxsplit=1)[0].strip()
@@ -591,9 +686,52 @@ def referenced_repositories(skill_dir: Path) -> list[str]:
     return list(repositories.values())
 
 
+def load_upstream_sources() -> dict[str, dict]:
+    """Index imported repositories by URL with their pinned revision and entrypoint locations."""
+    revisions: dict[str, str] = {}
+    revision = ""
+    for line in read_text(EXTERNAL_SOURCES_ROOT / "vendir.lock.yml").splitlines():
+        if match := re.match(r"^\s+sha: ([0-9a-f]{40})$", line):
+            revision = match.group(1)
+        elif match := re.match(r"^    path: (\S+)$", line):
+            revisions[match.group(1)] = revision
+
+    sources: dict[str, dict] = {}
+    for config_path in sorted((EXTERNAL_SOURCES_ROOT / "imports").glob("*.json")):
+        config = json.loads(read_text(config_path))
+        source_root = EXTERNAL_SOURCES_ROOT / config["sourceRoot"]
+        sources[config["repository"].rstrip("/").lower()] = {
+            "revision": revisions.get(source_root.name, ""),
+            "entrypoints": {
+                hashlib.sha256(path.read_bytes()).hexdigest(): path.relative_to(source_root).as_posix()
+                for pattern in ("SKILL.md", "*.agent.md")
+                for path in sorted(source_root.rglob(pattern))
+            },
+        }
+    return sources
+
+
+def resolve_document_source(item: dict, document_path: Path, upstream_sources: dict[str, dict]) -> dict[str, str]:
+    """Resolve where a document was written: the pinned original for imports, this catalog otherwise."""
+    catalog_url = f"{GITHUB_REPOSITORY_URL}/blob/main/{item['path'].rstrip('/')}/{document_path.name}"
+    repository = str(item.get("links", {}).get("repository", "")).rstrip("/")
+    source = upstream_sources.get(repository.lower()) if item.get("credits") else None
+    if not source or not source["revision"] or not repository.startswith("https://github.com/"):
+        return {"document_url": catalog_url, "revision": "", "revision_url": ""}
+
+    revision = source["revision"]
+    entrypoint = source["entrypoints"].get(hashlib.sha256(document_path.read_bytes()).hexdigest())
+    return {
+        "document_url": f"{repository}/blob/{revision}/{entrypoint}" if entrypoint else catalog_url,
+        "revision": revision,
+        "revision_url": f"{repository}/commit/{revision}",
+    }
+
+
 def load_skill_documents(skills: list[dict], site_url: str) -> list[dict]:
     """Enrich skills with content extracted from their markdown source."""
     enriched: list[dict] = []
+    upstream_sources = load_upstream_sources()
 
     for skill in skills:
         skill_slug = skill["name"]
@@ -601,6 +739,8 @@ def load_skill_documents(skills: list[dict], site_url: str) -> list[dict]:
         skill_path = REPO_ROOT / skill["path"] / "SKILL.md"
         raw_markdown = read_text(skill_path)
         _, body = split_frontmatter(raw_markdown)
+        source = resolve_document_source(skill, skill_path, upstream_sources)
+        body = absolutize_links(body, source["document_url"])
         sections = parse_markdown_sections(body)
         collection_slug = slugify(skill["stack"])
         detail_path = f"skills/{skill_slug}/"
@@ -609,6 +749,8 @@ def load_skill_documents(skills: list[dict], site_url: str) -> list[dict]:
         enriched.append(
             {
                 **skill,
+                **source,
+                "outline": markdown_outline(body),
                 "slug": skill_slug,
                 "short_name": skill_short_name,
                 "collection_slug": collection_slug,
@@ -631,12 +773,15 @@ def load_skill_documents(skills: list[dict], site_url: str) -> list[dict]:
 def load_agent_documents(agents: list[dict], site_url: str) -> list[dict]:
     """Enrich agents with parsed markdown content and URLs."""
     enriched: list[dict] = []
+    upstream_sources = load_upstream_sources()
 
     for agent in agents:
         agent_slug = agent["name"]
         agent_path = REPO_ROOT / agent["path"] / "AGENT.md"
         raw_markdown = read_text(agent_path)
         _, body = split_frontmatter(raw_markdown)
+        source = resolve_document_source(agent, agent_path, upstream_sources)
+        body = absolutize_links(body, source["document_url"])
         sections = parse_markdown_sections(body)
         detail_path = f"agents/{agent_slug}/"
         source_url = f"{GITHUB_REPOSITORY_URL}/tree/main/{agent['path']}"
@@ -644,6 +789,8 @@ def load_agent_documents(agents: list[dict], site_url: str) -> list[dict]:
         enriched.append(
             {
                 **agent,
+                **source,
+                "outline": markdown_outline(body),
                 "slug": agent_slug,
                 "short_name": agent_slug.replace("dotnet-", ""),
                 "detail_path": detail_path,
@@ -714,28 +861,18 @@ def parse_credits_from_readme() -> list[dict]:
     if not match:
         return []
 
-    credits_text = match.group(1)
     blocks: list[dict] = []
-    current_title = ""
-    current_rows: list[list[str]] = []
-
-    for line in credits_text.splitlines():
+    for line in match.group(1).splitlines():
         if line.startswith("### "):
-            if current_title and current_rows:
-                blocks.append({"title": current_title, "rows": current_rows})
-            current_title = line[4:].strip()
-            current_rows = []
-            continue
+            blocks.append({"title": line[4:].strip(), "headers": [], "rows": []})
+        elif blocks and line.startswith("|") and not line.startswith("|--"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if not blocks[-1]["headers"]:
+                blocks[-1]["headers"] = cells
+            elif len(cells) == len(blocks[-1]["headers"]):
+                blocks[-1]["rows"].append(cells)
 
-        if line.startswith("|") and not line.startswith("|---"):
-            cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if len(cells) == 3 and cells[0] != "Tool/Library":
-                current_rows.append(cells)
-
-    if current_title and current_rows:
-        blocks.append({"title": current_title, "rows": current_rows})
-
-    return blocks
+    return [block for block in blocks if block["rows"]]
 
 
 def render_breadcrumb(items: list[tuple[str, str | None]]) -> str:
@@ -762,58 +899,154 @@ def render_metric_card(value: str, label: str) -> str:
     )
 
 
-def render_button(label: str, href: str, variant: str = "ghost", external: bool = False) -> str:
-    """Render a CTA button link."""
-    attrs = ' target="_blank" rel="noopener noreferrer"' if external else ""
-    return f'<a class="button button-{variant}" href="{escape_html(href)}"{attrs}>{escape_html(label)}</a>'
+def repository_label(url: str) -> str:
+    """Name a repository as owner/name."""
+    return urlparse(url).path.strip("/").removesuffix(".git")
 
 
-def render_external_pill_links(links: list[tuple[str, str]]) -> str:
-    """Render a row of external pill links."""
-    if not links:
-        return ""
-
-    html_links = "".join(
-        f'<a class="pill-link" href="{escape_html(href)}" target="_blank" rel="noopener noreferrer">{escape_html(label)}</a>'
-        for label, href in links
-    )
-    return f'<div class="sidebar-links">{html_links}</div>'
+def render_external_link(label: str, href: str) -> str:
+    """Render a plain external link."""
+    return f'<a href="{escape_html(href)}" target="_blank" rel="noopener noreferrer">{escape_html(label)}</a>'
 
 
-def build_upstream_links(item: dict) -> list[tuple[str, str]]:
-    """Keep manifest links first, then expose deduplicated explicit repository references."""
+def build_project_links(item: dict) -> list[tuple[str, str]]:
+    """Read the links declared by the package manifest, without repeating one URL under two names."""
     links = item.get("links", {})
     if not isinstance(links, dict):
         return []
 
     ordered_links: list[tuple[str, str]] = []
-    if links.get("repository"):
-        ordered_links.append(("Repository", str(links["repository"])))
-    if links.get("docs"):
-        ordered_links.append(("Docs", str(links["docs"])))
-    if links.get("nuget"):
-        ordered_links.append(("NuGet", str(links["nuget"])))
-    seen = {url.rstrip("/").removesuffix(".git").lower() for _, url in ordered_links}
-    for repository in item.get("referenced_repositories", []):
-        identity = repository.rstrip("/").removesuffix(".git").lower()
-        if identity not in seen:
-            ordered_links.append((f"Repository: {urlparse(repository).path.strip('/')}", repository))
-            seen.add(identity)
+    for key, label in (("repository", "Repository"), ("docs", "Docs"), ("nuget", "NuGet")):
+        url = str(links.get(key) or "")
+        if url and url.rstrip("/") not in {seen.rstrip("/") for _, seen in ordered_links}:
+            ordered_links.append((label, url))
     return ordered_links
 
 
-def render_upstream_sidebar(item: dict, label: str = "Upstream") -> str:
-    """Render a sidebar card for upstream package links."""
-    links = build_upstream_links(item)
-    if not links:
-        return ""
+def build_reference_links(item: dict) -> list[tuple[str, str]]:
+    """List repositories that the text mentions. They are neither the author nor the source."""
+    seen = {url.rstrip("/").removesuffix(".git").lower() for _, url in build_project_links(item)}
+    reference_links: list[tuple[str, str]] = []
+    for repository in item.get("referenced_repositories", []):
+        identity = repository.rstrip("/").removesuffix(".git").lower()
+        if identity not in seen:
+            reference_links.append((repository_label(repository), repository))
+            seen.add(identity)
+    return reference_links
 
+
+def build_upstream_links(item: dict) -> list[tuple[str, str]]:
+    """Keep manifest links first, then expose deduplicated explicit repository references."""
+    return build_project_links(item) + build_reference_links(item)
+
+
+def render_byline(item: dict) -> str:
+    """Name who wrote the skill or agent, so an import is never presented as catalog-authored."""
+    credits = item.get("credits")
+    repository = str(item.get("links", {}).get("repository", ""))
+    repository_link = render_external_link(repository_label(repository), repository) if repository else ""
+    if credits:
+        author = f'by {render_external_link(credits["author"], credits["authorUrl"])}'
+        license_link = render_external_link(f'{credits["license"]} license', credits["licenseUrl"])
+        source = f"Original: {repository_link}, {license_link}" if repository_link else license_link
+    else:
+        author = f'Maintained by {render_external_link("ManagedCode", MANAGEDCODE_WEBSITE_URL)}'
+        source = f"Covers {repository_link}" if repository_link else ""
+    source_html = f'<span class="byline-source">{source}</span>' if source else ""
+    return f'<p class="byline"><span class="byline-author">{author}</span>{source_html}</p>'
+
+
+def render_card_source(item: dict) -> str:
+    """Name the author on every card, then the original repository or the project it covers."""
+    credits = item.get("credits")
+    repository = str(item.get("links", {}).get("repository", ""))
+    if credits:
+        author = render_external_link(credits["author"], credits["authorUrl"])
+        prefix = ""
+    else:
+        author = render_external_link("ManagedCode", MANAGEDCODE_WEBSITE_URL)
+        prefix = "covers "
+    repository_html = (
+        f'<span class="card-repository">{prefix}{render_external_link(repository_label(repository), repository)}</span>'
+        if repository
+        else ""
+    )
+    return f'<p class="card-source"><span class="card-author">by {author}</span>{repository_html}</p>'
+
+
+def render_fact_list(facts: list[tuple[str, str]]) -> str:
+    """Render label and HTML value pairs."""
+    rows = "".join(f"<div><dt>{escape_html(label)}</dt><dd>{value}</dd></div>" for label, value in facts if value)
+    return f'<dl class="fact-list">{rows}</dl>'
+
+
+def render_command_text(command: str) -> str:
+    """Keep the last part of a command together, so a narrow screen breaks the line before it."""
+    prefix, _, name = command.rpartition(" ")
+    return f'{escape_html(prefix)} <span class="command-name">{escape_html(name)}</span>'
+
+
+def render_command(command: str) -> str:
+    """Render a copyable command."""
     return f"""
-          <div class="sidebar-card">
-            <div class="detail-card-label">{escape_html(label)}</div>
-            {render_external_pill_links(links)}
-          </div>
+      <div class="command-row">
+        <code>{render_command_text(command)}</code>
+        <button type="button" class="button" data-copy="{escape_html(command)}">Copy</button>
+      </div>
     """.strip()
+
+
+def render_upstream_sidebar(item: dict, label: str = "Project") -> str:
+    """Render the origin of an item, then the repositories that it only mentions."""
+    credits = item.get("credits")
+    repository = str(item.get("links", {}).get("repository", "")).rstrip("/")
+    facts: list[tuple[str, str]] = []
+    if credits:
+        facts.append(("Author", render_external_link(credits["author"], credits["authorUrl"])))
+    for link_label, url in build_project_links(item):
+        if link_label == "Repository":
+            facts.append((link_label, render_external_link(repository_label(url), url)))
+        elif credits and link_label == "Docs" and url.startswith(f"{repository}/"):
+            facts.append(("Folder", render_external_link(url.rstrip("/").rsplit("/", 1)[-1], url)))
+        else:
+            facts.append((link_label, render_external_link(urlparse(url).netloc.removeprefix("www."), url)))
+    if credits:
+        facts.append(("License", render_external_link(credits["license"], credits["licenseUrl"])))
+        if item.get("revision"):
+            facts.append(("Revision", render_external_link(item["revision"][:7], item["revision_url"])))
+
+    cards: list[str] = []
+    if facts:
+        note = (
+            "<p>The text is copied unchanged from the author's repository and refreshed nightly.</p>"
+            if credits else ""
+        )
+        cards.append(
+            f"""
+          <div class="sidebar-card">
+            <h2>{escape_html("Original source" if credits else label)}</h2>
+            {render_fact_list(facts)}
+            {note}
+          </div>
+            """.strip()
+        )
+
+    references = [render_external_link(name, url) for name, url in build_reference_links(item)]
+    if references:
+        visible = "".join(f"<li>{link}</li>" for link in references[:6])
+        hidden = "".join(f"<li>{link}</li>" for link in references[6:])
+        more = f"<details><summary>{len(references) - 6} more</summary><ul class='reference-list'>{hidden}</ul></details>" if hidden else ""
+        cards.append(
+            f"""
+          <div class="sidebar-card">
+            <h2>Also mentioned</h2>
+            <p>Projects that the text refers to.</p>
+            <ul class="reference-list">{visible}</ul>
+            {more}
+          </div>
+            """.strip()
+        )
+    return "\n".join(cards)
 
 
 def render_nuget_sidebar(skill: dict) -> str:
@@ -829,16 +1062,11 @@ def render_nuget_sidebar(skill: dict) -> str:
         items.append(f'<span class="chip nuget-chip">{escape_html(pkg)}</span>')
     return f"""
           <div class="sidebar-card">
-            <div class="detail-card-label">NuGet packages</div>
-            <p class="nuget-sidebar-hint">Auto-detected from .csproj</p>
+            <h2>NuGet packages</h2>
+            <p><code>dotnet skills install --auto</code> picks this skill when a project references:</p>
             <div class="nuget-sidebar-list">{"".join(items)}</div>
           </div>
     """.strip()
-
-
-def render_nuget_pills(skill: dict) -> str:
-    """Render NuGet package pills for a skill card or detail page."""
-    return render_nuget_signal_list(skill, package_limit=3)
 
 
 def render_nuget_signal_list(skill: dict, package_limit: int | None = None) -> str:
@@ -859,14 +1087,182 @@ def render_nuget_signal_list(skill: dict, package_limit: int | None = None) -> s
     return f'<div class="nuget-row">{"".join(pills)}</div>'
 
 
-def render_skill_card(skill: dict, root_prefix: str, quick_view: bool = True) -> str:
-    """Render a skill card with type indicator and gradient glow border."""
+def render_card_command(command: str) -> str:
+    """Render the copyable install command at the bottom of a card, with the name on its own line."""
+    prefix, _, name = command.rpartition(" ")
+    return f"""
+        <div class="card-cmd-row">
+          <code class="card-cmd"><span class="card-cmd-prefix">{escape_html(prefix)}</span> <span class="card-cmd-name">{escape_html(name)}</span></code>
+          {render_copy_button(command, "card-copy-btn")}
+        </div>
+    """.strip()
+
+
+def render_copy_button(command: str, css_class: str) -> str:
+    """Render an icon button that copies one command."""
+    return (
+        f'<button type="button" class="{css_class}" data-copy="{escape_html(command)}" '
+        f'aria-label="Copy {escape_html(command)}">'
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+        '<rect x="9" y="9" width="13" height="13" rx="2"/>'
+        '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'
+    )
+
+
+def render_action_panel(label: str, content: str, label_for: str = "") -> str:
+    """Render the main thing to do on a page, inside its purple header."""
+    label_html = (
+        f'<label class="action-label" for="{escape_html(label_for)}">{escape_html(label)}</label>'
+        if label_for
+        else f'<h2 class="action-label">{escape_html(label)}</h2>'
+    )
+    return f'<div class="action-panel">{label_html}{content}</div>'
+
+
+def render_install_panel(label: str, command: str, note_html: str) -> str:
+    """Render the main install command of a detail page."""
+    return render_action_panel(label, f'{render_command(command)}<p class="action-note">{note_html}</p>')
+
+
+def render_cli_note() -> str:
+    """Tell first-time visitors how to get the CLI."""
+    return f"First time here? Run {render_inline_command('dotnet tool install --global dotnet-skills')} once."
+
+
+def render_inline_command(command: str) -> str:
+    """Render a short copyable command inside a sentence."""
+    return f'<span class="inline-command"><code>{render_command_text(command)}</code>{render_copy_button(command, "inline-copy")}</span>'
+
+
+def render_section_header(
+    title: str, description: str = "", links: list[tuple[str, str]] | None = None, title_id: str = ""
+) -> str:
+    """Render a large section title on the left, with its explanation and links on the right."""
+    id_attribute = f' id="{escape_html(title_id)}"' if title_id else ""
+    description_html = f"<p>{description}</p>" if description else ""
+    links_html = render_panel_links(links or [])
+    side = f'<div class="section-side">{description_html}{links_html}</div>' if description_html or links_html else ""
+    return f'<div class="section-header"><h2{id_attribute}>{escape_html(title)}</h2>{side}</div>'
+
+
+def count_label(count: int, singular: str) -> str:
+    """Render a number with its noun in the right form."""
+    return f"{count:,} {singular if count == 1 else singular + 's'}"
+
+
+def group_skills_by_author(skills: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Group skills by author, outside authors first and the largest contribution first."""
+    groups: dict[str, list[dict]] = {}
+    for skill in skills:
+        groups.setdefault((skill.get("credits") or {}).get("author", ""), []).append(skill)
+    return sorted(groups.items(), key=lambda group: (group[0] == "", -len(group[1]), group[0].casefold()))
+
+
+def lead_with_every_author(skills: list[dict]) -> list[dict]:
+    """Start the directory with one skill per author, then keep the catalog order."""
+    leaders = [group[0]["name"] for _, group in group_skills_by_author(skills)]
+    return sorted(skills, key=lambda skill: leaders.index(skill["name"]) if skill["name"] in leaders else len(leaders))
+
+
+def render_authors_section(skills: list[dict], credits: list[dict], root_prefix: str) -> str:
+    """List everyone who wrote skills in the catalog, with what they added."""
+    summaries = {
+        cell_text(row[1]): row[3]
+        for block in credits
+        if block["headers"][:2] == ["Source", "Author"] and len(block["headers"]) > 3
+        for row in block["rows"]
+    }
+    rows = []
+    for author, group in group_skills_by_author(skills):
+        if author:
+            name_html = render_external_link(author, group[0]["credits"]["authorUrl"])
+            summary_html = render_inline_markdown(summaries.get(author, ""))
+        else:
+            name_html = render_external_link("ManagedCode", MANAGEDCODE_WEBSITE_URL)
+            summary_html = "Skills written in this repository"
+        rows.append(
+            f'<li><span class="row-title">{name_html}</span><span class="row-text">{summary_html}</span>'
+            f'<span class="row-count"><b>{len(group)}</b> {"skill" if len(group) == 1 else "skills"}</span></li>'
+        )
+    imported = sum(1 for skill in skills if skill.get("credits"))
+    return f"""
+      <section class="section-stack">
+        {render_section_header(
+            "Who wrote these skills",
+            f"{imported} of the {len(skills)} skills come from outside authors. Their text is copied unchanged, and every page links to the original.",
+            [("All credits", f"{root_prefix}about/#credits")],
+        )}
+        <ul class="row-list author-list">{"".join(rows)}</ul>
+      </section>
+    """.strip()
+
+
+def cell_text(markdown: str) -> str:
+    """Read the visible text of a Markdown table cell that holds one link."""
+    match = re.match(r"\s*\[([^\]]+)\]", markdown)
+    return (match.group(1) if match else markdown).strip()
+
+
+def render_agent_rows_section(agents: list[dict], root_prefix: str) -> str:
+    """Show a few orchestration agents as a calm list on the home page."""
+    rows = "".join(
+        f'<li><a class="row-title" href="{escape_html(root_prefix + agent["detail_path"])}">{escape_html(agent["title"])}</a>'
+        f'<span class="row-text">{escape_html(plain_text(preview_text(split_description(agent["description"])[0], limit=150)))}</span></li>'
+        for agent in agents[:4]
+    )
+    return f"""
+      <section class="section-stack">
+        {render_section_header(
+            "Agents for bigger tasks",
+            "An agent takes a broad task, such as a code review or an upgrade, and picks the skills for it.",
+            [(f"All {len(agents)} agents", f"{root_prefix}agents/")],
+        )}
+        <ul class="row-list agent-rows">{rows}</ul>
+      </section>
+    """.strip()
+
+
+def render_collection_select(category_infos: dict[str, dict]) -> str:
+    """Render the collection filter as one compact control."""
+    options = "".join(
+        f'<option value="{escape_html(name)}">{escape_html(name)} ({len(category_infos[name]["skills"])})</option>'
+        for name in ordered_collection_names(category_infos)
+    )
+    return (
+        '<select class="search-input" id="filter-select" aria-label="Filter by collection">'
+        f'<option value="all">All collections</option>{options}</select>'
+    )
+
+
+def render_services_line() -> str:
+    """Render the one ManagedCode services line of an index page."""
+    guide = render_external_link(
+        "building AI agents with .NET", "https://managed-code.com/blog-post/building-ai-agents-with-csharp-dotnet"
+    )
+    team = render_external_link(".NET AI agent development team", "https://managed-code.com/services/ai-agents")
+    return f'<p class="services-line">From ManagedCode: read about {guide} or work with our {team}.</p>'
+
+
+def render_detail_body(main_html: str, sidebar_cards: list[str]) -> str:
+    """Render the text and its side cards, or a row of cards when the source has no text to show."""
+    cards_html = "".join(card for card in sidebar_cards if card)
+    if not main_html.strip():
+        return f'<div class="detail-cards">{cards_html}</div>'
+    return f"""
+      <div class="detail-layout">
+        <div class="article-copy">{main_html}</div>
+        <aside class="sidebar-stack">{cards_html}</aside>
+      </div>
+    """.strip()
+
+
+def render_skill_card(skill: dict, root_prefix: str) -> str:
+    """Render a skill card: name, author, summary, facts, install command."""
     detail_href = f"{root_prefix}{skill['detail_path']}"
     collection_href = f"{root_prefix}collections/{skill['collection_slug']}/"
     install_command = f"dotnet skills install {skill['short_name']}"
-    summary = preview_text(skill["description"])
+    summary = plain_text(preview_text(split_description(skill["description"])[0]))
     skill_type = skill.get("type", "Platform")
-    type_class = f"card-type-{skill_type.lower()}"
     filter_text = " ".join(
         dedupe_strings(
             [
@@ -879,40 +1275,21 @@ def render_skill_card(skill: dict, root_prefix: str, quick_view: bool = True) ->
                 skill.get("compatibility", ""),
                 *skill.get("packages", []),
                 skill.get("package_prefix", ""),
+                (skill.get("credits") or {}).get("author", "ManagedCode"),
             ]
         )
     )
-    nuget_pills = render_nuget_pills(skill)
     token_count = int(skill.get("tokenCount", 0))
-    repository_url = skill.get("repository_url", "")
-    repository_link = (
-        f'<a class="card-inline-link card-source-link" href="{escape_html(repository_url)}" target="_blank" rel="noopener noreferrer">Project repository ↗</a>'
-        if repository_url else ""
-    )
     return f"""
-      <article class="directory-card skill-card {type_class} is-clickable js-filter-card" data-collection="{escape_html(skill['stack'])}" data-type="{escape_html(skill_type)}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(skill['title'])} skill">
-        <div class="card-head">
-          <div class="card-head-top">
-            <h3><a href="{escape_html(detail_href)}">{escape_html(skill['title'])}</a></h3>
-            <a class="card-detail-link" href="{escape_html(detail_href)}">Details →</a>
-          </div>
-          <div class="card-tags">
-            <span class="card-tag card-tag-type">{escape_html(skill_type)}</span>
-            <a class="card-tag card-tag-category" href="{escape_html(collection_href)}">{escape_html(skill['stack'])}</a>
-            <span class="card-tag card-tag-type">{token_count:,} tokens</span>
-          </div>
-        </div>
+      <article class="directory-card skill-card is-clickable js-filter-card" data-collection="{escape_html(skill['stack'])}" data-type="{escape_html(skill_type)}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(skill['title'])} skill">
+        <h3><a href="{escape_html(detail_href)}">{escape_html(skill['title'])}</a></h3>
+        {render_card_source(skill)}
         <p class="card-summary">{escape_html(summary)}</p>
-        {nuget_pills}
-        <div class="card-footer">
-          {'<div class="card-actions-inline card-project-links">' + repository_link + '</div>' if repository_link else ''}
-          <div class="card-cmd-row">
-            <code class="card-cmd">{escape_html(install_command)}</code>
-            <button type="button" class="card-copy-btn" data-copy="{escape_html(install_command)}" aria-label="Copy command">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-          </div>
+        <div class="card-meta">
+          <a href="{escape_html(collection_href)}">{escape_html(skill['stack'])}</a>
+          <span>{token_count:,} tokens</span>
         </div>
+        {render_card_command(install_command)}
       </article>
     """.strip()
 
@@ -921,56 +1298,19 @@ def render_agent_card(agent: dict, root_prefix: str, linked_skills: dict[str, di
     """Render an orchestration agent card."""
     detail_href = f"{root_prefix}{agent['detail_path']}"
     install_command = f"agents install {agent['short_name']}"
-    alternate_install_command = f"dotnet agents install {agent['short_name']}"
-    summary = preview_text(agent["description"], limit=150)
-    related_skill_chips = []
-    visible_linked_skills = agent.get("skills", [])[:2]
-    for skill_name in visible_linked_skills:
-        skill = linked_skills.get(skill_name)
-        if not skill:
-            continue
-        related_skill_chips.append(
-            f'<a class="chip agent-skill-chip" href="{escape_html(root_prefix + skill["detail_path"])}">{escape_html(skill["short_name"])}</a>'
-        )
-    hidden_linked_skills = max(0, len(agent.get("skills", [])) - len(visible_linked_skills))
-    if hidden_linked_skills:
-        related_skill_chips.append(
-            f'<span class="chip agent-skill-chip agent-skill-chip-more">+{hidden_linked_skills} more</span>'
-        )
-
+    summary = plain_text(preview_text(split_description(agent["description"])[0], limit=150))
     filter_text = " ".join(
-        dedupe_strings(
-            [
-                agent["title"],
-                agent["name"],
-                agent["description"],
-                *agent.get("skills", []),
-            ]
-        )
+        dedupe_strings([agent["title"], agent["name"], agent["description"], *agent.get("skills", [])])
     )
-
+    linked_count = len(agent.get("skills", []))
+    meta = f'<div class="card-meta"><span>Works with {count_label(linked_count, "skill")}</span></div>' if linked_count else ""
     return f"""
       <article class="directory-card agent-card is-clickable js-filter-card" data-category="agents" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(agent['title'])} agent">
-        <div class="agent-card-meta">
-          <div class="card-kicker">Orchestration agent</div>
-          <span class="card-version">{len(agent.get("skills", []))} linked skills</span>
-        </div>
         <h3><a href="{escape_html(detail_href)}">{escape_html(agent['title'])}</a></h3>
+        {render_card_source(agent)}
         <p class="card-summary">{escape_html(summary)}</p>
-        <div class="agent-install-row">
-          <span class="chip command-chip">{escape_html(install_command)}</span>
-        </div>
-        <p class="card-summary">Also works: <code>{escape_html(alternate_install_command)}</code></p>
-        <div class="agent-links-block">
-          <div class="card-kicker agent-links-label">Routes to</div>
-          <div class="chip-row agent-chip-row">
-            {"".join(related_skill_chips)}
-          </div>
-        </div>
-        <div class="card-actions card-actions-inline">
-          <a class="card-inline-link" href="{escape_html(detail_href)}">Open agent page<span class="card-inline-arrow"> →</span></a>
-          <a class="card-inline-link card-source-link" href="{escape_html(agent['source_url'])}" target="_blank" rel="noopener noreferrer">Source</a>
-        </div>
+        {meta}
+        {render_card_command(install_command)}
       </article>
     """.strip()
 
@@ -990,21 +1330,12 @@ def render_category_card(category_name: str, category_info: dict, root_prefix: s
             ]
         )
     )
-
-    skill_count = len(category_info['skills'])
+    skill_count = len(category_info["skills"])
     return f"""
       <article class="directory-card category-card is-clickable js-filter-card" data-collection="collection" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(category_name)} collection">
-        <div class="card-top">
-          <div>
-            <h3><a href="{escape_html(detail_href)}">{escape_html(category_name)}</a></h3>
-          </div>
-          <span class="card-version">{skill_count}</span>
-        </div>
+        <h3><a href="{escape_html(detail_href)}">{escape_html(category_name)}</a></h3>
         <p class="card-summary">{escape_html(summary)}</p>
-        <div class="card-inline-link" aria-hidden="true">
-          <span>Browse {skill_count} skills</span>
-          <span class="card-inline-arrow">→</span>
-        </div>
+        <p class="card-number"><b>{skill_count}</b> {"skill" if skill_count == 1 else "skills"}</p>
       </article>
     """.strip()
 
@@ -1015,7 +1346,6 @@ def render_bundle_card(bundle: dict, root_prefix: str) -> str:
     summary = preview_text(bundle["description"], limit=150)
     install_command = bundle["install_command"]
     token_count = int(bundle.get("tokenCount", 0))
-    area_label = " / ".join(part for part in [bundle.get("stack", ""), bundle.get("lane", "")] if part)
     filter_text = " ".join(
         dedupe_strings(
             [
@@ -1031,28 +1361,15 @@ def render_bundle_card(bundle: dict, root_prefix: str) -> str:
             ]
         )
     )
-
-    skill_count = len(bundle['skills'])
     return f"""
       <article class="directory-card bundle-card is-clickable js-filter-card" data-category="{escape_html(bundle['kind'])}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(bundle['title'])} bundle">
-        <div class="card-head">
-          <div class="bundle-meta">
-            <span class="bundle-kind">{escape_html(bundle['kind_label'])}</span>
-            <span class="bundle-count">{skill_count} skills</span>
-            <span class="bundle-count">{token_count:,} tokens</span>
-            {"<span class=\"bundle-count\">" + escape_html(area_label) + "</span>" if area_label else ""}
-          </div>
-          <h3><a href="{escape_html(detail_href)}">{escape_html(bundle['title'])}</a></h3>
-        </div>
+        <h3><a href="{escape_html(detail_href)}">{escape_html(bundle['title'])}</a></h3>
         <p class="card-summary">{escape_html(summary)}</p>
-        <div class="card-footer">
-          <div class="card-cmd-row">
-            <code class="card-cmd">{escape_html(install_command)}</code>
-            <button type="button" class="card-copy-btn" data-copy="{escape_html(install_command)}" aria-label="Copy command">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
-          </div>
+        <div class="card-meta">
+          <span>{count_label(len(bundle['skills']), "skill")}</span>
+          <span>{token_count:,} tokens</span>
         </div>
+        {render_card_command(install_command)}
       </article>
     """.strip()
 
@@ -1063,24 +1380,6 @@ def ordered_collection_names(category_infos: dict[str, dict]) -> list[str]:
         category_infos,
         key=lambda name: (category_infos[name].get("order", len(category_infos)), name.casefold(), name),
     )
-
-
-def render_filter_tabs(category_infos: dict[str, dict], current_category: str = "all") -> str:
-    """Render collection filter tabs."""
-    buttons = [
-        f'<button class="filter-tab {"is-active" if current_category == "all" else ""}" type="button" data-filter="all">All skills</button>'
-    ]
-
-    for category_name in ordered_collection_names(category_infos):
-        category_info = category_infos[category_name]
-        is_active = current_category == category_name
-        buttons.append(
-            f'<button class="filter-tab {"is-active" if is_active else ""}" type="button" '
-            f'data-filter="{escape_html(category_name)}">{escape_html(category_name)} '
-            f'({len(category_info["skills"])})</button>'
-        )
-
-    return "".join(buttons)
 
 
 def render_bundle_filter_tabs(current_kind: str = "all") -> str:
@@ -1098,8 +1397,11 @@ def render_bundle_filter_tabs(current_kind: str = "all") -> str:
 
 
 def render_empty_state(message: str) -> str:
-    """Render a reusable empty state block."""
-    return f'<div class="empty-state is-hidden" id="listing-empty"><p>{escape_html(message)}</p></div>'
+    """Render the empty result of a search, with a way out."""
+    return (
+        f'<div class="empty-state is-hidden" id="listing-empty"><p>{escape_html(message)}</p>'
+        '<button type="button" class="button button-ghost" data-clear-search>Clear search</button></div>'
+    )
 
 
 def render_panel_links(links: list[tuple[str, str]]) -> str:
@@ -1115,67 +1417,42 @@ def render_panel_links(links: list[tuple[str, str]]) -> str:
 
 def render_skill_listing_section(
     skills: list[dict],
-    category_infos: dict[str, dict],
     root_prefix: str,
     title: str,
-    description: str,
+    description: str = "",
     *,
-    include_tabs: bool,
     empty_message: str,
-    show_controls: bool = True,
-    show_index_link: bool = False,
 ) -> str:
-    """Render a searchable skill directory section."""
-    tabs_html = render_filter_tabs(category_infos) if include_tabs else ""
+    """Render a skill directory section. Long lists get their own search field."""
     cards_html = "\n".join(render_skill_card(skill, root_prefix) for skill in skills)
-    section_links = render_panel_links([("Skill directory", f"{root_prefix}skills/")]) if show_index_link else ""
-
     toolbar_html = ""
     empty_state_html = ""
-    if show_controls:
-        toolbar_html = f"""
+    if len(skills) >= SEARCHABLE_LIST_SIZE:
+        toolbar_html = """
           <div class="listing-toolbar">
-            <input class="search-input" id="search-input" type="search" placeholder="Search by name, collection, or topic" autocomplete="off">
-            {'<div class="filter-tabs">' + tabs_html + '</div>' if tabs_html else ''}
+            <input class="search-input" id="search-input" type="search" placeholder="Search by name, author, or topic" aria-label="Search skills" autocomplete="off">
           </div>
         """.strip()
         empty_state_html = render_empty_state(empty_message)
 
     return f"""
       <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>{escape_html(title)}</h2>
-            <p>{escape_html(description)}</p>
-          </div>
-          {section_links}
+        {render_section_header(title, description)}
+        {toolbar_html}
+        <div class="directory-grid" id="listing-grid">
+          {cards_html}
         </div>
-        <div class="panel">
-          {toolbar_html}
-          <div class="directory-grid" id="listing-grid">
-            {cards_html}
-          </div>
-          {empty_state_html}
-        </div>
+        {empty_state_html}
       </section>
     """.strip()
 
 
-def render_agent_listing_section(
-    agents: list[dict], root_prefix: str, linked_skills: dict[str, dict], *, show_index_link: bool = True
-) -> str:
-    """Render an agent directory section."""
+def render_agent_listing_section(agents: list[dict], root_prefix: str, linked_skills: dict[str, dict]) -> str:
+    """Render the agents that work with one collection."""
     cards_html = "\n".join(render_agent_card(agent, root_prefix, linked_skills) for agent in agents)
-    panel_links = render_panel_links([("See all agents", f"{root_prefix}agents/")]) if show_index_link else ""
     return f"""
       <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>Orchestration agents</h2>
-            <p>Top-level routing agents that sit above the skill catalog and hand work to the right .NET guidance.</p>
-          </div>
-          {panel_links}
-        </div>
+        {render_section_header("Agents for this area", "An agent takes a broad task and picks the skills for it.", [("All agents", f"{root_prefix}agents/")])}
         <div class="directory-grid agent-grid">
           {cards_html}
         </div>
@@ -1184,68 +1461,37 @@ def render_agent_listing_section(
 
 
 def render_category_listing_section(category_infos: dict[str, dict], root_prefix: str) -> str:
-    """Render the collection directory section."""
-    cards_html = "\n".join(
-        render_category_card(category_name, category_infos[category_name], root_prefix)
-        for category_name in ordered_collection_names(category_infos)
+    """Render the collection index of the home page as names and counts."""
+    items = "".join(
+        f'<li><a href="{escape_html(root_prefix)}collections/{escape_html(category_infos[name]["slug"])}/">'
+        f'<span>{escape_html(name)}</span><span class="area-count">{len(category_infos[name]["skills"])}'
+        f'<span class="visually-hidden"> skills</span></span></a></li>'
+        for name in ordered_collection_names(category_infos)
     )
     return f"""
       <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>Browse the catalog by collection</h2>
-            <p>Each collection has its own page with related skills, linked agents, and direct paths into the catalog.</p>
-          </div>
-          {render_panel_links([("Collection hub", f"{root_prefix}collections/"), ("Skill directory", f"{root_prefix}skills/")])}
-        </div>
-        <div class="directory-grid bundle-directory-grid">
-          {cards_html}
-        </div>
+        {render_section_header(
+            "Browse by collection",
+            f"{len(category_infos)} areas of .NET, with the number of skills in each.",
+            [("All collections", f"{root_prefix}collections/")],
+        )}
+        <ul class="area-list">{items}</ul>
       </section>
     """.strip()
 
 
-def render_bundle_listing_section(
-    bundles: list[dict],
-    root_prefix: str,
-    title: str,
-    description: str,
-    include_tabs: bool,
-    empty_message: str,
-    show_index_link: bool = True,
-) -> str:
-    """Render a bundle directory section."""
+def render_bundle_listing_section(bundles: list[dict], total: int, root_prefix: str) -> str:
+    """Render the bundle section of the home page."""
     if not bundles:
         return ""
-
     cards_html = "\n".join(render_bundle_card(bundle, root_prefix) for bundle in bundles)
-    tabs_html = render_bundle_filter_tabs() if include_tabs else ""
-    links = [("Bundles", f"{root_prefix}bundles/")] if show_index_link else []
-
-    toolbar_html = ""
-    empty_state_html = ""
-    if include_tabs:
-        toolbar_html = f"""
-        <div class="listing-toolbar">
-          <input class="search-input" id="search-input" type="search" placeholder="Search bundles by name, collection, workflow, or included skill" autocomplete="off">
-          <div class="filter-tabs">
-            {tabs_html}
-          </div>
-        </div>
-        """.strip()
-        empty_state_html = render_empty_state(empty_message)
-
     return f"""
       <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>{escape_html(title)}</h2>
-            <p>{escape_html(description)}</p>
-          </div>
-          {render_panel_links(links)}
-        </div>
-        {toolbar_html}
-        {empty_state_html}
+        {render_section_header(
+            "Ready-made bundles",
+            "A bundle installs a set of related skills with one command.",
+            [(f"All {total} bundles", f"{root_prefix}bundles/")],
+        )}
         <div class="directory-grid bundle-directory-grid">
           {cards_html}
         </div>
@@ -1254,192 +1500,61 @@ def render_bundle_listing_section(
 
 
 def render_quickstart_panel() -> str:
-    """Render the home-page quickstart as a dark terminal-style panel."""
+    """Render the quick start as a terminal window for the first screen of the home page."""
     steps = [
-        ("Install", "dotnet tool install --global dotnet-skills", "Get the CLI onto your machine"),
-        ("Open", "dotnet skills", "Launch the interactive collection/lane control center"),
-        ("Detect", "dotnet skills install --auto", "Scan .csproj and match NuGet packages"),
-        ("Bundle", "dotnet skills install bundle quality", "Install a focused multi-skill bundle"),
-        ("Measure", "dotnet skills catalog tokens --catalog-root .", "Export per-skill token counts"),
+        ("Get the CLI, once per machine", "dotnet tool install --global dotnet-skills"),
+        ("Add the skills that match your NuGet packages", "dotnet skills install --auto"),
+        ("Or browse the catalog and choose yourself", "dotnet skills"),
     ]
-    items = []
-    for index, (label, command, hint) in enumerate(steps):
-        active_class = "is-first" if index == 0 else ""
-        items.append(
-            f"""
-              <div class="qs-row {active_class}">
-                <div class="qs-index">{index + 1}</div>
-                <div class="qs-content">
-                  <span class="qs-label">{escape_html(label)}</span>
-                  <code class="qs-cmd">{escape_html(command)}</code>
-                  <button type="button" class="qs-copy" data-copy="{escape_html(command)}" aria-label="Copy command">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  </button>
-                </div>
-                <span class="qs-hint">{escape_html(hint)}</span>
-              </div>
-            """.strip()
-        )
-
-    return f"""
-      <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>Quick start</h2>
-            <p>Five commands from zero to a fully skilled coding assistant.</p>
-          </div>
-          {render_panel_links([("NuGet package", NUGET_PACKAGE_URL), ("GitHub repository", GITHUB_REPOSITORY_URL)])}
-        </div>
-        <div class="qs-panel">
-          <div class="qs-panel-header">
-            <span class="qs-dot" style="background:#ff5f57"></span>
-            <span class="qs-dot" style="background:#febc2e"></span>
-            <span class="qs-dot" style="background:#28c840"></span>
-            <span class="qs-panel-title">terminal</span>
-          </div>
-          <div class="qs-panel-body">
-            {"".join(items)}
-          </div>
-        </div>
-      </section>
-    """.strip()
-
-
-def render_surface_distinction_section(
-    root_prefix: str,
-    collection_count: int,
-    bundle_count: int,
-    *,
-    active_surface: str | None = None,
-) -> str:
-    """Render the public explanation for collections vs bundles."""
-    collection_button = render_button(
-        "Browse collections",
-        f"{root_prefix}collections/",
-        "primary" if active_surface == "collections" else "ghost",
+    items = "".join(
+        f'<li><p>{escape_html(label)}</p><code>{render_command_text(command)}</code>'
+        f'{render_copy_button(command, "qs-copy")}</li>'
+        for label, command in steps
     )
-    bundle_button = render_button(
-        "Browse bundles",
-        f"{root_prefix}bundles/",
-        "primary" if active_surface == "bundles" else "ghost",
-    )
-    collection_active_tag = '<span class="tag tag-accent">Current page</span>' if active_surface == "collections" else ""
-    bundle_active_tag = '<span class="tag tag-accent">Current page</span>' if active_surface == "bundles" else ""
-
     return f"""
-      <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>Collections browse. Bundles install.</h2>
-            <p>Collections are the catalog taxonomy. Bundles are one-command grouped installs built from that taxonomy. They should stay aligned, but they are not the same surface.</p>
-          </div>
-        </div>
-        <div class="panel-grid">
-          <div class="panel surface-panel {"is-active" if active_surface == "collections" else ""}">
-            <div class="card-kicker">Browse surface</div>
-            <h3>Collections</h3>
-            <div class="meta-row">
-              <span class="tag">{collection_count} collections</span>
-              <span class="tag">Collection -&gt; Lane -&gt; Skill</span>
-              {collection_active_tag}
-            </div>
-            <p>Use collections to navigate the taxonomy, compare related skills and agents, and understand an area before you choose an install flow.</p>
-            <p><strong>Best when:</strong> you want discovery, lane context, and drilldowns rather than one grouped install command.</p>
-            <div class="card-actions-inline">
-              {collection_button}
-            </div>
-          </div>
-          <div class="panel surface-panel {"is-active" if active_surface == "bundles" else ""}">
-            <div class="card-kicker">Install surface</div>
-            <h3>Bundles</h3>
-            <div class="meta-row">
-              <span class="tag">{bundle_count} bundles</span>
-              <span class="tag">One command per preset</span>
-              {bundle_active_tag}
-            </div>
-            <p>Use bundles when you already know the direction and want one <code>dotnet skills install bundle ...</code> command to install a focused multi-skill set.</p>
-            <p><strong>Best when:</strong> you want a ready-made grouped install instead of browsing the full taxonomy first.</p>
-            <div class="card-actions-inline">
-              {bundle_button}
-            </div>
-          </div>
-        </div>
-      </section>
+          <section class="terminal" aria-labelledby="quick-start">
+            <h2 class="terminal-title" id="quick-start">Install from your terminal</h2>
+            <ol>{items}</ol>
+          </section>
     """.strip()
 
 
 def render_support_panel(root_prefix: str) -> str:
     """Render a compact supported-platforms panel."""
     platforms = [
-        ("Agent Skills", "AS", "Portable `.agents` roots shared by compatible tools for project and personal installs."),
-        ("Claude Code", "CC", "Native personal and project folders for skills and agents."),
-        ("GitHub Copilot", "GH", "Repository-friendly skill layouts for team workflows and check-ins."),
-        ("Gemini", "GM", "Consistent directory conventions for personal and repo-local installs."),
-        ("Codex", "CX", "Native `.codex` roots plus auto-detect support in the CLI."),
-        ("Junie", "JN", "JetBrains-native `.junie` roots for project and personal skill and agent installs."),
-        ("Grok Build", "GB", "xAI-native `.grok` roots for project and personal skill and agent installs."),
+        ("Agent Skills", "AS", ".agents/skills", "~/.agents/skills"),
+        ("Claude Code", "CC", ".claude/skills", "~/.claude/skills"),
+        ("GitHub Copilot", "GH", ".github/skills", "~/.copilot/skills"),
+        ("Gemini", "GM", ".gemini/skills", "~/.gemini/skills"),
+        ("Codex", "CX", ".codex/skills", "~/.codex/skills"),
+        ("Junie", "JN", ".junie/skills", "~/.junie/skills"),
+        ("Grok Build", "GB", ".grok/skills", "~/.grok/skills"),
     ]
-
-    cards = []
-    for name, mark, description in platforms:
-        cards.append(
-            f"""
-              <div class="directory-card support-card">
-                <div class="support-mark" aria-hidden="true">{escape_html(mark)}</div>
-                <div class="card-kicker">Supported platform</div>
-                <h3>{escape_html(name)}</h3>
-                <p>{escape_html(description)}</p>
-              </div>
-            """.strip()
-        )
+    rows = "".join(
+        f"""
+              <tr>
+                <td><span class="platform-mark" aria-hidden="true">{escape_html(mark)}</span>{escape_html(name)}</td>
+                <td data-label="In a project"><code>{escape_html(project_path)}</code></td>
+                <td data-label="For your user"><code>{escape_html(user_path)}</code></td>
+              </tr>"""
+        for name, mark, project_path, user_path in platforms
+    )
 
     return f"""
       <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>One catalog, multiple coding platforms</h2>
-            <p>The same installable catalog lands in Claude Code, GitHub Copilot, Gemini, Codex, and Junie without inventing a different setup flow for each one. Looking for production AI engineering? Read about <a href="https://managed-code.com/blog-post/building-ai-agents-with-csharp-dotnet" target="_blank" rel="noopener noreferrer">building AI agents with .NET</a> or work with our <a href="https://managed-code.com/services/ai-agents" target="_blank" rel="noopener noreferrer">.NET AI agent development team</a>.</p>
-          </div>
-          {render_panel_links([("About the catalog", f"{root_prefix}about/")])}
-        </div>
-        <div class="panel-grid">
-          {"".join(cards)}
-        </div>
-      </section>
-    """.strip()
-
-
-def render_featured_section(
-    skills: list[dict],
-    agents: list[dict],
-    category_infos: dict[str, dict],
-    root_prefix: str,
-    linked_skills: dict[str, dict],
-) -> str:
-    """Render combined featured skills and agents section."""
-    skill_cards = "\n".join(render_skill_card(skill, root_prefix) for skill in skills)
-    agent_cards = "\n".join(render_agent_card(agent, root_prefix, linked_skills) for agent in agents)
-
-    links = render_panel_links([("Skills", f"{root_prefix}skills/"), ("Agents", f"{root_prefix}agents/")])
-
-    return f"""
-      <section class="section-stack">
-        <div class="section-header">
-          <div>
-            <h2>Featured</h2>
-            <p>A selection of skills and orchestration agents from the catalog.</p>
-          </div>
-          {links}
-        </div>
-        <h3 class="featured-subheading">Skills</h3>
-        <div class="directory-grid">
-          {skill_cards}
-        </div>
-        <h3 class="featured-subheading">Agents</h3>
-        <div class="agent-grid">
-          {agent_cards}
+        {render_section_header(
+            "Works with your coding assistant",
+            "The CLI finds the platform you use and installs skills into its native folder.",
+        )}
+        <div class="platform-table-wrap">
+          <table class="platform-table">
+            <thead><tr><th>Platform</th><th>In a project</th><th>For your user</th></tr></thead>
+            <tbody>{rows}
+            </tbody>
+          </table>
         </div>
       </section>
+      {render_services_line()}
     """.strip()
 
 
@@ -1448,83 +1563,61 @@ def render_home_page(
     bundles: list[dict],
     agents: list[dict],
     category_infos: dict[str, dict],
+    credits: list[dict],
     release_tag: str,
     root_prefix: str,
 ) -> tuple[str, dict]:
     """Render the root landing page."""
-    total_tokens = sum(int(skill.get("tokenCount", 0)) for skill in skills)
-    stats = catalog_statistics(skills)
+    search = f"""
+        <form class="home-search" role="search" action="{root_prefix}skills/" method="get">
+          <input class="search-input" id="search-input" name="q" type="search" placeholder="Try Blazor, EF Core, or performance" autocomplete="off" aria-controls="home-search-results">
+          <button class="button button-primary" type="submit">Search</button>
+        </form>
+        <p class="action-note action-links">
+          <a href="{root_prefix}skills/">All {len(skills)} skills</a>
+          <a href="{root_prefix}collections/">{len(category_infos)} collections</a>
+          <a href="{root_prefix}bundles/">{len(bundles)} bundles</a>
+          <a href="{root_prefix}agents/">{len(agents)} agents</a>
+        </p>
+    """
     hero = f"""
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Open source</span>
-          <span class="tag tag-accent">Curated for modern .NET</span>
-          <a
-            class="tag tag-accent"
-            href="{escape_html(DEFAULT_NUGET_PACKAGE_URL)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-nuget-package-id="dotnet-skills">NuGet tool</a>
-          <span class="tag">{escape_html(release_tag)}</span>
-        </div>
-        <h1 class="page-title">{len(skills)} skills for your <span class="accent">.NET coding assistant</span></h1>
-        <p class="page-lead">One of the largest .NET-focused skill collections for AI coding assistants, with {stats['skills']} skills and explicit mappings for {stats['nuget_packages']} NuGet packages. Browse by collection, install a focused bundle, or find the guidance your project needs.</p>
-        <form class="home-search" role="search" action="{root_prefix}skills/" method="get">
-          <label for="search-input">Find a skill</label>
-          <div class="home-search-row">
-            <input class="search-input" id="search-input" name="q" type="search" placeholder="Search skills, NuGet packages, or topics" autocomplete="off" aria-controls="home-search-results">
-            <button class="button button-primary" type="submit">Search</button>
+        <h1 class="page-title">{len(skills)} <mark>.NET&nbsp;skills</mark> for your AI&nbsp;coding assistant</h1>
+        <div class="home-hero-grid">
+          <div>
+            <p class="page-lead">A skill is a set of written instructions that Claude Code, GitHub Copilot, Codex, or Gemini loads when a task needs it. Find one here, see who wrote it, and install it with one command.</p>
+            {render_action_panel("Find a skill", search, "search-input")}
           </div>
-        </form>
-        <div class="hero-actions">
-          {render_button("Browse bundles", f"{root_prefix}bundles/", "primary")}
-          {render_button("Browse collections", f"{root_prefix}collections/", "ghost")}
-          {render_button("Read about the catalog", f"{root_prefix}about/", "ghost")}
+          {render_quickstart_panel()}
         </div>
-        <div class="metric-grid">
-          {render_metric_card(str(len(skills)), "Skills")}
-          {render_metric_card(str(len(bundles)), "Bundles")}
-          {render_metric_card(f"{total_tokens:,}", "Skill tokens")}
-          {render_metric_card(str(len(agents)), "Agents")}
-          {render_metric_card(str(len(category_infos)), "Collections")}
-          {render_metric_card(str(stats['nuget_packages']), "NuGet packages")}
-        </div>
+        <p class="release-line">
+          <span>Open source, MIT</span>
+          <span>Release {escape_html(release_tag)}</span>
+          <a href="{escape_html(DEFAULT_NUGET_PACKAGE_URL)}" target="_blank" rel="noopener noreferrer" data-nuget-package-id="dotnet-skills">NuGet tool</a>
+        </p>
       </section>
     """
 
-    featured_section = render_featured_section(skills[:6], agents[:3], category_infos, root_prefix, {skill["name"]: skill for skill in skills})
     search_results = f"""
       <section class="section-stack home-search-results" id="home-search-results" aria-labelledby="home-search-title" hidden>
         <div class="section-header">
-          <div>
-            <h2 id="home-search-title">Search results</h2>
-            <p id="home-search-count" role="status"></p>
-          </div>
-          {render_panel_links([("All skills", f"{root_prefix}skills/")])}
+          <h2 id="home-search-title">Search results</h2>
+          <div class="section-side"><p id="listing-count" role="status"></p></div>
         </div>
         <div class="directory-grid" id="listing-grid">
           {' '.join(render_skill_card(skill, root_prefix) for skill in skills)}
         </div>
-        {render_empty_state("No skills match this search. Try a framework, package, or topic.")}
+        {render_empty_state("No skills match this search. Try a framework, a package, or a topic.")}
       </section>
     """
 
     sections = [
         hero,
         search_results,
-        render_surface_distinction_section(root_prefix, len(category_infos), len(bundles)),
-        render_quickstart_panel(),
-        featured_section,
-        render_bundle_listing_section(
-            bundles[:6],
-            root_prefix,
-            "Install ready-made bundles",
-            "Use bundles when you want one command to lay down a broader, already-grouped skill set.",
-            include_tabs=False,
-            empty_message="",
-            show_index_link=True,
-        ),
+        render_authors_section(skills, credits, root_prefix),
         render_category_listing_section(category_infos, root_prefix),
+        render_bundle_listing_section(bundles[:4], len(bundles), root_prefix),
+        render_agent_rows_section(agents, root_prefix),
         render_support_panel(root_prefix),
     ]
 
@@ -1588,6 +1681,14 @@ def build_category_infos(skills: list[dict], agents: list[dict]) -> dict[str, di
     return infos
 
 
+SECTION_TITLES = {
+    "Trigger On": "When to use it",
+    "Deliver": "What it delivers",
+    "Validate": "How to check the result",
+    "Load References": "References",
+}
+
+
 def select_skill_sections(skill: dict) -> list[tuple[str, str]]:
     """Pick the most useful sections for a skill detail page."""
     priority = [
@@ -1603,15 +1704,58 @@ def select_skill_sections(skill: dict) -> list[tuple[str, str]]:
         "Load References",
     ]
     rendered: list[tuple[str, str]] = []
+    labels = split_description(skill["description"])[1]
+    scope = [
+        f"<p><strong>{title}</strong> {escape_html(plain_text(labels[label]))}</p>"
+        for title, label in (("Good for:", "USE FOR"), ("Not for:", "DO NOT USE FOR"))
+        if label in labels
+    ]
 
     for section_name in priority:
         lines = skill["sections"].get(section_name)
         if not lines:
             continue
         renderer = render_reference_links if section_name in {"References", "Load References", "Documentation"} else render_markdown_lines
-        rendered.append((section_name, renderer(lines)))
+        rendered.append((SECTION_TITLES.get(section_name, section_name), renderer(lines)))
 
+    if skill["sections"].get("Trigger On"):
+        # The skill lists its own triggers, so repeating them from the description adds nothing.
+        scope = [line for line in scope if not line.startswith("<p><strong>Good for:")]
+
+    if scope:
+        when_to_use = SECTION_TITLES["Trigger On"]
+        existing = "".join(content for title, content in rendered if title == when_to_use)
+        rendered = [
+            (when_to_use, existing + "".join(scope)),
+            *(entry for entry in rendered if entry[0] != when_to_use),
+        ]
     return rendered
+
+
+def render_outline(entry_document: dict, file_name: str = "SKILL.md") -> str:
+    """Show what a document covers when its headings do not follow this catalog's section names."""
+    outline = entry_document.get("outline", [])
+    if not outline:
+        return ""
+
+    def heading_link(entry: dict) -> str:
+        return (
+            f'<a href="{escape_html(entry_document["document_url"] + "#" + entry["anchor"])}" target="_blank" '
+            f'rel="noopener noreferrer">{escape_html(plain_text(entry["title"]))}</a>'
+        )
+
+    items = []
+    for entry in outline:
+        children = "".join(f"<li>{heading_link(child)}</li>" for child in entry["children"])
+        items.append(f'<li>{heading_link(entry)}{f"<ul>{children}</ul>" if children else ""}</li>')
+    owner = "the original" if entry_document.get("credits") else "the full"
+    return f"""
+          <section>
+            <h2>What's inside</h2>
+            <p>Each topic opens in {owner} {escape_html(file_name)}.</p>
+            <ul class="outline">{"".join(items)}</ul>
+          </section>
+    """.strip()
 
 
 def select_agent_sections(agent: dict) -> list[tuple[str, str]]:
@@ -1630,83 +1774,79 @@ def select_agent_sections(agent: dict) -> list[tuple[str, str]]:
         lines = agent["sections"].get(section_name)
         if not lines:
             continue
-        rendered.append((section_name, render_markdown_lines(lines)))
+        rendered.append((SECTION_TITLES.get(section_name, section_name), render_markdown_lines(lines)))
 
     return rendered
 
 
-def render_skill_bridge_cta(from_skill: str = "") -> str:
+def render_skill_bridge_cta(from_skill: str = "", imported: bool = False) -> str:
     """Render the ServicesBridge component at the footer/end of every skill page."""
     skill_attr = f' data-from-skill="{escape_html(from_skill)}"' if from_skill else ""
+    claim = "ManagedCode builds production .NET systems." if imported else "These are the skills our senior team ships with."
     return f"""
           <section class="services-bridge" data-services-bridge{skill_attr}>
-            <div class="services-bridge__content">
-              <p class="services-bridge__text">These are the skills our senior team ships with. Want us to build your system? <a class="services-bridge__link" href="https://managed-code.com/services/ai-agents" target="_blank" rel="noopener noreferrer" data-cta="skills-bridge"{skill_attr}>Book a 15-min call.</a></p>
-            </div>
+            <p class="services-bridge__text">{claim} Want us to build your system? <a class="services-bridge__link" href="https://managed-code.com/services/ai-agents" target="_blank" rel="noopener noreferrer" data-cta="skills-bridge"{skill_attr}>Book a 15-min call.</a></p>
           </section>
     """.strip()
 
 
 def render_skill_detail_page(skill: dict, related_skills: list[dict], related_agents: list[dict], root_prefix: str) -> str:
     """Render a full skill page."""
-    sections_html = "".join(
-        f'<section><h2>{escape_html(title)}</h2>{content}</section>' for title, content in select_skill_sections(skill)
-    )
-    related_skill_cards = "\n".join(render_skill_card(candidate, root_prefix, quick_view=False) for candidate in related_skills[:3])
+    sections = select_skill_sections(skill)
+    sections_html = "".join(f'<section><h2>{escape_html(title)}</h2>{content}</section>' for title, content in sections)
+    has_guidance = any(title != SECTION_TITLES["Trigger On"] for title, _ in sections)
+    outline_html = "" if has_guidance else render_outline(skill)
+    related_skill_cards = "\n".join(render_skill_card(candidate, root_prefix) for candidate in related_skills[:3])
     related_agent_cards = "\n".join(
         render_agent_card(agent, root_prefix, {skill["name"]: skill for skill in related_skills + [skill]})
-        for agent in related_agents[:2]
+        for agent in related_agents[:3]
+    )
+    collection_href = f"{root_prefix}collections/{skill['collection_slug']}/"
+    version = skill["version"]
+    facts = [
+        ("Collection", f'<a href="{escape_html(collection_href)}">{escape_html(skill["stack"])}</a>'),
+        ("Lane", escape_html(skill.get("lane", ""))),
+        ("Size", f"{int(skill.get('tokenCount', 0)):,} tokens"),
+        ("Version", f'<span title="{escape_html(version)}">{escape_html(version.split("+", 1)[0])}</span>'),
+        ("Full text", render_external_link("SKILL.md", skill["document_url"])),
+        ("Catalog copy", render_external_link("GitHub", skill["source_url"])),
+    ]
+    details_card = f'<div class="sidebar-card"><h2>Details</h2>{render_fact_list(facts)}</div>'
+    compatibility = escape_html(skill.get("compatibility", "Works with current .NET projects."))
+    compatibility_card = f'<div class="sidebar-card"><h2>Compatibility</h2><p>{compatibility}</p></div>'
+    body = render_detail_body(
+        outline_html + sections_html,
+        [render_upstream_sidebar(skill, "Project it covers"), details_card, compatibility_card, render_nuget_sidebar(skill)],
     )
 
-    skill_type = skill.get("type", "Platform")
-
     return f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Skills", f"{root_prefix}skills/"), (skill["title"], None)])}
-      <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">{escape_html(skill_type)}</span>
-          <a class="tag" href="{escape_html(root_prefix + 'collections/' + skill['collection_slug'] + '/')}">{escape_html(skill['stack'])}</a>
-          <span class="tag tag-accent">v{escape_html(skill['version'])}</span>
-        </div>
+      <section class="page-hero detail-hero">
+        {render_breadcrumb([("Home", root_prefix or "./"), ("Skills", f"{root_prefix}skills/"), (skill["title"], None)])}
         <h1 class="page-title">{escape_html(skill['title'])}</h1>
-        <p class="page-lead">{escape_html(skill['description'])}</p>
+        {render_byline(skill)}
+        <p class="page-lead">{escape_html(plain_text(split_description(skill['description'])[0]))}</p>
+        {render_install_panel("Install this skill", f"dotnet skills install {skill['short_name']}", render_cli_note())}
       </section>
 
-      <div class="detail-layout">
-        <div class="article-copy">
-          {sections_html}
-          {'<section><h2>Related skills</h2><div class="directory-grid">' + related_skill_cards + '</div></section>' if related_skill_cards else ''}
-          {'<section><h2>Related agents</h2><div class="directory-grid">' + related_agent_cards + '</div></section>' if related_agent_cards else ''}
-          {render_skill_bridge_cta(skill.get("name", ""))}
+      {body}
+
+      {render_related_section("Related skills", related_skill_cards, [(f"All {skill['stack']} skills", collection_href)])}
+      {render_related_section("Related agents", related_agent_cards, [("All agents", f"{root_prefix}agents/")], "agent-grid")}
+      {render_skill_bridge_cta(skill.get("name", ""), imported=bool(skill.get("credits")))}
+    """.strip()
+
+
+def render_related_section(title: str, cards_html: str, links: list[tuple[str, str]], grid_class: str = "") -> str:
+    """Render related cards below a detail page."""
+    if not cards_html:
+        return ""
+    return f"""
+      <section class="section-stack">
+        {render_section_header(title, links=links)}
+        <div class="directory-grid {grid_class}">
+          {cards_html}
         </div>
-
-        <aside class="sidebar-stack">
-          <div class="sidebar-card">
-            <div class="detail-card-label">Install command</div>
-            <div class="command-row">
-              <code>dotnet skills install {escape_html(skill['short_name'])}</code>
-              <button type="button" class="button button-ghost" data-copy="dotnet skills install {escape_html(skill['short_name'])}">Copy</button>
-            </div>
-          </div>
-
-          <div class="sidebar-card">
-            <div class="detail-card-label">Compatibility</div>
-            <p>{escape_html(skill.get('compatibility', 'Works with current .NET projects.'))}</p>
-          </div>
-
-          {render_nuget_sidebar(skill)}
-          {render_upstream_sidebar(skill, "Project & reference links")}
-
-          <div class="sidebar-card">
-            <div class="detail-card-label">Explore next</div>
-            <div class="sidebar-links">
-              <a class="pill-link" href="{escape_html(root_prefix + 'skills/')}">All skills</a>
-              <a class="pill-link" href="{escape_html(root_prefix + 'collections/' + skill['collection_slug'] + '/')}">{escape_html(skill['stack'])} collection</a>
-              <a class="pill-link" href="{escape_html(skill['source_url'])}" target="_blank" rel="noopener noreferrer">Catalog source</a>
-            </div>
-          </div>
-        </aside>
-      </div>
+      </section>
     """.strip()
 
 
@@ -1714,140 +1854,118 @@ def render_agent_detail_page(agent: dict, linked_skills: list[dict], root_prefix
     """Render a full orchestration agent page."""
     sections_html = "".join(
         f'<section><h2>{escape_html(title)}</h2>{content}</section>' for title, content in select_agent_sections(agent)
+    ) or render_outline(agent, "AGENT.md")
+    skill_cards = "\n".join(render_skill_card(skill, root_prefix) for skill in linked_skills)
+    facts = [
+        ("Linked skills", str(len(linked_skills)) if linked_skills else ""),
+        ("Full text", render_external_link("AGENT.md", agent["document_url"])),
+        ("Catalog copy", render_external_link("GitHub", agent["source_url"])),
+    ]
+    short_name = agent["short_name"]
+    cli_command = render_inline_command("dotnet tool install --global agents")
+    also_command = render_inline_command(f"dotnet agents install {short_name}")
+    body = render_detail_body(
+        sections_html,
+        [
+            render_upstream_sidebar(agent, "Project it covers"),
+            f'<div class="sidebar-card"><h2>Details</h2>{render_fact_list(facts)}</div>',
+        ],
     )
-    skill_cards = "\n".join(render_skill_card(skill, root_prefix, quick_view=False) for skill in linked_skills)
 
     return f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Agents", f"{root_prefix}agents/"), (agent["title"], None)])}
-      <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Agent page</span>
-          <span class="tag tag-accent">{len(linked_skills)} linked skills</span>
-        </div>
+      <section class="page-hero detail-hero">
+        {render_breadcrumb([("Home", root_prefix or "./"), ("Agents", f"{root_prefix}agents/"), (agent["title"], None)])}
         <h1 class="page-title">{escape_html(agent['title'])}</h1>
-        <p class="page-lead">{escape_html(agent['description'])}</p>
+        {render_byline(agent)}
+        <p class="page-lead">{escape_html(plain_text(split_description(agent['description'])[0]))}</p>
+        {render_install_panel("Install this agent", f"agents install {short_name}", f"First time here? Run {cli_command} once. Or run {also_command} with the dotnet-agents tool.")}
       </section>
 
-      <div class="detail-layout">
-        <div class="article-copy">
-          {sections_html}
-          <section>
-            <h2>Linked skills</h2>
-            <div class="directory-grid">
-              {skill_cards}
-            </div>
-          </section>
-          {render_skill_bridge_cta(agent.get("name", ""))}
-        </div>
+      {body}
 
-        <aside class="sidebar-stack">
-          <div class="sidebar-card">
-            <div class="detail-card-label">Install command</div>
-            <div class="command-row">
-              <code>agents install {escape_html(agent['short_name'])}</code>
-              <button type="button" class="button button-ghost" data-copy="agents install {escape_html(agent['short_name'])}">Copy</button>
-            </div>
-            <p class="card-summary">Alternate command: <code>dotnet agents install {escape_html(agent['short_name'])}</code></p>
-          </div>
-
-          {render_upstream_sidebar(agent, "Package links")}
-
-          <div class="sidebar-card">
-            <div class="detail-card-label">Source</div>
-            <div class="sidebar-links">
-              <a class="pill-link" href="{escape_html(agent['source_url'])}" target="_blank" rel="noopener noreferrer">Catalog source</a>
-              <a class="pill-link" href="{escape_html(root_prefix + 'agents/')}">All agents</a>
-            </div>
-          </div>
-        </aside>
-      </div>
+      {render_related_section("Linked skills", skill_cards, [("All skills", f"{root_prefix}skills/")])}
+      {render_skill_bridge_cta(agent.get("name", ""), imported=bool(agent.get("credits")))}
     """.strip()
 
 
 def render_category_detail_page(category_name: str, category_info: dict, root_prefix: str) -> tuple[str, dict]:
     """Render a collection landing page."""
+    skills = category_info["skills"]
+    agents = category_info["related_agents"]
     hero = f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Collections", f"{root_prefix}collections/"), (category_name, None)])}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Collection page</span>
-          <span class="tag tag-accent">{len(category_info['skills'])} skills</span>
-          <span class="tag">{len(category_info['related_agents'])} related agents</span>
-        </div>
-        <h1 class="page-title">{escape_html(category_name)} <span class="accent">.NET Skills</span></h1>
+        {render_breadcrumb([("Home", root_prefix or "./"), ("Collections", f"{root_prefix}collections/"), (category_name, None)])}
+        <h1 class="page-title"><mark>{escape_html(category_name)}</mark> {"skills" if ".NET" in category_name else ".NET skills"}</h1>
         <p class="page-lead">{escape_html(category_info['description'])}</p>
       </section>
     """
-
-    related_agents_section = ""
-    if category_info["related_agents"]:
-        related_agents_section = render_agent_listing_section(
-            category_info["related_agents"],
-            root_prefix,
-            {skill["name"]: skill for skill in category_info["skills"]},
-        )
-
+    related_agents_section = (
+        render_agent_listing_section(agents, root_prefix, {skill["name"]: skill for skill in skills}) if agents else ""
+    )
     body = "\n".join(
         [
             hero,
-            related_agents_section,
             render_skill_listing_section(
-                category_info["skills"],
-                {category_name: category_info},
+                skills,
                 root_prefix,
-                f"{category_name} skills",
-                f"Browse every catalog entry grouped under {category_name}. These cards link to dedicated skill pages and still support quick-view popups.",
-                include_tabs=False,
+                count_label(len(skills), "skill"),
                 empty_message=f"No {category_name} skills match this search.",
             ),
+            related_agents_section,
         ]
     )
 
     page_data = {
         "querySyncPath": "",
-        "skills": build_skill_payload(category_info["skills"], root_prefix),
+        "skills": build_skill_payload(skills, root_prefix),
     }
     return body, page_data
 
 
-def render_categories_index_page(category_infos: dict[str, dict], bundle_count: int, root_prefix: str) -> str:
+def render_categories_index_page(category_infos: dict[str, dict], root_prefix: str) -> str:
     """Render the collection hub page."""
+    cards_html = "\n".join(
+        render_category_card(name, category_infos[name], root_prefix) for name in ordered_collection_names(category_infos)
+    )
     return f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Collections", None)])}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Collection hub</span>
-          <span class="tag tag-accent">{len(category_infos)} collections</span>
-        </div>
-        <h1 class="page-title">Browse the catalog by <span class="accent">collection</span></h1>
-        <p class="page-lead">Collections are the browse taxonomy of the catalog. They group related lanes, skills, and agents so you can inspect an area before choosing any install surface.</p>
+        <h1 class="page-title"><mark>{len(category_infos)}</mark> collections</h1>
+        <p class="page-lead">A collection gathers the skills for one area of .NET so you can browse and compare them. To install several skills with one command, use a <a href="{root_prefix}bundles/">bundle</a>.</p>
       </section>
-      {render_surface_distinction_section(root_prefix, len(category_infos), bundle_count, active_surface="collections")}
-      {render_category_listing_section(category_infos, root_prefix)}
+      <section class="section-stack">
+        <h2 class="visually-hidden">All collections</h2>
+        <div class="directory-grid collection-grid">
+          {cards_html}
+        </div>
+      </section>
     """.strip()
 
 
 def render_skills_index_page(skills: list[dict], category_infos: dict[str, dict], root_prefix: str) -> tuple[str, dict]:
     """Render the dedicated skill directory page."""
-    body = f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Skills", None)])}
-      <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Skill directory</span>
-          <span class="tag tag-accent">{len(skills)} skills</span>
+    controls = f"""
+        <div class="search-controls">
+          <input class="search-input" id="search-input" type="search" placeholder="Search by name, author, or topic" autocomplete="off">
+          {render_collection_select(category_infos)}
         </div>
-        <h1 class="page-title">Search every <span class="accent">.NET skill</span></h1>
-        <p class="page-lead">This is the full skill directory, with search, collection filters, and a dedicated page for every skill. For architecture blueprints and production workflows, explore <a href="https://managed-code.com/blog-post/building-ai-agents-with-csharp-dotnet" target="_blank" rel="noopener noreferrer">building AI agents with .NET</a> or partner with our <a href="https://managed-code.com/services/ai-agents" target="_blank" rel="noopener noreferrer">.NET AI agent development team</a>.</p>
+    """
+    cards_html = "\n".join(render_skill_card(skill, root_prefix) for skill in lead_with_every_author(skills))
+    author_count = len(group_skills_by_author(skills))
+    body = f"""
+      <section class="page-hero">
+        <h1 class="page-title">All {len(skills)} skills</h1>
+        {render_action_panel("Find a skill", controls, "search-input")}
       </section>
-      {render_skill_listing_section(
-          skills,
-          category_infos,
-          root_prefix,
-          "All skills",
-          "Use collection filters or a direct search query to narrow the catalog. Every card links to a dedicated skill page.",
-          include_tabs=True,
-          empty_message="No skills match this search yet."
-      )}
+      <section class="section-stack">
+        <h2 class="visually-hidden">Skills</h2>
+        <p class="listing-count" id="listing-count" role="status">{len(skills)} skills from {author_count} authors and teams</p>
+        <div class="directory-grid" id="listing-grid">
+          {cards_html}
+        </div>
+        {render_empty_state("No skills match this search. Try a framework, a package, or a topic.")}
+        <div class="show-all"><button type="button" class="button button-primary" id="show-all" data-page-size="{DIRECTORY_PAGE_SIZE}" hidden>Show all {len(skills)} skills</button></div>
+      </section>
+      {render_services_line()}
     """.strip()
 
     page_data = {
@@ -1857,28 +1975,22 @@ def render_skills_index_page(skills: list[dict], category_infos: dict[str, dict]
     return body, page_data
 
 
-def render_bundles_index_page(bundles: list[dict], collection_count: int, root_prefix: str) -> tuple[str, dict]:
+def render_bundles_index_page(bundles: list[dict], root_prefix: str) -> tuple[str, dict]:
     """Render the bundle directory page."""
+    cards_html = "\n".join(render_bundle_card(bundle, root_prefix) for bundle in bundles)
     body = f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Bundles", None)])}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Bundle directory</span>
-          <span class="tag tag-accent">{len(bundles)} bundles</span>
-        </div>
-        <h1 class="page-title">Install grouped <span class="accent">bundles</span></h1>
-        <p class="page-lead">Bundles are install presets, not browse taxonomy pages. Every bundle expands one command into a focused multi-skill install shaped by a collection or workflow.</p>
+        <h1 class="page-title"><mark>{len(bundles)}</mark> bundles</h1>
+        <p class="page-lead">A bundle installs a set of related skills with one command. To browse single skills by area, open <a href="{root_prefix}collections/">collections</a>.</p>
       </section>
-      {render_surface_distinction_section(root_prefix, collection_count, len(bundles), active_surface="bundles")}
-      {render_bundle_listing_section(
-          bundles,
-          root_prefix,
-          "All bundles",
-          "Search bundles, inspect the exact install command, and open the included skills when you want to inspect the underlying collection taxonomy.",
-          include_tabs=True,
-          empty_message="No bundles match this search yet.",
-          show_index_link=False,
-      )}
+      <section class="section-stack">
+        <h2 class="visually-hidden">All bundles</h2>
+        <div class="filter-tabs">{render_bundle_filter_tabs()}</div>
+        <div class="directory-grid bundle-directory-grid">
+          {cards_html}
+        </div>
+        {render_empty_state("No bundles match this filter.")}
+      </section>
     """.strip()
 
     page_data = {
@@ -1889,72 +2001,26 @@ def render_bundles_index_page(bundles: list[dict], collection_count: int, root_p
 
 def render_bundle_detail_page(bundle: dict, root_prefix: str) -> str:
     """Render a bundle detail page."""
-    install_command = bundle["install_command"]
     token_count = int(bundle.get("tokenCount", 0))
-    area_label = " / ".join(part for part in [bundle.get("stack", ""), bundle.get("lane", "")] if part)
-    lane_preview = ", ".join(bundle.get("laneLabels", [])[:4])
-    related_skill_cards = render_skill_listing_section(
+    included_skills = render_skill_listing_section(
         bundle["skills"],
-        build_category_infos(bundle["skills"], []),
         root_prefix,
         "Included skills",
-        "These are the exact skills installed by this bundle command.",
-        include_tabs=False,
-        empty_message="No skills are currently attached to this bundle.",
+        "The bundle command installs exactly these skills.",
+        empty_message="No skills in this bundle match this search.",
     )
 
     return f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Bundles", f"{root_prefix}bundles/"), (bundle["title"], None)])}
-      <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">{escape_html(bundle["kind_label"])}</span>
-          <span class="tag tag-accent">{len(bundle["skills"])} skills</span>
-          <span class="tag">{token_count:,} tokens</span>
-        </div>
+      <section class="page-hero detail-hero">
+        {render_breadcrumb([("Home", root_prefix or "./"), ("Bundles", f"{root_prefix}bundles/"), (bundle["title"], None)])}
         <h1 class="page-title">{escape_html(bundle["title"])}</h1>
+        <p class="byline"><span class="byline-author">{count_label(len(bundle["skills"]), "skill")}, {token_count:,} tokens</span></p>
         <p class="page-lead">{escape_html(bundle["description"])}</p>
-        <div class="hero-actions">
-          {render_button("Browse all bundles", f"{root_prefix}bundles/", "ghost")}
-          {render_button("See all skills", f"{root_prefix}skills/", "ghost")}
-        </div>
+        {render_install_panel("Install this bundle", bundle["install_command"], render_cli_note())}
       </section>
 
-      <div class="detail-layout">
-        <div class="article-copy">
-          <section>
-            <h2>Install command</h2>
-            <p>Run this command when you want the bundle to install every linked skill in one pass.</p>
-            <div class="command-row">
-              <code>{escape_html(install_command)}</code>
-              <button type="button" class="button button-ghost" data-copy="{escape_html(install_command)}">Copy</button>
-            </div>
-          </section>
-          <section>
-            <h2>What this bundle covers</h2>
-            <p>{escape_html(bundle["description"])}</p>
-          </section>
-          {render_skill_bridge_cta(bundle.get("name", ""))}
-        </div>
-        <aside class="sidebar-stack">
-          <div class="sidebar-card">
-            <div class="detail-card-label">Bundle info</div>
-            <div class="sidebar-links">
-              <span class="pill-link">{escape_html(bundle["kind_label"])}</span>
-              <span class="pill-link">{len(bundle["skills"])} skills</span>
-              <span class="pill-link">{token_count:,} tokens</span>
-              {"<span class=\"pill-link\">" + escape_html(area_label) + "</span>" if area_label else ""}
-            </div>
-          </div>
-          <div class="sidebar-card">
-            <div class="detail-card-label">Coverage</div>
-            <div class="sidebar-links">
-              {"<span class=\"pill-link\">" + escape_html(lane_preview) + "</span>" if lane_preview else "<span class=\"pill-link\">Focused lane set</span>"}
-            </div>
-          </div>
-        </aside>
-      </div>
-
-      {related_skill_cards}
+      {included_skills}
+      {render_skill_bridge_cta(bundle.get("name", ""), imported=any(skill.get("credits") for skill in bundle["skills"]))}
     """.strip()
 
 
@@ -2018,35 +2084,27 @@ def render_packages_index_page(skills: list[dict], root_prefix: str) -> tuple[st
             f'<tr class="nuget-table-row js-filter-card" data-filtertext="{escape_html(filter_text)}">'
             f'<td class="nuget-table-id">{render_nuget_signal_list(skill)}</td>'
             f'<td class="nuget-table-skill"><a href="{escape_html(skill_href)}">{escape_html(skill["title"])}</a></td>'
-            f'<td class="nuget-table-cmd"><code class="card-cmd">dotnet skills install {escape_html(skill["short_name"])}</code></td>'
+            f'<td class="nuget-table-cmd">{render_card_command(f"dotnet skills install {skill["short_name"]}")}</td>'
             f'</tr>'
         )
 
-    breadcrumb = render_breadcrumb([("Home", root_prefix or "./"), ("Packages", None)])
     rows_html = "\n".join(rows)
+    search = '<input class="search-input" id="search-input" type="search" placeholder="Try xunit, Orleans, or Microsoft.EntityFrameworkCore" autocomplete="off">'
 
     body = f"""
-      {breadcrumb}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">NuGet package index</span>
-          <span class="tag tag-accent">{len(skills_with_packages)} skills</span>
-        </div>
-        <h1 class="page-title">NuGet <span class="accent">packages</span></h1>
-        <p class="page-lead">When <code>dotnet skills install --auto</code> scans your .csproj, it matches package names and prefixes to the right skill automatically. {len(skills_with_packages)} skills are linked to {package_signal_count} package names or prefixes.</p>
+        <h1 class="page-title">NuGet packages</h1>
+        <p class="page-lead">Run <code>dotnet skills install --auto</code> and the CLI matches the packages in your .csproj to skills. {len(skills_with_packages)} skills are linked to {package_signal_count} package names or prefixes.</p>
+        {render_action_panel("Find a skill by package", search, "search-input")}
       </section>
-      <section class="panel">
-        <div class="section-header">
-          <div><h2>Skills with NuGet entry points</h2><p>Search by NuGet package name or prefix to find the matching canonical skill.</p></div>
-        </div>
-        <div class="toolbar">
-          <input class="search-input" id="search-input" type="search" placeholder="Search by NuGet package name..." autocomplete="off">
-        </div>
+      <section class="section-stack">
+        <h2 class="visually-hidden">Packages and their skills</h2>
+        <p class="listing-count" id="listing-count" role="status">{len(skills_with_packages)} skills</p>
         <div class="nuget-table-wrap">
           <table class="nuget-table">
             <thead>
               <tr>
-                <th>NuGet packages / prefixes</th>
+                <th>NuGet packages or prefixes</th>
                 <th>Skill</th>
                 <th>Install command</th>
               </tr>
@@ -2056,6 +2114,7 @@ def render_packages_index_page(skills: list[dict], root_prefix: str) -> tuple[st
             </tbody>
           </table>
         </div>
+        {render_empty_state("No skill is linked to this package yet.")}
       </section>
     """.strip()
 
@@ -2067,17 +2126,20 @@ def render_packages_index_page(skills: list[dict], root_prefix: str) -> tuple[st
 
 def render_agents_index_page(agents: list[dict], skills: list[dict], root_prefix: str) -> str:
     """Render the orchestration agent hub page."""
+    linked_skills = {skill["name"]: skill for skill in skills}
+    cards_html = "\n".join(render_agent_card(agent, root_prefix, linked_skills) for agent in agents)
     return f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("Agents", None)])}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">Agent hub</span>
-          <span class="tag tag-accent">{len(agents)} agents</span>
-        </div>
-        <h1 class="page-title">Orchestration agents for <span class="accent">broader .NET routing</span></h1>
-        <p class="page-lead">Agent pages sit above individual skills and help route architecture, review, modernization, AI, data, and build work into the right detailed guidance. Explore our complete guide on <a href="https://managed-code.com/blog-post/building-ai-agents-with-csharp-dotnet" target="_blank" rel="noopener noreferrer">building AI agents with .NET</a> or collaborate with our <a href="https://managed-code.com/services/ai-agents" target="_blank" rel="noopener noreferrer">.NET AI agent development team</a>.</p>
+        <h1 class="page-title"><mark>{len(agents)}</mark> agents</h1>
+        <p class="page-lead">An agent takes a broad task, such as a code review or an upgrade, and picks the skills for it.</p>
       </section>
-      {render_agent_listing_section(agents, root_prefix, {skill["name"]: skill for skill in skills}, show_index_link=False)}
+      <section class="section-stack">
+        <h2 class="visually-hidden">All agents</h2>
+        <div class="directory-grid agent-grid">
+          {cards_html}
+        </div>
+      </section>
+      {render_services_line()}
     """.strip()
 
 
@@ -2085,40 +2147,35 @@ def render_credits_blocks(credits: list[dict]) -> str:
     """Render README credits as HTML tables."""
     blocks_html = []
     for block in credits:
+        headers_html = "".join(f"<th>{escape_html(header)}</th>" for header in block["headers"])
         rows_html = "".join(
             "<tr>"
-            f'<td data-label="Project">{render_inline_markdown(row[0])}</td>'
-            f'<td data-label="Authors">{escape_html(row[1])}</td>'
-            f'<td data-label="License">{escape_html(row[2])}</td>'
-            "</tr>"
+            + "".join(
+                f'<td data-label="{escape_html(header)}">{render_inline_markdown(cell)}</td>'
+                for header, cell in zip(block["headers"], row, strict=True)
+            )
+            + "</tr>"
             for row in block["rows"]
         )
         blocks_html.append(
             f"""
-              <div class="credits-block panel">
-                <div class="section-header">
-                  <div>
-                    <h2>{escape_html(block['title'])}</h2>
-                  </div>
-                </div>
+              <div class="credits-block">
+                <h3>{escape_html(block['title'])}</h3>
                 <div class="credits-table-wrap">
                   <table class="credits-table">
-                    <thead>
-                      <tr>
-                        <th>Project</th>
-                        <th>Authors</th>
-                        <th>License</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows_html}
-                    </tbody>
+                    <thead><tr>{headers_html}</tr></thead>
+                    <tbody>{rows_html}</tbody>
                   </table>
                 </div>
               </div>
             """.strip()
         )
-    return "\n".join(blocks_html)
+    return f"""
+      <section class="section-stack" id="credits">
+        {render_section_header("Credits", "The people and projects behind the skills in this catalog.")}
+        {"".join(blocks_html)}
+      </section>
+    """.strip()
 
 
 def render_about_page(
@@ -2132,21 +2189,16 @@ def render_about_page(
 ) -> str:
     """Render the about page with credits and release context."""
     hero = f"""
-      {render_breadcrumb([("Home", root_prefix or "./"), ("About", None)])}
       <section class="page-hero">
-        <div class="eyebrow-row">
-          <span class="eyebrow">About</span>
-          <span class="tag tag-accent">{escape_html(release_tag)}</span>
-        </div>
-        <h1 class="page-title">About the <span class="accent">dotnet-skills</span> catalog</h1>
-        <p class="page-lead">A structured .NET catalog, not a marketplace. The site is organized around collections, bundles, skill pages, agent pages, and project credits.</p>
+        <h1 class="page-title">About the <mark>dotnet-skills</mark> catalog</h1>
+        <p class="page-lead">An open source catalog of .NET skills for AI coding assistants. Some skills are written here, others are imported from their authors with full credit.</p>
         <div class="metric-grid">
           {render_metric_card(str(len(skills)), "Skills")}
           {render_metric_card(str(len(bundles)), "Bundles")}
           {render_metric_card(str(len(agents)), "Agents")}
           {render_metric_card(str(len(category_infos)), "Collections")}
-          {render_metric_card("MIT", "License")}
         </div>
+        <p class="release-line"><span>Open source, MIT</span><span>Release {escape_html(release_tag)}</span></p>
       </section>
     """
 
@@ -2158,6 +2210,19 @@ def render_about_page(
             <p>dotnet-skills packages modern .NET knowledge into installable skills and routing agents that can be consumed by Claude Code, GitHub Copilot, Gemini, Codex, and Junie. The public site mirrors that structure with dedicated pages that are easier to browse, share, and revisit.</p>
           </section>
           <section>
+            <h2>Who writes the skills</h2>
+            <p>Skills written in this repository are marked <strong>Maintained by ManagedCode</strong>. Imported skills belong to their authors. Their pages name the author, link to the original repository and license, and show the exact revision that the catalog ships. The text is copied unchanged. See the <a href="#credits">credits</a>.</p>
+          </section>
+          <section>
+            <h2>More commands</h2>
+            <ul>
+              <li><code>dotnet skills</code> opens the catalog in your terminal.</li>
+              <li><code>dotnet skills install bundle quality</code> installs a set of related skills.</li>
+              <li><code>dotnet skills update</code> refreshes the skills you installed.</li>
+              <li><code>dotnet skills catalog tokens --catalog-root .</code> shows how many tokens each skill uses.</li>
+            </ul>
+          </section>
+          <section>
             <h2>How updates land</h2>
             <p>The catalog is published through a unified release workflow that produces GitHub releases, NuGet packages, and GitHub Pages output together. Upstream-watch automation monitors official releases, docs, and vendir-managed upstream repositories so the catalog can be refreshed when major guidance changes land elsewhere.</p>
           </section>
@@ -2167,16 +2232,12 @@ def render_about_page(
           </section>
           <section>
             <h2>What belongs in manifest.json</h2>
-            <p>Package manifests carry package-level metadata such as <code>links.repository</code>, <code>links.docs</code>, and <code>links.nuget</code>. Skill-specific metadata such as <code>version</code>, <code>category</code>, <code>packages</code>, and <code>package_prefix</code> belongs in the nearest sibling manifest next to that <code>SKILL.md</code>. <code>SKILL.md</code> should stay focused on routing, workflow, deliverables, and validation instead of duplicating catalog metadata.</p>
-          </section>
-          <section>
-            <h2>Why there are multiple page types now</h2>
-            <p>Home still carries the full catalog and quick-view modal. Bundle pages provide one-command multi-skill installs, collection pages mirror the CLI taxonomy, skill pages expose real content from <code>SKILL.md</code>, agent pages explain routing behavior, and this about page captures the project context and credits.</p>
+            <p>Package manifests carry package-level metadata such as <code>links.repository</code>, <code>links.docs</code>, and <code>links.nuget</code>. Imported packages also carry <code>credits</code> with the original author and license. Skill-specific metadata such as <code>version</code>, <code>category</code>, <code>packages</code>, and <code>package_prefix</code> belongs in the nearest sibling manifest next to that <code>SKILL.md</code>. <code>SKILL.md</code> should stay focused on routing, workflow, deliverables, and validation instead of duplicating catalog metadata.</p>
           </section>
         </div>
         <aside class="sidebar-stack">
           <div class="sidebar-card">
-            <div class="detail-card-label">Explore</div>
+            <h2>Explore</h2>
             <div class="sidebar-links">
               <a class="pill-link" href="{escape_html(root_prefix + 'bundles/')}">Bundles</a>
               <a class="pill-link" href="{escape_html(root_prefix + 'collections/')}">Collections</a>
@@ -2187,7 +2248,7 @@ def render_about_page(
             </div>
           </div>
           <div class="sidebar-card">
-            <div class="detail-card-label">Contribute</div>
+            <h2>Contribute</h2>
             <p>Want your project credited or your library represented? Add or improve a catalog package, keep package metadata in <code>manifest.json</code>, and send a pull request against the catalog.</p>
             <div class="sidebar-links">
               <a class="pill-link" href="{escape_html(GITHUB_REPOSITORY_URL + '/blob/main/CONTRIBUTING.md')}" target="_blank" rel="noopener noreferrer">Contribution guide</a>
@@ -2370,6 +2431,21 @@ def build_article_json_ld(
     ]
 
 
+def build_authorship_json_ld(site_url: str, item: dict) -> dict:
+    """Name the original author, license, and source of an import; this catalog otherwise."""
+    credits = item.get("credits")
+    if not credits:
+        return {
+            "author": {"@id": f"{site_url}#organization"},
+            "license": f"{GITHUB_REPOSITORY_URL}/blob/main/LICENSE",
+        }
+    return {
+        "author": {"@type": credits["authorType"], "name": credits["author"], "url": credits["authorUrl"]},
+        "license": credits["licenseUrl"],
+        "isBasedOn": item["links"]["repository"],
+    }
+
+
 def build_skill_json_ld(site_url: str, skill: dict, breadcrumbs: list[tuple[str, str]]) -> list[dict]:
     """Build structured data for a skill detail page."""
     install_command = f"dotnet skills install {skill['short_name']}"
@@ -2423,7 +2499,7 @@ def build_skill_json_ld(site_url: str, skill: dict, breadcrumbs: list[tuple[str,
             "programmingLanguage": [".NET", "C#"],
             "runtimePlatform": "Windows, macOS, Linux",
             "isAccessibleForFree": True,
-            "license": f"{GITHUB_REPOSITORY_URL}/blob/main/LICENSE",
+            **build_authorship_json_ld(site_url, skill),
             "provider": {"@id": f"{site_url}#organization"},
             "audience": {
                 "@type": "Audience",
@@ -2647,23 +2723,20 @@ def maybe_write_cname(site_url: str) -> None:
         CNAME_PATH.write_text(host + "\n", encoding="utf-8")
 
 
-def cache_bust_imported_stylesheets(output_assets: Path, asset_version: str) -> None:
-    """Add the current asset version to CSS modules imported by site.css."""
-    site_css_path = output_assets / "site.css"
-    if not site_css_path.exists():
-        return
+def bundle_stylesheets(output_assets: Path) -> None:
+    """Inline the CSS modules into site.css, so a page never renders with half of its styles.
 
-    version_token = re.sub(r"[^A-Za-z0-9._-]", "-", asset_version or date.today().isoformat())
+    The page links site.css with the asset version, which covers every module at once.
+    """
+    site_css_path = output_assets / "site.css"
     stylesheet = site_css_path.read_text(encoding="utf-8")
 
-    def rewrite_import(match: re.Match[str]) -> str:
-        target = match.group(1)
-        if "?v=" in target:
-            return match.group(0)
-        return f'@import url("{target}?v={version_token}");'
+    def inline_module(match: re.Match[str]) -> str:
+        return (output_assets / match.group(1)).read_text(encoding="utf-8").strip() + "\n"
 
-    stylesheet = re.sub(r'@import url\("([^"?]+\.css)"\);', rewrite_import, stylesheet)
+    stylesheet = re.sub(r'@import url\("([^"?]+\.css)"\);', inline_module, stylesheet)
     site_css_path.write_text(stylesheet, encoding="utf-8")
+    shutil.rmtree(output_assets / "css")
 
 
 def main() -> int:
@@ -2718,6 +2791,7 @@ def main() -> int:
         changefreq: str = "weekly",
         priority: str = "0.8",
         extra_head: str = "",
+        author: str = "ManagedCode",
     ) -> None:
         root_prefix = relative_root_prefix(path)
         canonical_url = build_absolute_url(site_url, path)
@@ -2727,6 +2801,7 @@ def main() -> int:
             {
                 "page_title": escape_html(title),
                 "page_description": escape_html(description),
+                "page_author": escape_html(author),
                 "page_keywords": escape_html(", ".join(dedupe_strings(keywords))),
                 "canonical_url": escape_html(canonical_url),
                 "og_type": escape_html(og_type),
@@ -2758,7 +2833,7 @@ def main() -> int:
             }
         )
 
-    root_body, root_page_data = render_home_page(skills, bundles, agents, category_infos, release_tag, "")
+    root_body, root_page_data = render_home_page(skills, bundles, agents, category_infos, credits, release_tag, "")
     add_page(
         path="",
         title=".NET Skills for Modern Coding Platforms | dotnet-skills",
@@ -2795,7 +2870,7 @@ def main() -> int:
         priority="0.95",
     )
 
-    bundles_body, bundles_page_data = render_bundles_index_page(bundles, len(category_infos), "../")
+    bundles_body, bundles_page_data = render_bundles_index_page(bundles, "../")
     add_page(
         path="bundles/",
         title=".NET Bundles | dotnet-skills",
@@ -2839,7 +2914,7 @@ def main() -> int:
         priority="0.95",
     )
 
-    categories_body = render_categories_index_page(category_infos, len(bundles), "../")
+    categories_body = render_categories_index_page(category_infos, "../")
     add_page(
         path="collections/",
         title=".NET Skill Collections | dotnet-skills",
@@ -2967,6 +3042,7 @@ def main() -> int:
         related_skills = [
             candidate for candidate in category_infos[skill["stack"]]["skills"] if candidate["name"] != skill["name"]
         ]
+        related_skills.sort(key=lambda candidate: candidate.get("lane") != skill.get("lane"))
         related_agents = [
             agent for agent in agents if skill["name"] in set(agent.get("skills", []))
         ]
@@ -2975,7 +3051,8 @@ def main() -> int:
         add_page(
             path=skill["detail_path"],
             title=f"{skill['title']} skill | dotnet-skills",
-            description=trim_text(skill["description"], 156),
+            description=page_description(skill),
+            author=skill.get("credits", {}).get("author", "ManagedCode"),
             keywords=[
                 "dotnet skill",
                 skill["title"],
@@ -3005,25 +3082,28 @@ def main() -> int:
         linked_skills = [skills_by_name[name] for name in agent.get("skills", []) if name in skills_by_name]
         root_prefix = "../../"
         agent_body = render_agent_detail_page(agent, linked_skills, root_prefix)
+        agent_json_ld = build_article_json_ld(
+            site_url,
+            agent["detail_url"],
+            f"{agent['title']} agent",
+            agent["description"],
+            agent["lastmod"],
+            [
+                ("Home", site_url),
+                ("Agents", build_absolute_url(site_url, "agents/")),
+                (agent["title"], agent["detail_url"]),
+            ],
+        )
+        agent_json_ld[0].update(build_authorship_json_ld(site_url, agent))
         add_page(
             path=agent["detail_path"],
             title=f"{agent['title']} agent | dotnet-skills",
-            description=trim_text(agent["description"], 156),
+            description=page_description(agent),
+            author=agent.get("credits", {}).get("author", "ManagedCode"),
             keywords=["dotnet agent", agent["title"], "orchestration agent", *[skill["short_name"] for skill in linked_skills[:4]]],
             body_class="page-agents",
             main_content=agent_body,
-            json_ld=build_article_json_ld(
-                site_url,
-                agent["detail_url"],
-                f"{agent['title']} agent",
-                agent["description"],
-                agent["lastmod"],
-                [
-                    ("Home", site_url),
-                    ("Agents", build_absolute_url(site_url, "agents/")),
-                    (agent["title"], agent["detail_url"]),
-                ],
-            ),
+            json_ld=agent_json_ld,
             lastmod=agent["lastmod"],
             page_data={},
             og_type="article",
@@ -3038,7 +3118,7 @@ def main() -> int:
     if output_assets.exists():
         shutil.rmtree(output_assets)
     shutil.copytree(assets_dir, output_assets)
-    cache_bust_imported_stylesheets(output_assets, asset_version)
+    bundle_stylesheets(output_assets)
     print(f"Copied assets to {output_assets}")
 
     SITEMAP_PATH.write_text(render_sitemap(site_url, pages), encoding="utf-8")
