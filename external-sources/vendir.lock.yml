@@ -28,10 +28,10 @@ directories:
       - 3.0.0-29-g7f5b5cc
     path: roslynk
   - git:
-      commitTitle: 'chore(release): bump version to 4.40.44 [skip ci]'
-      sha: 6e452fe4f3f1d15787a02c061e4a7736bf1fa2b6
+      commitTitle: 'Merge pull request #976 from yossufyahya2000/docs/add-halfdesk-desktop-app...'
+      sha: 026e68268e1c157906bfe4746bb7ca6c4d580de0
       tags:
-      - v4.40.44
+      - v5.5.1-3-g026e682
     path: ffmpeg-skill
   - git:
       commitTitle: 'Merge pull request #30 from Leonxlnx/docs/github-sponsors...'

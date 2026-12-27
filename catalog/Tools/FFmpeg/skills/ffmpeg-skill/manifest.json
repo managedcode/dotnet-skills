@@ -1,7 +1,7 @@
 {
-  "version": "4.40.44+source.31afba80d1c5bc21",
+  "version": "5.5.1+source.4bffdec5f549ae4b",
   "category": "Desktop",
-  "compatibility": "Requires Python 3.10+ and local FFmpeg 6.1+ with ffprobe on PATH.",
+  "compatibility": "Requires FFmpeg 6.1+ and the ffmpeg-skill CLI, available via npx ffmpeg-skill.",
   "packages": [
     "ffmpeg-skill"
   ],

@@ -304,6 +304,8 @@ Blazing Fast .NET is written by [Egor Bogatov](https://github.com/EgorBo) and pu
 
 Under **Desktop & UI → Media**, use `ffmpeg-skill` to edit existing footage, `cinetic-studio` for new motion design projects, and `cinetic` for the Remotion kit. The nightly import tracks each skill's files independently, including scripts, templates and assets. After a catalog release, update installed copies in the same target with `dotnet skills update`.
 
+FFmpeg Skill 5 uses the `ffmpeg-skill` CLI and requires FFmpeg 6.1 or later. Run `npx ffmpeg-skill edit --help` to check the available editing options.
+
 `dotnet skills install --auto` detects `remotion` and `ffmpeg-skill` in a project’s `package.json`, even without a .NET project. Install `cinetic-studio` explicitly when you need the standalone studio tools. The scanner ignores templates inside installed skills.
 
 ```bash

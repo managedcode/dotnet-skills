@@ -329,8 +329,15 @@ description: A portable skill.
                 initial = refresh()
                 self.assertTrue({"ffmpeg-skill", "cinetic", "cinetic-studio"} <= initial.keys())
                 upstream = external / "upstreams"
+                ffmpeg = upstream / "ffmpeg-skill"
+                imported = root / "catalog/Tools/FFmpeg/skills/ffmpeg-skill"
+                self.assertEqual((ffmpeg / "skills/ffmpeg-skill/SKILL.md").read_bytes(), (imported / "SKILL.md").read_bytes())
+                self.assertEqual((ffmpeg / "LICENSE").read_bytes(), (imported / "LICENSE").read_bytes())
+                manifest = IMPORTER.load_json(imported / "manifest.json")
+                self.assertEqual("npm", manifest["package_ecosystem"])
+                self.assertEqual(["ffmpeg-skill"], manifest["packages"])
                 for skill, version_file in (
-                    ("ffmpeg-skill", "ffmpeg-skill/package.json"),
+                    ("ffmpeg-skill", "ffmpeg-skill/.claude-plugin/plugin.json"),
                     ("cinetic", "cinetic/plugin.json"),
                     ("cinetic-studio", "cinetic/plugin.json"),
                 ):
@@ -339,7 +346,7 @@ description: A portable skill.
                 (upstream / "ffmpeg-skill" / "README.md").write_text("Repository-only change")
                 self.assertEqual(initial, refresh())
                 for name, relative in (
-                    ("ffmpeg-skill", "ffmpeg-skill/templates/youtube.json"),
+                    ("ffmpeg-skill", "ffmpeg-skill/skills/ffmpeg-skill/SKILL.md"),
                     ("cinetic", "cinetic/skills/cinetic/kit/scripts/new-film.mjs"),
                     ("cinetic-studio", "cinetic/skills/cinetic-studio/scripts/stage.py"),
                 ):

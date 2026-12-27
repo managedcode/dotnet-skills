@@ -11,8 +11,6 @@
   "sourceRoot": "upstreams/ffmpeg-skill",
   "docsBase": "https://github.com/kajisho5/ffmpeg-skill/blob/main",
   "docsRoot": "https://github.com/kajisho5/ffmpeg-skill",
-  "standaloneVersionFile": "package.json",
-  "rootSkillExtras": ["templates", "docs", "mcp", "package.json"],
   "licenseFile": "LICENSE",
   "fingerprintSkills": true,
   "titlePrefix": "FFmpeg",
@@ -20,15 +18,17 @@
   "pluginDefaults": {
     "type": "Tools",
     "category": "Desktop",
-    "compatibility": "Requires Python 3.10+ and local FFmpeg 6.1+ with ffprobe on PATH."
+    "compatibility": "Requires FFmpeg 6.1+ and the ffmpeg-skill CLI, available via npx ffmpeg-skill."
   },
   "pluginOverrides": {
     "ffmpeg-skill": {
       "package": "FFmpeg",
       "title": "FFmpeg Skill",
-      "skillDefaults": {
-        "package_ecosystem": "npm",
-        "packages": ["ffmpeg-skill"]
+      "skillOverrides": {
+        "ffmpeg-skill": {
+          "package_ecosystem": "npm",
+          "packages": ["ffmpeg-skill"]
+        }
       }
     }
   }

@@ -47,17 +47,9 @@ directories:
           url: https://github.com/kajisho5/ffmpeg-skill
           ref: origin/main
         includePaths:
-          - SKILL.md
+          - .claude-plugin/plugin.json
           - LICENSE
-          - package.json
-          - scripts/**/*
-          - templates/**/*
-          - references/**/*
-          - docs/contract.md
-          - mcp/**/*
-        excludePaths:
-          - references/architecture.ja.md
-          - references/process-pitfalls.md
+          - skills/**/*
       - path: cinetic
         git:
           url: https://github.com/Leonxlnx/cinetic
