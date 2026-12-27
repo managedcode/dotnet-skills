@@ -218,13 +218,25 @@ class Phrase:
         self.parts, self.shifts = tuple(parts), tuple(widths[:-1] + [0.0])
         self.run = run
 
-    def read(self, t, starts, *, half, offset=(0., 0.), balance=False, lead=0.):
+    def _balance(self, t, times, lead, move, half=None):
+        # Summed residuals handle overlapping shifts and land exactly at zero.
+        shift = 0.
+        for j in range(1, len(times)):
+            age = t + lead - times[j]
+            remaining = _remaining(age, half) if move is None else 1 - _ease(age / move)
+            shift += (self.shifts[j-1] - self.shifts[j]) * remaining
+        return shift
+
+    def read(self, t, starts, *, half, offset=(0., 0.), balance=False, lead=0., move=None):
         """Cut groups on at full size. Return only groups already present.
 
         By default each appears in its final slot. With balance=True, move the
         existing phrase as one unit to center the new line, starting lead time
         units early. Motion halves approximately every half units. Use one clock.
         Offset is the initial displacement of each new group in local pixels.
+        With balance, supply move for an independent re-centering duration.
+        This gives the line zero velocity at each isolated start and landing.
+        Leave it out to use the incoming ink's half-life for both movements.
         """
         times = tuple(starts)
         x, y = offset
@@ -232,11 +244,11 @@ class Phrase:
         if (len(times) != len(self.parts) or half <= 0 or lead < 0 or
                 any(b < a for a, b in zip(times, times[1:])) or lead and not balance):
             raise ValueError("Use one ordered onset per group, positive half-life and lead only with balance.")
-        shift = 0.
-        if balance:
-            # Summed residuals give an exact zero when every move is complete.
-            for j in range(1, len(times)):
-                shift += (self.shifts[j-1] - self.shifts[j]) * _remaining(t + lead - times[j], half)
+        if move is not None:
+            _check(move)
+            if move <= 0 or not balance:
+                raise ValueError("Use a positive move duration with balance=True.")
+        shift = self._balance(t, times, lead, move, half) if balance else 0.
         visible = []
         for part, onset in zip(self.parts, times):
             if t < onset:
@@ -259,10 +271,7 @@ class Phrase:
         if (len(times) != count or len(lengths) != count or move <= 0 or lead < 0
                 or min(lengths) <= 0 or any(b < a for a, b in zip(times, times[1:]))):
             raise ValueError("Provide one ordered onset and positive duration per group.")
-        shift = self.shifts[0]
-        for j in range(1, count):
-            p = _ease((t + lead - times[j]) / move)
-            shift += (self.shifts[j] - self.shifts[j - 1]) * p
+        shift = self._balance(t, times, lead, move)
         return tuple(Word(part, shift, _ease((t - a) / d))
                      for part, a, d in zip(self.parts, times, lengths))
 

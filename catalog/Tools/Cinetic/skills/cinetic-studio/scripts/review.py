@@ -224,7 +224,7 @@ def picture_sheets(src, out, n, ratio, targets, width, radius, *, native=None, e
     shots = sorted({round(i * (n - 1) / 35) for i in range(36)})
     layout = []
     boxes = {}
-    reading_rows = {}
+    reading_rows, join_rows = {}, {}
     if native:
         full_w, full_h, points = native
         if full_w * full_h > 40_000_000:
@@ -264,6 +264,19 @@ def picture_sheets(src, out, n, ratio, targets, width, radius, *, native=None, e
                 name = f"words-{start // 5 + 1:02}.png"
                 reading_rows[name] = indices
                 layout.append((name, group, 5, None))
+            # Hold the three consecutive contact frames together. Keep the
+            # lead-in and follow-through even when they cross a beat boundary.
+            joins = edit.get("joins", [])
+            for start in range(0, len(joins), 4):
+                group = []
+                indices = list(range(start, min(start + 4, len(joins))))
+                for index in indices:
+                    j = joins[index]
+                    a, h0, z = j["first"], j["contact"], j["last"]
+                    group.extend([a, (a + h0) // 2, h0 - 1, h0, h0 + 1, (h0 + z + 1) // 2, z])
+                name = f"join-{start // 4 + 1:02}.png"
+                join_rows[name] = indices
+                layout.append((name, group, 7, None))
         for i in targets:
             group = list(range(max(0, i - radius), min(n, i + radius + 1)))
             layout.append((f"strip-{i:05}.png", group, min(5, len(group)), i))
@@ -284,6 +297,10 @@ def picture_sheets(src, out, n, ratio, targets, width, radius, *, native=None, e
             indices = reading_rows[name]
             sheet["reading_rows"] = indices
             sheet["title"] = f"Words · {indices[0] + 1}–{indices[-1] + 1}"
+        if name in join_rows:
+            indices = join_rows[name]
+            sheet["join_rows"] = indices
+            sheet["title"] = f"Joins · {indices[0] + 1}–{indices[-1] + 1}"
         if native:
             left, top, x, y = boxes[name]
             sheet.update(
@@ -505,6 +522,67 @@ def write_script_page(data, out):
     print("Script rehearsal", target, file=sys.stderr)
 
 
+def choreography(beats, rows, n, fps, questions):
+    """Optional focal subjects and contact frames, authored in the launch map.
+
+    A subject is where to look. It can change while the same line reads.
+    A join can start in a previous beat and end after this one. Its contact
+    belongs to the named beat. All three of these specific frames are inclusive.
+    """
+    leads = ("type", "image", "ui", "object", "mark")
+    joins, passages = [], []
+    for i, (beat, row) in enumerate(zip(beats, rows)):
+        f = beat["frame"]
+        if "lead" in row:
+            lead = row["lead"]
+            if lead not in leads:
+                raise ValueError(f"Choose a lead at {f} from {', '.join(leads)}.")
+            beat["lead"] = lead
+            if passages and passages[-1]["lead"] == lead and passages[-1]["stop"] == f:
+                passages[-1]["stop"] = beat["stop"]
+                passages[-1]["count"] += 1
+            else:
+                passages.append(dict(first=f, stop=beat["stop"], lead=lead, count=1))
+        if "join" in row:
+            join = row["join"]
+            if (not isinstance(join, list) or len(join) != 3 or
+                    not all(type(j) is int for j in join)):
+                raise ValueError(f"Give join at {f} three frame numbers [first, contact, last].")
+            a, h, z = join
+            if not (0 <= a < h < z < n and f <= h < beat["stop"]):
+                raise ValueError(f"Order the join within the movie. Put contact in [{f}, {beat['stop']}).")
+            joins.append(dict(beat=i, first=a, contact=h, last=z, carry=beat["carry"],
+                              motion=beat["motion"], label=beat["label"]))
+            if not beat["carry"] and beat["kind"] not in ("copy", "effect"):
+                questions.append([h, "What should the eye follow through this contact?"])
+    for p in passages:
+        p["seconds"] = round((p["stop"] - p["first"]) / fps, 4)
+        if p["count"] < 3:
+            continue
+        if p["lead"] == "ui":
+            questions.append([p["first"], "Is this a walkthrough? Could the result leave the interface?"])
+        elif p["lead"] == "type":
+            questions.append([p["first"], "Which of these lines changes the picture as it reads?"])
+        elif p["lead"] == "object":
+            questions.append([p["first"], "What idea does the object reveal with each change of view?"])
+    return {**({"joins": joins} if joins else {}),
+            **({"passages": passages} if passages else {})}
+
+
+def join_motion(joins, change):
+    """Locate picture accents, keeping the editor's contact unchanged.
+
+    Mean absolute luma change is measured against the previous frame. It can
+    peak on a cut or a background change. It says nothing about where to look.
+    """
+    for row in joins:
+        a, h, z = row["first"], row["contact"], row["last"]
+        peak = max(range(a + 1, z + 1), key=lambda k: change[k])
+        row["peak_frame"] = peak if change[peak] > 0 else None
+        row["peak_delta"] = round(change[peak], 4)
+        row["contact_delta"] = round(change[h], 4)
+
+
 def edit_plan(path, n, fps, *, launch=False):
     """Compare the editor's frame list with actual pictures. Never infer meaning from pixels."""
     if type(n) is not int or n <= 0 or not math.isfinite(fps) or fps <= 0:
@@ -612,7 +690,7 @@ def edit_plan(path, n, fps, *, launch=False):
         for a, end in gaps:
             if end - a > 2 * fps:
                 questions.append([a, "What connects this stretch to the product?"])
-    script = {}
+    script = choreography(beats, data, n, fps, questions) if launch else {}
     if launch and any("line" in b for b in beats):
         script["script"] = script_windows(beats, n, fps, questions)
     return {
@@ -915,6 +993,7 @@ def inspect(src, out, args):
         report["contacts"] = marks(args.cues, change, values, fps)
     if getattr(args, "edit", None):
         report["edit"] = edit_plan(args.edit, n, fps, launch=getattr(args, "launch", False))
+        join_motion(report["edit"].get("joins", []), change)
     (out / "delta.csv").write_text(
         "frame,seconds,delta,luma,mono_peak_dbfs\n"
         + "".join(
@@ -1006,7 +1085,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--launch",
         action="store_true",
-        help="Use launch-film review questions and carry, motion, readable and read_until in the edit map.",
+        help="Review launch copy, motion, carry, lead and joins marked in the edit map.",
     )
     p.add_argument(
         "--edit",

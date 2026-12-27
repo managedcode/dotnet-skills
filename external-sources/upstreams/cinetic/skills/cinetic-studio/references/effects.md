@@ -26,14 +26,18 @@ These timings come from stepping through motion graphics at source cadence. They
 | Add emphasis without moving the whole sentence | Arrive at near-final size. Resolve a small shift and local softness over 6–12 frames. Let the next group start before the last one fully settles. | [Focus](effects.md#focus) |
 | Present variety under a single thought | Accelerate actual examples past the edges of a protected read, one every 5–12 frames. Interrupt the flow on the choice. | [Passing images](effects.md#passing-images) |
 | Make a small event travel | Charge a real contour in 3–5 frames. Start the response at contact. Let light fall off across 10–18 frames while the response continues. | [Light on contact](effects.md#light-on-contact) |
+| Let a new color travel through a word | Keep its edge continuous on the letters while the margins break up into printed dots. | [Hold the edge on type](effects.md#hold-the-edge-on-type) |
 
 ### Run the toolbox
 
 The standalone [compositor](../scripts/fx.py) takes matching NumPy `uint8` RGB or **premultiplied** RGBA crops. Supply masks as 2D float coverage in [0,1]. Use tight crops with room for travel and blur. A hold on either side gets exact source pixels. Use the unmodified letters and logo at rest. Add fixed controls or text **after** warping imagery. The examples below assume `import fx` from the skill's `scripts` folder. Build reusable objects once per shot.
 
-With NumPy, OpenCV (e.g. `opencv-python-headless`) and FFmpeg on the project machine, [generate a contact sheet or a silent motion test](../scripts/fx_preview.py). Use a new output path. Each operation gets 96 frames in the order above. The long inspection holds are for comparing frames. Choose your own timing for the finished film. Replace every test plate with the product’s own material.
+Use NumPy and OpenCV (e.g. `opencv-python-headless`) to [generate a local effects player](../scripts/fx_preview.py) or a contact sheet. Add FFmpeg for a silent MP4. Use new paths. Each operation gets 96 frames at 60 fps. The long holds help compare frames. Choose your own timing for the finished film and replace the test plates with the product’s material.
+
+Open `moves.html` in a browser. Use 1–9 to select an operation, space to pause, arrows to step or Shift and an arrow to move six frames. The buttons under the timeline jump to three useful moments. Pause to keep the current frame in the address, e.g. `#halftone/43`. The HTML includes all its frames as WebP sheets, up to 640 pixels wide per pose. For a smaller file use `--width 320` or preview just one operation with `--case transfer`.
 
 ```sh
+python "<S>/fx_preview.py" --html moves.html
 python "<S>/fx_preview.py" --sheet operations.png
 python "<S>/fx_preview.py" --movie operations.mp4 --width 960
 python "<S>/fx_preview.py" --case transfer --movie one.mp4
@@ -58,6 +62,23 @@ plate = front.cut(old, new, t, softness=.025, width=.055, ink=accent_plate)
 # To protect pixels outside the operation, restore the original there.
 plate = fx.matte(old, plate, editable_region)
 ```
+
+### Hold the edge on type
+
+The edge of a color change can break into print dots at the margins. Where it crosses lettering, keep one clean boundary. Prepare two aligned frames with the **same type** in opposite colors, then use one field on both the words and their surroundings.
+
+```python
+# Once per shot. Protect the whole vertical reach of the moving text.
+y, x = np.indices((height, width), dtype=np.float32)
+order = x / width + .06 * np.sin(y * 6 / height)
+print_edge = fx.Halftone(order, cell=12, spread=.14)
+read = np.clip((.31 - abs(y / height - .5)) / .12, 0, 1)
+# At each sample. t runs from zero to one.
+coverage = print_edge.at(t, protect=read)
+plate = fx.matte(dark_on_light, light_on_dark, coverage)
+```
+
+A protection value of 1 keeps the original edge. Color still changes there. A value of 0 lets the dots grow freely. `cell` sets the pitch in pixels. `spread` controls how long a dot takes to fill its cell relative to the field's time range. Check the narrowest strokes on a phone and watch for moiré after encoding. [Preview this move](../scripts/fx_preview.py) with `--case halftone`.
 
 ### Open a seam
 
@@ -85,6 +106,33 @@ move = fx.Transfer(alpha_a, alpha_b, count=4400, bend=(32, -24),
                    spread=6, stagger=.24, seed=2)
 plate = fx.matte(ground, foreground, move.at(t, sigma=1.35))
 ```
+
+### Leave a trail
+
+Choose one physical consequence of the action. A dragged word can leave thin streaks behind the actual strokes. A whispered syllable might shed a little of its ink as it falls silent. Keep the settled title sharp. Isolate a padded crop and reuse the same samples through the shot.
+
+```python
+import numpy as np
+import fx
+
+def weather(alpha):
+    # alpha is a padded, local 0..1 mask. Set this up once.
+    random = np.random.default_rng(128)
+    lengths = 6 + 86 * random.random(alpha.shape[0])**3
+    behind = fx.wake(alpha, lengths, direction=1)
+    xy = fx.ink_points(alpha, 4000, seed=3)
+    drift = random.uniform([-10, -52], [10, -4], xy.shape)
+
+    def lift(t):
+        grains = fx.deposit(xy + t*drift, alpha.shape, weight=4*t*(1-t))
+        return 1 - np.exp(-grains)
+
+    return np.maximum(behind - alpha, 0), lift
+```
+
+`wake` uses one distance per row, measured in pixels for a fall to 1/e. A single distance also works. A rightward move trails to the left. For upward motion set `axis="y", direction=-1` and use one distance per column. Travel with the moving outline and ramp the effect down as speed falls.
+
+`ink_points` returns fractional pixel indices (x, y). The center of the upper left pixel is (0, 0). `deposit` distributes them over neighboring pixels in a (height, width) crop. Overlaps can exceed one. The example compresses that density to coverage. Use one nonnegative weight or a weight per point. Make room for drift, including any blur. Use [graphic.cover](graphic-tools.md#paint-moving-ink) for colored ink or `fx.matte` for two image plates. Check the compressed preview for flicker and lost fine detail.
 
 ### Focus
 

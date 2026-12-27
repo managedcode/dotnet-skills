@@ -7,6 +7,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 import shutil
 import subprocess as sp
 import tempfile
@@ -389,7 +390,8 @@ def expose(scene, i, fps=60, samples=1, shutter=0.42, cut=False, linear=False):
         acc *= 65535 / n
         return _srgb[np.rint(acc).astype("uint16")]
     acc /= n
-    return np.rint(acc).astype(np.uint8)
+    np.rint(acc, out=acc)
+    return acc.astype(np.uint8)
 
 
 _v = np.arange(256, dtype="f4") / 255
@@ -516,7 +518,7 @@ def render(
                 image = expose(scene, i, fps, samples, shutter, i in cuts, linear)
                 if image.shape != (height, width, 3):
                     raise ValueError(f"Expected {width}×{height} at frame {i}.")
-                p.stdin.write(image.tobytes())
+                p.stdin.write(memoryview(np.ascontiguousarray(image)).cast("B"))
         finally:
             try:
                 p.stdin.close()
@@ -603,6 +605,107 @@ def _parts(scene, out, start, stop, settings, samples, check, cache, inputs, rev
         raise RuntimeError("Inputs changed. Restart with the saved files.")
     _assemble(parts, folder, out, fps, stop - start)
     return report
+
+
+def _shot_info(path, frames, fps):
+    """Check the format of a silent shot before copying any packets."""
+    entries = (
+        "stream=codec_type,codec_name,width,height,pix_fmt,time_base,"
+        "avg_frame_rate,nb_frames,duration,extradata_hash,profile,"
+        "color_range,color_space,color_transfer,color_primaries:"
+        "packet=flags,pts"
+    )
+    result = json.loads(
+        sp.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file",
+                "-read_intervals",
+                "%+#1",
+                "-show_data_hash",
+                "sha256",
+                "-show_entries",
+                entries,
+                "-of",
+                "json",
+                str(path.resolve()),
+            ]
+        )
+    )
+    tracks = result.get("streams", [])
+    if (
+        len(tracks) != 1
+        or tracks[0].get("codec_type") != "video"
+        or tracks[0].get("codec_name") != "h264"
+    ):
+        raise ValueError(f"{path.name} must be a silent H.264 picture from stage.render.")
+    track = tracks[0]
+    packets = result.get("packets", [])
+    if (
+        not packets
+        or "K" not in packets[0].get("flags", "")
+        or packets[0].get("pts") != 0
+        or not track.get("extradata_hash")
+    ):
+        raise ValueError(f"{path.name} must begin on a keyframe at zero with AVC headers.")
+    if track.get("nb_frames") != str(frames):
+        raise ValueError(f"Expected {frames} frames in {path.name}. Check the exclusive stop.")
+    if (
+        not math.isclose(float(Fraction(track.get("avg_frame_rate", 0))), fps, rel_tol=1e-6)
+        or abs(float(track.get("duration", 0)) * fps - frames) > 0.55
+    ):
+        raise ValueError(f"Check frame rate and duration in {path.name}.")
+    return {k: v for k, v in track.items() if k not in ("nb_frames", "duration")}
+
+
+def stitch(shots, filename, *, fps=60):
+    """Join explicitly selected stage.render pictures without re-encoding.
+
+    Pass consecutive (first, stop, path) triples starting at frame zero.
+    Stop is exclusive. Use identical encoding settings. Review both sides of
+    each join, then mix once with stage.finish. Nothing is selected by date.
+    """
+    if not math.isfinite(fps) or fps <= 0:
+        raise ValueError("Use a positive frame rate.")
+    out = Path(filename)
+    if out.exists():
+        raise FileExistsError(out)
+    cursor = 0
+    chosen = []
+    for first, stop, source in shots:
+        if type(first) is not int or type(stop) is not int or first != cursor or stop <= first:
+            raise ValueError(f"Expected a nonempty shot starting at frame {cursor}.")
+        src = Path(source).resolve(strict=True)
+        if not src.is_file() or src.suffix.lower() != ".mp4":
+            raise ValueError("Select each shot as a local MP4.")
+        chosen.append((src, stop - first))
+        cursor = stop
+    if not chosen:
+        raise ValueError("Choose at least one shot.")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    total = sum(p.stat().st_size for p, _ in chosen)
+    if shutil.disk_usage(out.parent).free < 2 * total + 10_000_000:
+        raise OSError("Allow space to stage the selected shots and their assembly.")
+    # Copy to a private, flat directory. The concat list needs only generated
+    # ASCII names. Validate the very files that will be joined.
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        folder = Path(tmp)
+        spec, parts = None, []
+        for n, (src, count) in enumerate(chosen):
+            path = folder / f"shot-{n}.mp4"
+            shutil.copyfile(src, path)
+            info = _shot_info(path, count, fps)
+            if spec is not None and info != spec:
+                raise ValueError(
+                    f"Shot {n} has different AVC headers, time base, size or color settings."
+                )
+            spec = info
+            parts.append((path, count))
+        _assemble(parts, folder, out, fps, cursor)
+    return cursor
 
 
 def _assemble(parts, folder, out, fps, total):
@@ -1175,11 +1278,32 @@ def _check_picture(picture, seconds, fps):
         raise ValueError(f"Picture is {duration}s, expected {seconds}s.")
 
 
+def _decoded_peak(path):
+    """Measure the first decoded AAC stream, using the same meter as review.py."""
+    run = sp.run(
+        [
+            "ffmpeg", "-hide_banner", "-nostats", "-xerror", "-filter_threads", "1",
+            "-i", str(path), "-map", "0:a:0", "-af",
+            "ebur128=peak=true:framelog=verbose", "-f", "null", "-",
+        ],
+        stderr=sp.PIPE,
+        check=True,
+    )
+    summary = run.stderr.decode("utf8", "replace").rsplit("Summary:", 1)[-1]
+    peak = re.search(r"Peak:\s*(-?\d+\.?\d*)\s+dBFS", summary)
+    if not peak:
+        raise ValueError("No measurable true peak in the delivered audio.")
+    return float(peak[1])
+
+
 def finish(
-    picture, output, seconds, fps, bed, cues=(), ducks=(), fade=0.7, lufs=-14.5, *, log=None
+    picture, output, seconds, fps, bed, cues=(), ducks=(), fade=0.7, lufs=-14.5, *, log=None,
+    max_peak=-1.
 ):
     """Mux stereo, using a measured two-pass normalization. Cues can be Cue objects or tuples.
     Ducks are (frame, lead s, recovery s, dip dB). Optional log records contacts for review.py.
+    Check true peak after AAC. If needed, lower the whole mix and remux the same
+    picture from the original PCM. Return measured dBTP, trim dB and attempt count.
     """
     if Path(picture).resolve() == Path(output).resolve():
         raise ValueError("Use a new delivery path.")
@@ -1193,6 +1317,8 @@ def finish(
         Path(log).parent.mkdir(exist_ok=True, parents=True)
     if min(seconds, fps) <= 0:
         raise ValueError("Use positive length and frame rate.")
+    if not math.isfinite(max_peak) or not -20 <= max_peak <= 0:
+        raise ValueError("Choose a decoded true peak ceiling from -20 to 0 dBTP.")
     _check_picture(picture, seconds, fps)
     output = Path(output).resolve()
     output.parent.mkdir(exist_ok=True, parents=True)
@@ -1216,39 +1342,32 @@ def finish(
     )
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         pending = Path(tmp) / output.name
-        sp.run(
-            [
-                "ffmpeg",
-                "-hide_banner",
-                "-v",
-                "error",
-                "-n",
-                "-i",
-                str(Path(picture).resolve()),
-                *audio,
-                "-filter_threads",
-                "2",
-                "-map",
-                "0:v:0",
-                "-map",
-                "1:a:0",
-                "-af",
-                filt,
-                "-c:v",
-                "copy",
-                "-ar",
-                str(RATE),
-                "-c:a",
-                "aac",
-                "-b:a",
-                "320k",
-                "-movflags",
-                "+faststart",
-                str(pending),
-            ],
-            input=pcm,
-            check=True,
-        )
+        # A codec or resampler can add a peak above the PCM ceiling. Never
+        # transcode the previous AAC. Keep retries local until a pass is good.
+        trim = 0.
+        for attempt in range(1, 5):
+            chain = filt
+            if trim:
+                chain += f",aresample={RATE},volume={trim:.3f}dB"
+            sp.run(
+                [
+                    "ffmpeg", "-hide_banner", "-v", "error", "-n",
+                    "-i", str(Path(picture).resolve()), *audio,
+                    "-filter_threads", "2", "-map", "0:v:0", "-map", "1:a:0",
+                    "-af", chain, "-c:v", "copy", "-ar", str(RATE),
+                    "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart",
+                    str(pending),
+                ],
+                input=pcm,
+                check=True,
+            )
+            peak = _decoded_peak(pending)
+            if peak <= max_peak:
+                break
+            pending.unlink()
+            trim -= peak - max_peak + .25 * attempt
+        else:
+            raise ValueError("AAC exceeds the peak ceiling. Lower the premix or tame its transients.")
         _check_picture(pending, seconds, fps)
         if output.exists():
             raise FileExistsError(output)
@@ -1256,3 +1375,4 @@ def finish(
     if log is not None:
         with Path(log).open("x", encoding="utf8") as fp:
             json.dump([vars(c) for c in cues], fp, default=str, indent=2)
+    return {"true_peak_dbtp": peak, "trim_db": round(trim, 3), "attempts": attempt}

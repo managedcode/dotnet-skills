@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>Effects · Cinetic Studio</title>
+<style>
+:root{color-scheme:dark;--base:#101113;--shade:#1a1b1f;--type:#f4f4f1;--soft:#aeb0b6;--cut:#34363a;--cue:#ffbd61;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--type);font:14px/1.5 system-ui,sans-serif}
+main{width:min(94%,1276px,max(936px,calc(125vh + 196px)));margin:auto;padding-bottom:48px}
+h1,h2,p{margin:0}
+header,.by,.rail,.caption,.controls,.tools,#film,.time,footer{display:flex;align-items:center}
+header,footer,.rail,.caption,.controls{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--cut);margin-bottom:26px}
+.by{gap:9px}
+.by svg{width:26px;height:26px;margin-left:-1px}
+.by strong,h1{font-size:17px;font-weight:580;letter-spacing:-.03em}
+.by h1{font-weight:420;color:var(--soft);border-left:1px solid #474950;padding-left:13px;margin-left:4px}
+header p,kbd,time,label,footer{color:var(--soft)}
+button,select{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:0;min-height:36px;border-radius:4px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cue);outline-offset:3px}
+button:hover,select:hover{color:var(--cue)}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;display:block;margin:auto}
+#film{width:100%;aspect-ratio:16/9;position:relative;background:#080808;overflow:hidden;border-radius:3px;justify-content:center;cursor:pointer}
+#film:focus-visible{outline:2px solid var(--cue);outline-offset:3px}
+canvas{display:block;width:100%;height:auto}
+#loading{position:absolute;background:var(--base);color:var(--type);padding:3px 8px;border-radius:4px;font-size:13px}
+#view{display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,26%,342px);gap:clamp(20px,3vw,49px)}
+.rail{margin-bottom:4px}
+h2{font-size:clamp(21px,1.94vw,30px);line-height:1.12;font-weight:550;letter-spacing:-.04em}
+#title{padding-right:7px}
+.caption{margin:18px 0 8px;gap:12px}
+#note{max-width:70ch;font-size:16px;text-wrap:pretty}
+#tip{color:var(--soft);max-width:74ch;margin:9px 0 12px;text-wrap:pretty}
+code,time,kbd{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:13px;color:var(--cue);overflow-wrap:anywhere}
+#fn{display:inline}
+.tools{gap:7px}
+.controls{margin-top:5px}
+.controls button{min-width:31px}
+.controls label{display:flex;align-items:center}
+#play{background:var(--type);color:var(--base);min-width:41px;margin-right:5px}
+#play:hover{background:var(--cue)}
+#loop[aria-pressed=true]{color:var(--cue)}
+#loop[aria-pressed=false]{color:var(--soft)}
+select{font-size:14px;color:var(--type);min-width:52px;padding-left:3px}
+select option{background:var(--base)}
+.time{gap:5px;font:14px var(--mono);margin-left:4px;color:var(--soft)}
+.time output{color:var(--type)}
+.track{position:relative;margin:11px 6px 0;height:26px}
+.track::before,#band{position:absolute;content:"";height:8px;left:0;right:0;top:9px;border-radius:1px}
+.track::before{background:#36383f}
+#band{background:#725638}
+#timeline{appearance:none;position:absolute;left:-7px;top:0;width:calc(100% + 14px);height:26px;background:none;margin:0;cursor:ew-resize}
+#timeline::-webkit-slider-thumb{appearance:none;background:var(--type);width:13px;height:21px;border-radius:2px}
+#timeline::-moz-range-thumb{background:var(--type);width:13px;height:21px;border-radius:2px;border:0}
+.tags{display:flex;gap:18px;border-bottom:1px solid var(--cut);padding:7px 0 10px}
+.tags button{font-size:14px}
+.tags button[aria-pressed=true]{color:var(--cue)}
+.tags time{margin-left:6px;font-size:12px}
+.tags button[aria-pressed=true] time{color:inherit}
+#choices{display:flex;flex-direction:column}
+.pick{border-top:1px solid var(--cut);display:grid;grid-template-columns:68px minmax(0,1fr) 22px;text-align:left;align-items:center;padding:11px 0;gap:12px;min-height:60px;border-radius:0}
+.pick img{width:100%;display:block;border-radius:2px;aspect-ratio:16/9}
+.pick strong{font-weight:510;font-size:16px;letter-spacing:-.02em}
+.pick kbd{text-align:right;font-size:12px;padding-right:2px}
+.pick[aria-current=true] strong,.pick[aria-current=true] kbd{color:var(--cue)}
+.pick[aria-current=true] img{outline:1px solid var(--cue);outline-offset:2px}
+.rail span{color:var(--soft);font-size:13px}
+.rail span:first-child{color:var(--type);font-size:15px}
+footer{border-top:1px solid var(--cut);padding:17px 0;margin-top:27px;font-size:13px;gap:14px;flex-wrap:wrap}
+footer kbd{color:var(--type)}
+#help{text-align:center;padding:52px 0}
+#help p{margin:12px auto;max-width:56ch}
+@media(min-width:1440px){.pick{padding-block:13px}}
+@media(max-width:980px){#view{gap:23px;grid-template-columns:minmax(0,1fr) 240px}.pick{grid-template-columns:58px 1fr 16px;min-height:52px;gap:10px;padding-block:9px}.pick strong{font-size:14px}.caption{margin-top:15px}}
+@media(max-width:805px){#view{display:flex;flex-direction:column;gap:23px}#choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:21px}.pick{grid-template-columns:51px 1fr;gap:10px}.pick kbd,.keyhelp,.rail .keys{display:none}header{height:61px;margin-bottom:16px}main{width:min(92%,700px)}.tools{gap:6px}}
+@media(max-width:616px){#choices{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}#note{font-size:15px}.by strong,.by h1{font-size:15px}.by{gap:7px}.by h1{padding-left:9px;margin-left:2px}header p{font-size:12px}.speed,.count{display:none}.caption{flex-wrap:wrap;gap:5px}#fn{font-size:12px}.tags{padding:1px 0 7px;justify-content:space-between;gap:0}.tags button{font-size:13px}.tags time{margin-left:4px}.controls button{min-width:29px}#play{min-width:37px}.time{font-size:12px;gap:3px}.tools{gap:4px}.rail span{font-size:14px}.controls{margin-top:2px}#view{gap:15px}}
+@media(max-width:445px){.pick{grid-template-columns:min(33%,48px) 1fr;gap:8px}.pick strong{font-size:13px;line-height:1.27}.pick img{min-width:0}.time span{display:none}header p{font-size:11px;white-space:nowrap}#tip{font-size:13px}.tags button{font-size:12px}#rate{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="by"><svg viewBox="0 0 100 100" aria-hidden="true"><g opacity="1"><path d="M71.73 76.77 A40 40 0 0 1 6.05 32.47 L21.33 39.92 A23 23 0 0 0 59.09 65.39 Z" fill="#FCFDFE" opacity="1"></path><path d="M13.23 22.21 A40 40 0 0 1 36.43 10.39 L38.80 27.22 A23 23 0 0 0 25.46 34.02 Z" fill="#D8413C" opacity="1"></path><path d="M48.95 10.61 A40 40 0 0 1 71.73 23.23 L59.09 34.61 A23 23 0 0 0 45.99 27.35 Z" fill="#11938C" opacity="1"></path></g><rect x="84" y="6" width="14" height="88" rx="7" fill="#0574C7" opacity="1"></rect></svg><strong>Cinetic Studio</strong><h1>Effects</h1></div>
+  <p><span class="count">96 frames · </span>60 fps</p>
+</header>
+<section id="help"><h2>Make a local effects player</h2>
+  <p>Run the command from a project folder. Replace &lt;S&gt; with the installed skill’s scripts directory. Open the new file to compare each move.</p>
+  <code>python "&lt;S&gt;/fx_preview.py" --html moves.html</code></section>
+<div id="view" hidden>
+<section aria-label="Preview">
+  <div id="film" role="button" aria-label="Play or pause" tabindex="0">
+    <canvas id="screen" width="640" height="360" aria-hidden="true"></canvas>
+    <div id="loading" role="status">Preparing frames…</div>
+  </div>
+  <div class="track"><div id="band"></div>
+    <input type="range" min="0" max="95" step="1" value="44" id="timeline" aria-label="Frame">
+  </div>
+  <div class="controls">
+   <div class="tools">
+    <button id="play" aria-label="Play" title="Play or pause (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 3.5v17L21 12Z" fill="currentColor"/></svg></button>
+    <button id="prev" title="Previous frame (left)" aria-label="Previous frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+    <button id="next" title="Next frame (right)" aria-label="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5 15 12 5 19Z"/></svg></button>
+    <div class="time"><output for="timeline" id="frame">44</output><span> / 95</span></div>
+   </div>
+   <div class="tools">
+    <button id="loop" aria-pressed="true" aria-label="Loop" title="Loop (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11c3 0 5 1 5 4v1M9 4 5 8l4 4M19 16H8c-3 0-5-1-5-4v-1m12 1 4 4-4 4"/></svg></button>
+    <label><span class="speed">Speed</span>
+      <select id="rate" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value=".75">¾×</option><option value="1" selected>1×</option></select>
+    </label>
+   </div>
+  </div>
+  <div class="tags" id="steps"></div>
+  <div class="caption"><h2 id="title" aria-live="polite"></h2><code id="fn"></code></div>
+  <p id="note"></p>
+  <p id="tip"></p>
+</section>
+<nav id="pick" aria-label="Effects">
+<div class="rail"><span>Choose a move</span><span class="keys" id="keys"></span></div>
+<div id="choices"></div>
+</nav>
+</div>
+<footer hidden id="footer">
+  <span>Original test plates · Use your own artwork in the edit.</span>
+  <span class="keyhelp"><kbd>Space</kbd> play &nbsp; <kbd>← →</kbd> step &nbsp; <kbd>Shift</kbd> + arrow move six frames</span>
+</footer>
+</main>
+<script id="reel" type="application/json">[]</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const reel=JSON.parse($('reel').textContent)
+const studies={
+  coarse:['Resolution cut','fx.coarse_cut','Cut while the detail is gone',
+    'Watch the center of the flower. One picture loses detail, the other takes its place on frame 41 and the new detail comes into focus.',
+    'Try matching a small thumbnail to the same image in an editor. Anchor the grid on the part you want people to recognize.',
+    [34,41,51],['Break up','Image cut','Resolve']],
+  front:['Advancing matte','fx.Front.from_mask','Let a selection spill out',
+    'The first cells arrive inside the flower. The bright rim reaches the hole before it clears the corners of the frame.',
+    'Start with the item someone just selected. Try sending a color sample or a tiny preview through the selection before the new picture takes over.',
+    [22,44,68],['First cell','Crossing','Last cell']],
+  split:['Open a seam','fx.split','Make room for another picture',
+    'The two sides part at the same seam. Watch the change in speed across the surface and the instant when you can identify the picture underneath.',
+    'Open a gap between two words on a common baseline. Try a short, firm movement for a mechanical joint, or let a softer surface curl away.',
+    [23,44,64],['Open','Bend','Release']],
+  bands:['Moving bands','fx.bands','Set the order of arrival',
+    'Neighboring strips travel in the same direction. Each starts at a slightly different time. Blur peaks where the strip moves fastest.',
+    'Use the actual edges of a timeline, contact sheet or set of columns. Keep one item still for a moment and let the next composition assemble around it.',
+    [22,46,68],['First strip','Overlap','Settle']],
+  transfer:['Ink transfer','fx.Transfer','Move one drawing into another',
+    'Dots leave the petals at different times. They follow a curved path and then collect to form the bars of a waveform.',
+    'Try using the ink from a word that just disappeared. Give it a destination the viewer can recognize. Restore the exact outline when it lands.',
+    [18,43,72],['Lift','In flight','Collect']],
+  rack:['Shift focus','fx.rack','Trade places in depth',
+    'Two passing images get softer as they clear the center. The outline behind them comes into focus and stays sharp.',
+    'Give the last word of a question time to arrive. Let the moving foreground clear its first letter, then stop the focus change.',
+    [18,38,58],['Separate','Crossing','Focus']],
+  stamp:['Passing images','fx.stamp','Keep one place to look',
+    'The two rows move in opposite directions and slow together. The waveform stays clear while the pictures change around it.',
+    'Keep one short line readable for the whole pass. Time the fastest change near the edges. Pair the stop with an important word or sound.',
+    [14,44,88],['Gather','Hold','Clear']],
+  spill:['Light on contact','fx.spill','Light only the active edge',
+    'The light travels across the rim. It disappears inside the hole, then picks up the opposite side.',
+    'Use the part of a real stroke or control that just changed. Let nearby ink catch the light briefly and keep the resting outline clean.',
+    [17,43,72],['Approach','Contact','Falloff']],
+  halftone:['Halftone','fx.Halftone','Keep the center sharp',
+    'The two colors trade places at one edge. Follow a row of dots into the center. They disappear around the flower and return at the margins.',
+    'Try the same boundary across a line of type. Protect the narrowest strokes and the spaces between them. Check for shimmer at phone size.',
+    [18,43,68],['Enter','Reverse','Finish']]
+}
+const screen=$('screen'),ctx=screen.getContext('2d',{alpha:false})
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let pages=[],current=0,running=false,loop=true,frame=0,job=0,raf=0,offset=0,start=0
+function controls(on){
+  running=on
+  $('play').setAttribute('aria-label',on?'Pause':'Play')
+  $('icon').setAttribute('d',on?'M6 4h3v16H6ZM15 4h3v16h-3Z':'M7 3.5v17L21 12Z')
+}
+function remember(){
+  if(!pages.length)return
+  const hash='#'+reel[current].name+'/'+frame
+  if(hash!==location.hash)try{history.replaceState(null,'',hash)}catch{}
+}
+function stop(){controls(false);cancelAnimationFrame(raf)}
+function show(n){
+  frame=Math.max(0,Math.min(95,Math.trunc(n)))
+  $('timeline').value=frame
+  $('frame').value=String(frame).padStart(2,'0')
+  for(const key of $('steps').children)key.setAttribute('aria-pressed',String(+key.dataset.frame===frame))
+  if(!pages.length)return
+  const {poses,width:w,height:h}=reel[current]
+  const pos=poses[frame]
+  ctx.drawImage(pages[pos>>4],pos%4*w,((pos>>2)%4)*h,w,h,0,0,w,h)
+}
+function tick(t){
+  if(!running)return
+  const n=offset+Math.floor(Math.max(0,t-start)*.06*Number($('rate').value))
+  if(!loop&&n>95){show(95);stop();remember();return}
+  show(n%96)
+  raf=requestAnimationFrame(tick)
+}
+function play(){
+  if(!pages.length)return
+  cancelAnimationFrame(raf)
+  offset=frame===95?0:frame
+  start=performance.now()
+  controls(true)
+  raf=requestAnimationFrame(tick)
+}
+function toggle(){if(running){stop();remember()}else play()}
+function jump(f,keep=true){stop();show(f);if(keep)remember()}
+function readLocation(){
+  const [key,f]=location.hash.slice(1).split('/')
+  const k=reel.findIndex(m=>m.name===key)
+  const n=k<0?0:k
+  const exact=k>=0&&/^\d{1,2}$/.test(f)&&+f<96
+  return [n,exact?+f:studies[reel[n].name][5][1],exact]
+}
+function seekSheet(url){
+  const img=new Image()
+  img.src=url
+  return img.decode().then(()=>img)
+}
+async function choose(i,n=null,animate=false){
+  stop()
+  const generation=++job
+  current=i
+  const record=reel[i]
+  const [name,fn,title,note,tip,times,labels]=studies[record.name]
+  const pos=n??times[1]
+  pages=[]
+  $('loading').textContent='Preparing frames…'
+  $('loading').hidden=false
+  $('play').disabled=true
+  screen.width=record.width
+  screen.height=record.height
+  $('title').textContent=title
+  $('fn').textContent=fn
+  $('note').textContent=note
+  $('tip').textContent=tip
+  $('film').setAttribute('aria-label',name+' · Play or pause')
+  document.title=name+' · Cinetic Studio'
+  $('band').style.left=times[0]/95*100+'%'
+  $('band').style.right=(95-times[2])/95*100+'%'
+  for(const b of $('choices').children)b.setAttribute('aria-current',String(+b.dataset.i===i))
+  $('steps').replaceChildren()
+  times.forEach((f,k)=>{
+    const b=document.createElement('button')
+    b.dataset.frame=f
+    b.textContent=labels[k]
+    const when=document.createElement('time')
+    when.textContent=String(f)
+    b.append(when)
+    b.onclick=()=>jump(f)
+    $('steps').append(b)
+  })
+  show(pos)
+  try{history.replaceState(null,'','#'+record.name+'/'+pos)}catch{}
+  try{
+    const sheets=[]
+    for(const url of record.sheets){
+      sheets.push(await seekSheet(url))
+      if(generation!==job)return
+    }
+    pages=sheets
+    show(frame)
+    $('loading').hidden=true
+    $('play').disabled=false
+    if(animate&&frame===pos&&!document.hidden)play()
+  }catch{
+    if(generation===job)$('loading').textContent='Frame data unavailable. Rebuild the preview.'
+  }
+}
+function select(i){
+  choose(i,reduced.matches?null:0,!reduced.matches)
+  if(matchMedia('(max-width:805px)').matches)$('film').scrollIntoView({block:'start'})
+}
+function startGallery(){
+  $('help').hidden=true
+  for(const [i,record] of reel.entries()){
+    const btn=document.createElement('button'),img=new Image()
+    const label=document.createElement('strong'),key=document.createElement('kbd')
+    img.src=record.poster
+    img.alt=''
+    label.textContent=studies[record.name][0]
+    key.textContent=String(i+1)
+    btn.dataset.i=i
+    btn.className='pick'
+    btn.onclick=()=>select(i)
+    btn.append(img,label,key)
+    $('choices').append(btn)
+  }
+  $('keys').textContent=reel.length>1?'Keys 1–'+reel.length:''
+  $('view').hidden=$('footer').hidden=false
+  $('play').onclick=$('film').onclick=toggle
+  $('prev').onclick=()=>jump(frame-1)
+  $('next').onclick=()=>jump(frame+1)
+  $('timeline').oninput=e=>jump(+e.target.value,false)
+  $('timeline').onchange=remember
+  $('loop').onclick=()=>{$('loop').setAttribute('aria-pressed',String(loop=!loop))}
+  $('rate').onchange=()=>{if(running)play()}
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
+    if(e.repeat&&[' ','Enter','l','L'].includes(e.key)){e.preventDefault();return}
+    const k=e.key.toLowerCase()
+    if(k===' '||k==='enter'&&e.target===$('film'))toggle()
+    else if(k==='arrowleft'||k==='arrowright')jump(frame+(e.shiftKey?6:1)*(k==='arrowleft'?-1:1))
+    else if(k==='l')$('loop').click()
+    else if(k==='home'||k==='end')jump(k==='home'?0:95)
+    else if(/^[1-9]$/.test(k)&&+k<=reel.length)select(+k-1)
+    else return
+    e.preventDefault()
+  })
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  addEventListener('hashchange',()=>{const [i,n]=readLocation();choose(i,n)})
+  const [i,n,exact]=readLocation()
+  choose(i,exact||reduced.matches?n:0,!reduced.matches&&!exact)
+}
+if(reel.length)startGallery()
+</script>
+</body>
+</html>

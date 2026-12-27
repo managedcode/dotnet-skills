@@ -1,11 +1,14 @@
 """Preview the mechanics on original test plates. No footage or font required.
 
+python fx_preview.py --html effects.html
 python fx_preview.py --sheet FX.png
 python fx_preview.py --movie FX.mp4 --width 960
 python fx_preview.py --case transfer --movie points.mp4
 """
 import argparse
-import math
+import base64
+import json
+from functools import cache
 from pathlib import Path
 
 import cv2 as cv
@@ -18,7 +21,7 @@ else:
     import stage
 
 
-CASES = ("coarse", "front", "split", "bands", "transfer", "rack", "stamp", "spill")
+CASES = ("coarse", "front", "split", "bands", "transfer", "rack", "stamp", "spill", "halftone")
 FRAMES = 96
 
 
@@ -89,7 +92,7 @@ def plates(width):
     spark = fx.Front(u - .15 * v + .12 * np.cos(5 * v))
     solid = paper(fx.matte(cool, lemon, f))
     tiles = []
-    size = int(round(132 * scale))
+    size = round(132 * scale)
     ty, tx = np.indices((size, size), dtype=np.float32)
     edge = np.hypot(np.maximum(0, np.abs(tx - (size-1)/2) - size*.406),
                     np.maximum(0, np.abs(ty - (size-1)/2) - size*.406))
@@ -99,7 +102,18 @@ def plates(width):
         crop = plate[(h-side)//2:(h-side)//2+side, (w-side)//2:(w-side)//2+side]
         tiles.append(rgba(cv.resize(crop, (size, size), interpolation=cv.INTER_AREA), rounded))
 
+    @cache
+    def press():
+        screen = fx.Halftone(u + .14 * np.sin(7 * v) - .3 * v,
+                             cell=max(3, round(10 * scale)), spread=.24)
+        protect = 1 - smooth(np.clip((radius - .27) / .16, 0, 1))
+        return screen, protect, paper(fx.matte(coral, blank, aperture))
+
     def frame(name, i):
+        if name == "halftone":
+            screen, protect, reverse = press()
+            field = screen.at(phase(i, 18, 68), protect=protect)
+            return fx.matte(c, reverse, field)
         if name == "coarse":
             # The last few coarse cells hand the feature to the next image.
             return fx.coarse_cut(a, b, phase(i, 34, 51), cell=max(4, round(w/15)),
@@ -131,7 +145,7 @@ def plates(width):
             # Opposing image streams clear the read. Velocity is in px/frame.
             out = fx.matte(blank, ink, f)
             for lane in (-1, 1):
-                def spot(t):
+                def spot(t, lane=lane):
                     return (w * (.5 + lane * t), h * (.5 + lane * (.36 + .041 * np.sin(6 * t))))
                 def offset(frame):
                     return -.69 + .0045 * frame + .27 * smooth(phase(frame, 14, 39)) + \
@@ -155,20 +169,77 @@ def plates(width):
     return frame
 
 
+def gallery(path, cases, width):
+    """Build a seekable 60 fps sketchbook. Decode only the chosen study in the viewer."""
+    template = (Path(__file__).resolve().parents[1] / "assets" / "effects.html").read_text(
+        encoding="utf-8"
+    )
+    marker = '<script id="reel" type="application/json">[]</script>'
+    if template.count(marker) != 1:
+        raise ValueError("Check the effects viewer in the installed assets folder.")
+
+    width = min(width, 640)
+    height = width * 9 // 16
+    draw = plates(width)
+    rows = []
+
+    def data(image, quality):
+        ok, raw = cv.imencode(".webp", cv.cvtColor(image, cv.COLOR_RGB2BGR),
+                              [cv.IMWRITE_WEBP_QUALITY, quality])
+        if not ok:
+            raise OSError("Install OpenCV with WebP support.")
+        return "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
+
+    for name in cases:
+        poster = 39 if name == "coarse" else 44
+        plate = np.zeros((height * 4, width * 4, 3), np.uint8)
+        row = {"name": name, "width": width, "height": height, "sheets": [], "poses": []}
+        last = None
+        index = 0
+        for f in range(FRAMES):
+            picture = draw(name, f)
+            if f == poster:
+                row["poster"] = data(cv.resize(picture, (192, 108), interpolation=cv.INTER_AREA), 88)
+            # Holds point to their original pose. Keep each sheet at most 4 × 4.
+            if last is None or not np.array_equal(last, picture):
+                y, x = divmod(index % 16, 4)
+                plate[y*height:(y+1)*height, x*width:(x+1)*width] = picture
+                index += 1
+                if index % 16 == 0:
+                    row["sheets"].append(data(plate, 91))
+                    plate.fill(0)
+                last = picture
+            row["poses"].append(index - 1)
+        if index % 16:
+            row["sheets"].append(data(plate, 91))
+        rows.append(row)
+        print(f"Prepared {name} with {index} poses", flush=True)
+    payload = json.dumps(rows, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    page = template.replace(marker, marker.replace("[]", payload))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8", newline="\n") as out:
+        out.write(page)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--movie", type=Path, help="New .mp4 path for 60 fps silent tests")
     parser.add_argument("--sheet", type=Path, help="New .png path for a strip of each operation")
+    parser.add_argument("--html", type=Path, help="Local frame player with embedded images, up to 640 px wide")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--width", type=int, default=640)
     args = parser.parse_args()
-    if not (args.movie or args.sheet) or not (160 <= args.width <= 1920 and args.width % 32 == 0):
-        parser.error("Choose --movie or --sheet and a multiple of 32 from 160 through 1920.")
-    for dest, suffix in ((args.movie, ".mp4"), (args.sheet, ".png")):
+    if not (args.movie or args.sheet or args.html) or not (160 <= args.width <= 1920 and args.width % 32 == 0):
+        parser.error("Choose --html, --movie or --sheet and a multiple of 32 from 160 through 1920.")
+    for dest, suffix in ((args.movie, ".mp4"), (args.sheet, ".png"), (args.html, ".html")):
         if dest and (dest.exists() or dest.suffix.lower() != suffix):
             parser.error(f"Supply a new {suffix} path")
     cv.setNumThreads(1)
     cases = (args.case,) if args.case else CASES
+    if args.html:
+        gallery(args.html, cases, args.width)
+        if not args.movie and not args.sheet:
+            return
     if args.sheet:
         frame = plates(320)
         strips = []

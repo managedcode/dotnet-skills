@@ -2,11 +2,13 @@
 
 A launch film makes a case for the product. Someone watching with the sound off should be able to repeat the case. Someone turning it back on should feel why the movement works. Spend the production effort on the handful of seconds where language, visual invention and product behavior become the same thing.
 
-[Effects and timing](effects.md) · [Writing](launch.md#write-the-film-before-the-shot-list) · [Motion](launch.md#put-the-words-in-motion) · [Reading a reference](launch.md#read-a-transition) · [Without a reference](launch.md#invent-from-a-product-alone) · [Sound](launch.md#let-a-recording-change-the-picture) · [Review](launch.md#decide-whether-the-cut-deserves-to-ship)
+[Graphic storytelling](motion-design.md) · [Effects and timing](effects.md) · [Writing](launch.md#write-the-film-before-the-shot-list) · [Motion](launch.md#put-the-words-in-motion) · [Reading a reference](launch.md#read-a-transition) · [Without a reference](launch.md#invent-from-a-product-alone) · [Sound](launch.md#let-a-recording-change-the-picture) · [Review](launch.md#decide-whether-the-cut-deserves-to-ship)
 
 ## Choose the subject of the movement
 
-For software, spend the big visual moments on **what changes on screen**. A word becomes the query. A query fans into real matches. The correct phrase remains sharp while surrounding lines accelerate past it. On a cut the phrase is already in its destination. The camera can stay still through the entire passage.
+For a physical product, plan around a real change in use. Show which surface moves, where weight transfers and how contact changes the silhouette. Use lighting to keep scale, features and orientation clear. Let the cut reveal what is newly possible. A profile seen in the opening might fit a new space in the closing shot. A graphic explanation can make an internal action visible between them.
+
+For software, spend the big visual moments on **what changes on screen**. In [a launch with several features](motion-design.md#direct-a-launch-with-several-features), make the actions depend on one another. A word becomes the query. A query fans into real matches. The correct phrase remains sharp while surrounding lines accelerate past it. On a cut the phrase is already in its destination. The camera can stay still through the entire passage.
 
 Make one strip of five beats sampled **at equal times** from an admired passage and one from the new film. Then take the fastest three consecutive frames from each. Ask two different questions.
 

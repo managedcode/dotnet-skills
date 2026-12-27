@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'">
+<title>Motion study · Cinetic Studio</title>
+<style>
+:root{color-scheme:dark;--base:#101113;--lift:#1b1d21;--ink:#f7f7f5;--dim:#b3b4ba;--line:#343539;--in:#ffbc4d;--out:#5bb4ff;--clock:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--base);font:14px/1.5 system-ui,sans-serif}
+main{width:min(94%,1312px,max(1010px,calc(135vh + 148px)));margin:auto;padding-bottom:24px}
+button,input,select{cursor:pointer;min-height:36px;font:inherit;color:inherit;outline-offset:3px}
+button,select{background:var(--lift);border:none;border-radius:4px;padding:4px 11px}
+a{color:inherit;text-underline-offset:3px}
+a:hover{color:var(--in)}
+button:hover,select:hover{background:#292c32}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--in)}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}
+small,p,footer,.sub{font-size:13px;color:var(--dim);margin:0}
+svg{display:block;width:19px;height:19px;fill:currentColor}
+header,h1,.source,.control,.transport,.clock,.row,.values,.option,footer,.peak>span,.buttons{display:flex;align-items:center}
+header,.control,.clock,.row,.values,footer,.peak>span{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);margin-bottom:20px;gap:12px}
+h1{font-size:15px;letter-spacing:-.3px;font-weight:600;gap:11px;margin:0;white-space:nowrap}
+h1 svg{width:26px;height:26px;flex-shrink:0}
+h1 span{display:inline-block;font-weight:410;color:var(--dim);border-left:1px solid #494b52;padding-left:13px}
+.source{min-width:0;gap:6px;max-width:62%}
+select{max-width:100%;min-width:0}
+#film{overflow:hidden;text-overflow:ellipsis}
+#panel{flex:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25%,330px);gap:clamp(20px,3vw,46px)}
+section,aside{min-width:0}
+.clock,time,b,output,kbd{font:13px var(--clock);font-variant-numeric:tabular-nums}
+.clock{margin-top:13px;color:var(--dim)}
+.clock strong{color:var(--ink);font-weight:500}
+#still{background:#07070a;display:grid;place-items:center;position:relative;overflow:hidden;height:auto;min-height:120px;max-height:58vh;aspect-ratio:16/9;width:100%;cursor:pointer;padding:0;border-radius:0}
+#picture{display:block;position:absolute;inset:0;object-fit:contain;object-position:center;width:100%;height:100%}
+#fail{position:absolute;background:var(--lift);padding:10px;max-width:95%}
+#chart{position:relative;isolation:isolate;margin:10px 0;height:91px}
+#graph{background:#191b20;display:block;width:100%;height:100%}
+#range{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:transparent;z-index:4}
+#range::-webkit-slider-thumb{appearance:none;display:block;width:1px;height:90px;opacity:0}
+#range::-moz-range-thumb{border:0;width:1px;height:90px;opacity:0}
+#range::-moz-range-track{background:transparent}
+#cursor{position:absolute;top:-3px;bottom:-3px;width:2px;transform:translateX(-1px);background:#fff;box-shadow:0 0 2px #111}
+#cursor::before{content:"";position:absolute;left:-4px;top:-2px;border-radius:50%;width:10px;height:10px;background:#fff}
+#mark{position:absolute;top:0;bottom:0;background:#ffffff0d;border-inline:1px solid #cfd3e9}
+#mark::before,#mark::after{content:"";position:absolute;top:0;bottom:0;width:100vw;background:#0006}
+#mark::before{right:100%}#mark::after{left:100%}
+#bounds{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.control,.row,.transport,.buttons,.option{gap:7px}
+.control{flex-wrap:wrap}
+.transport button{display:grid;place-items:center;min-height:38px;min-width:35px;padding:4px;background:none}
+.transport button:hover{background:#24272c}
+#play{background:var(--ink);color:var(--base);width:38px;border-radius:50%}
+#play:hover{background:#ddd}
+.buttons kbd{font-size:12px;color:var(--dim);padding-left:6px}
+#markin[aria-pressed=true],#markout[aria-pressed=true]{color:var(--in)}
+.option{cursor:pointer;gap:4px;min-height:36px}
+input[type=checkbox]{accent-color:var(--in);width:15px;min-height:15px}
+#measure{margin:14px 0;color:var(--dim)}
+#measure.active{color:var(--ink);margin-bottom:4px}
+#spanNote{margin:0 0 12px}
+h2{font-size:clamp(22px,1.8vw,25px);font-weight:500;line-height:1.15;letter-spacing:-.035em;margin:0 0 11px;text-wrap:balance}
+aside p{margin-bottom:14px;line-height:1.47;text-wrap:pretty}
+.values{padding:9px 0;border-top:1px solid var(--line)}
+.amber{color:var(--in)}.blue{color:var(--out)}
+#ink{font-size:13px}
+#lead{font-size:13px;margin:6px 0 10px}
+.peak{display:block;width:100%;background:none;padding:7px 0;text-align:left;border-top:1px solid var(--line);border-radius:0}
+.peak span{margin-bottom:7px;font-size:13px;gap:8px}
+.peak b{font-size:12px}
+.peak canvas{display:block;width:100%;height:auto;max-height:15vh;object-fit:contain}
+#rows{margin:2px 0 8px}
+#sheet{font-size:13px}
+footer{padding-top:16px;margin-top:12px;gap:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+footer span{margin-right:auto}
+kbd{font-size:12px;color:var(--ink)}
+@media(max-width:970px){
+  main{width:min(94%,800px)}
+  header{height:64px;margin-bottom:15px}
+  .layout{grid-template-columns:1fr;gap:8px}
+  .info{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;border-top:1px solid var(--line);padding-top:18px}
+  #rows .peak{padding-top:3px;padding-bottom:10px}
+  #chart{height:74px}
+}
+@media(max-width:676px){
+  header{flex-direction:column;align-items:flex-start;height:auto;margin:0 0 10px;padding:13px 0 8px;gap:10px;border-bottom:0}
+  .source{max-width:100%;width:100%}
+  #film{flex:1}
+  #rate{padding:3px 4px}
+  #chart{height:60px}
+  #clock,.clock b,.clock strong{font-size:12px}
+  .control,.option{gap:5px}
+  .option{margin-left:auto;font-size:13px}
+  .buttons{width:100%}
+  .buttons button{flex:1}
+  #measure{margin:8px 0}
+  .info{display:block;padding-top:12px}
+  .peak canvas{max-height:22vh}
+  h1{font-size:14px}
+  footer{margin-top:18px}
+  footer>div{display:none}
+}
+@media(max-width:370px){
+  h1{gap:8px;font-size:13px}
+  .transport{gap:1px}
+  .clock,.clock b{font-size:11px}
+  .buttons kbd{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1><svg viewBox="0 0 100 100" aria-hidden="true"><g opacity="1"><path d="M71.73 76.77 A40 40 0 0 1 6.05 32.47 L21.33 39.92 A23 23 0 0 0 59.09 65.39 Z" fill="#FCFDFE" opacity="1"></path><path d="M13.23 22.21 A40 40 0 0 1 36.43 10.39 L38.80 27.22 A23 23 0 0 0 25.46 34.02 Z" fill="#D8413C" opacity="1"></path><path d="M48.95 10.61 A40 40 0 0 1 71.73 23.23 L59.09 34.61 A23 23 0 0 0 45.99 27.35 Z" fill="#11938C" opacity="1"></path></g><rect x="84" y="6" width="14" height="88" rx="7" fill="#0574C7" opacity="1"></rect></svg>Cinetic Studio <span>Motion study</span></h1>
+ <div class="source"><select id="film" aria-label="Source film"></select><select id="panel" aria-label="Section of frame"></select></div>
+</header>
+<div class="layout">
+ <section aria-label="Sampled pictures">
+  <button id="still" aria-label="Play or pause"><canvas id="picture"></canvas><span id="fail" role="alert" hidden></span></button>
+  <div class="clock"><span id="frame"></span><span id="position"></span></div>
+  <div id="chart">
+   <canvas id="graph" aria-hidden="true"></canvas>
+   <div id="bounds"><div id="mark" hidden></div></div><div id="cursor"></div>
+   <input type="range" min="0" max="10000" value="0" step="1" id="range" aria-label="Source time">
+  </div>
+  <div class="control">
+   <div class="transport">
+    <button id="play" aria-label="Play" title="Play or pause (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M7 3.5v17L21 12Z"/></svg></button>
+    <button id="back" aria-label="Previous sample" title="Previous sample (left)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5 9 12l10 7Z"/></svg></button>
+    <button id="next" aria-label="Next sample" title="Next sample (right)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5l10 7-10 7Z"/></svg></button>
+    <select id="rate" aria-label="Playback speed"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+   </div>
+   <label id="zoneLabel" class="option"><input id="region" type="checkbox" checked>Show region</label>
+   <div class="buttons">
+    <button id="markin" aria-pressed="false" title="Start on this picture">In <kbd>I</kbd></button>
+    <button id="markout" aria-pressed="false" title="End after this picture">Out <kbd>O</kbd></button>
+    <button id="clear" title="Clear the range">Clear <kbd>X</kbd></button>
+   </div>
+  </div>
+  <p id="measure">Mark the first and last readable pictures to time a phrase. Play to loop.</p>
+  <p id="spanNote" class="sub" hidden></p>
+ </section>
+ <aside class="info">
+  <div>
+   <h2 id="heading"></h2>
+   <p id="note"></p>
+   <div id="lines"></div>
+   <p id="ink"></p>
+  </div>
+  <div>
+   <div id="rows"></div>
+   <p id="lead"></p>
+   <a id="sheet" href=".">Open the current sheet</a>
+  </div>
+ </aside>
+</div>
+<footer>
+ <span>Silent · Local previews · Keep source material private</span>
+ <div><kbd>Space</kbd> Play or pause</div><div><kbd>←</kbd> <kbd>→</kbd> Step</div><div><kbd>Shift</kbd> + arrow moves 10 samples</div>
+</footer>
+</main>
+<script type="application/json" id="sources">"__SEQUENCE__"</script>
+<script>
+"use strict"
+const $=id=>document.getElementById(id)
+const films=JSON.parse($("sources").textContent)
+const titles={full:"Full frame",tl:"Top left",tr:"Top right",bl:"Bottom left",br:"Bottom right"}
+const inside="#ffbc4d",outside="#5bb4ff"
+const label=(id,txt)=>$(id).textContent=txt
+const pct=x=>(x*100).toFixed(1)+"%"
+const seconds=t=>t.toFixed(3)+" s"
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi))
+function option(name,value){return new Option(name,value)}
+if(!Array.isArray(films)||!films.length){
+  document.querySelector("main").textContent="Open index.html from a study made with study.py --every 2 --html."
+}else{
+  const pictures=new Map()
+  let film,view,samples,values,width,height,cursor=0,from=null,to=null,token=0,request=0,playing=false,anchor=0,startTime=0
+  const time=f=>film.times[f-film.first]??film.stop_time
+  const duration=()=>Math.max(.000001,film.stop_time-film.times[0])
+  const at=f=>100*(time(f)-film.times[0])/duration()
+  const number=()=>samples[cursor].f
+  const ctx=$("picture").getContext("2d",{alpha:false})
+  const ctxGraph=$("graph").getContext("2d",{alpha:false})
+  function sheet(name){
+    if(pictures.has(name)){
+      const cached=pictures.get(name)
+      pictures.delete(name)
+      pictures.set(name,cached)
+      return cached
+    }
+    const pic=new Image()
+    const ready=new Promise((ok,fail)=>{
+      pic.onload=()=>ok(pic)
+      pic.onerror=fail
+      pic.src=name
+    })
+    pictures.set(name,ready)
+    if(pictures.size>5)pictures.delete(pictures.keys().next().value)
+    return ready
+  }
+  function failed(){
+    $("fail").hidden=false
+    label("fail","Missing contact sheet. Keep this page beside all its PNGs.")
+    pause()
+  }
+  function timeline(){
+    // Regular samples, isolated short events and exact adjacent pairs in
+    // the two zone comparisons all share the source presentation clock.
+    const all=new Map()
+    const [dx,dy]=view.cell
+    function add(list,files,kind){
+      list.forEach((f,i)=>{
+        const page=Math.floor(i/view.per_sheet),off=i%view.per_sheet
+        const x=off%view.columns*dx+Math.floor((dx-width)/2)
+        const y=Math.floor(off/view.columns)*dy
+        all.set(f,{f,x,y,file:files[page],kind})
+      })
+    }
+    add(view.frames,view.sheets,"sample")
+    add(view.extra,view.checks,"check")
+    if(view.zones){
+      for(const [key,f] of Object.entries(view.zones.frames)){
+        const [left,y,step]=view.zones.closeups[key]
+        for(const [id,x] of [[f-1,left],[f,left+2*step]]){
+          if(!all.has(id))all.set(id,{f:id,x,y,file:view.zones.sheets[0],kind:"pair"})
+        }
+      }
+    }
+    return [...all.values()].sort((a,b)=>a.f-b.f)
+  }
+  function locate(t,nearest=false){
+    let l=0,r=samples.length
+    while(l+1<r){
+      const m=Math.floor((l+r)/2)
+      if(time(samples[m].f)<=t)l=m
+      else r=m
+    }
+    if(nearest&&r<samples.length&&t-time(samples[l].f)>time(samples[r].f)-t)return r
+    return l
+  }
+  function graph(){
+    const node=$("graph"),z=window.devicePixelRatio||1
+    const w=node.width=Math.round(node.clientWidth*z)
+    const h=node.height=Math.round(node.clientHeight*z)
+    const c=ctxGraph
+    c.fillStyle="#191b20";c.fillRect(0,0,w,h)
+    let top=.02
+    for(const row of values)for(const y of row.data)top=Math.max(y,top)
+    for(const row of values){
+      c.strokeStyle=row.color;c.lineWidth=1.5*z
+      c.lineJoin="round";c.beginPath()
+      for(let i=0;i<row.data.length;i++){
+        const x=w*at(film.first+i)/100,y=h-4*z-row.data[i]*(h-11*z)/top
+        if(!i)c.moveTo(0,y)
+        else c.lineTo(x,y)
+        if(i===row.data.length-1)c.lineTo(w,y)
+      }
+      c.stroke()
+    }
+  }
+  function markArea(box,color){
+    const [l,t,r,b]=box
+    ctx.lineWidth=1.5
+    ctx.strokeStyle="#0009";ctx.strokeRect(l-.75,t-.75,r-l+1.5,b-t+1.5)
+    ctx.lineWidth=1;ctx.strokeStyle=color
+    ctx.strokeRect(l+.5,t+.5,r-l-1,b-t-1)
+  }
+  async function draw(){
+    const version=++token
+    const sample=samples[cursor]
+    try{
+      const image=await sheet(sample.file)
+      if(token!==version)return
+      $("fail").hidden=true
+      ctx.drawImage(image,sample.x,sample.y,width,height,0,0,width,height)
+      if(view.zones&&$("region").checked){
+        markArea(view.zones.box,inside)
+        const box=view.ink[sample.f-film.first]?.box
+        if(box)markArea(box,"white")
+      }
+      if(playing){
+        // Keep the next page warm without pinning a full movie in memory.
+        const future=samples[Math.min(samples.length-1,cursor+7)]
+        if(future.file!==sample.file)sheet(future.file).catch(()=>{})
+      }
+    }catch{if(token===version)failed()}
+  }
+  function seek(index){
+    cursor=clamp(index,0,samples.length-1)
+    const {f,kind,file}=samples[cursor]
+    const n=f-film.first
+    label("frame","F "+f+"  ·  "+seconds(time(f)))
+    label("position",(kind==="sample"?"":kind+"  ·  ")+(cursor+1)+" / "+samples.length)
+    $("range").value=String(Math.round(at(f)*100))
+    $("range").setAttribute("aria-valuetext","Frame "+f+", "+seconds(time(f)))
+    $("cursor").style.left=at(f)+"%"
+    $("sheet").href=file
+    for(const row of values)row.output.textContent=pct(row.data[n])
+    const estimate=view.ink[n]
+    label("ink",estimate?.box?"Ink spans "+estimate.size_pct[0].toFixed(1)+"% of the view"+(estimate.touches_region?". Check the edge of the region.":"."):film.polarity?"No matching ink at this position.":"")
+    $("ink").hidden=!film.polarity
+    draw()
+  }
+  function bounds(){
+    return [from??0,to??samples.length-1]
+  }
+  function measure(){
+    const [l,r]=bounds()
+    const first=samples[l].f,last=samples[r].f
+    const width=time(last+1)-time(first)
+    const active=from!==null||to!==null
+    $("mark").hidden=!active
+    $("markin").setAttribute("aria-pressed",String(from!==null))
+    $("markout").setAttribute("aria-pressed",String(to!==null))
+    $("clear").disabled=!active
+    $("mark").style.left=at(first)+"%"
+    $("mark").style.width=(at(last+1)-at(first))+"%"
+    $("measure").classList.toggle("active",active)
+    const count=last-first+1
+    let report="F "+first+"–"+last+"  ·  "+seconds(width)+"  ·  "+count+" source frame"+(count===1?"":"s")
+    const at60=Math.round(60*width)
+    if(count!==at60)report+="  ·  ≈ "+at60+" at 60 fps"
+    label("measure",active?report:"Mark the first and last readable pictures to time a phrase. Play to loop.")
+    $("spanNote").hidden=!active||count===1
+    if(active&&count>1){
+      // Use all native differences within the marks. Exclude the change into the first frame.
+      const list=values.map(row=>{
+        const a=row.data.slice(first+1-film.first,last+1-film.first)
+        return row.label.toLowerCase()+" "+pct(a.reduce((n,x)=>n+x,0)/a.length)
+      })
+      label("spanNote","Mean change between marks · "+list.join("  ·  "))
+    }
+  }
+  function mark(side){
+    pause()
+    if(side==="in"){
+      from=cursor
+      if(to!==null&&to<from)to=null
+    }else if(side==="out"){
+      to=cursor
+      if(from!==null&&from>to)from=null
+    }else from=to=null
+    measure()
+  }
+  function pause(){
+    cancelAnimationFrame(request)
+    playing=false
+    $("symbol").setAttribute("d","M7 3.5v17L21 12Z")
+    $("play").setAttribute("aria-label","Play")
+  }
+  function tick(now){
+    if(!playing)return
+    const [l,r]=bounds()
+    const a=time(samples[l].f),b=time(samples[r].f+1)
+    const elapsed=Math.max(0,now-startTime)*Number($("rate").value)/1000
+    const t=a+((anchor-a+elapsed)%Math.max(.000001,b-a))
+    const i=clamp(locate(t),l,r)
+    if(i!==cursor)seek(i)
+    request=requestAnimationFrame(tick)
+  }
+  function play(){
+    pause()
+    const [l,r]=bounds()
+    if(r===l){seek(l);return}
+    if(cursor<l||cursor>=r)seek(l)
+    playing=true
+    $("symbol").setAttribute("d","M6 4h4v16H6zM14 4h4v16h-4Z")
+    $("play").setAttribute("aria-label","Pause")
+    startTime=performance.now();anchor=time(number())
+    request=requestAnimationFrame(tick)
+  }
+  function toggle(){playing?pause():play()}
+  function jump(index){pause();seek(index)}
+  function stats(){
+    values=[]
+    $("lines").replaceChildren()
+    const regional=!!view.zones
+    const both=regional&&view.zones.outside[0]!==null
+    $("zoneLabel").hidden=!regional
+    label("heading",both?"Where does the movement happen?":"When does the picture change?")
+    const stride=film.every===1?"Every source frame.":"Every "+film.every+" frames, plus selected checks."
+    const what=regional?"Each line tracks the share of pixels that changed by at least 22 levels in any channel.":"The line shows mean channel change as a fraction of the full 0–255 range."
+    label("note",stride+" "+what+" Measurements compare adjacent source frames. "+(both?"Both lines share a scale fitted to this view.":"The scale fits this view."))
+    function row(name,tint,color,data){
+      const line=document.createElement("div"),value=document.createElement("b")
+      line.className="values "+tint
+      line.append(document.createTextNode(name),value)
+      $("lines").append(line)
+      values.push({label:name,data,color,output:value})
+    }
+    if(regional){
+      row("Inside region","amber",inside,view.zones.inside)
+      if(both)row("Outside region","blue",outside,view.zones.outside)
+    }else row("Whole view","amber",inside,view.motion.map(x=>x/255))
+    $("rows").replaceChildren()
+    const pairs=regional?Object.entries(view.zones.frames):[]
+    $("lead").hidden=!pairs.length
+    if(pairs.length)label("lead","Before, changed pixels, after. Pick a pair to inspect the largest lead for either area. Step left to see the preceding frame.")
+    for(const [key,f] of pairs){
+      const el=document.createElement("button"),name=document.createElement("span"),id=document.createElement("b")
+      const image=document.createElement("canvas")
+      name.className=key==="inside"?"amber":"blue"
+      id.textContent="F "+f
+      el.className="peak"
+      name.append(key==="inside"?"Inside leads":"Outside leads",id)
+      el.append(name,image)
+      el.onclick=()=>jump(locate(time(f)))
+      $("rows").append(el)
+      const [x,y]=view.zones.closeups[key]
+      const w=image.width=3*width+8,h=image.height=height
+      sheet(view.zones.sheets[0]).then(pic=>{
+        image.getContext("2d").drawImage(pic,x,y,w,h,0,0,w,h)
+      }).catch(()=>{if(el.isConnected)failed()})
+    }
+  }
+  function chooseView(t){
+    pause()
+    view=film.views[$("panel").value]
+    width=film.preview[0];height=film.preview[1]
+    $("picture").width=width
+    $("picture").height=height
+    $("still").style.aspectRatio=width+"/"+height
+    samples=timeline()
+    stats()
+    graph()
+    mark("clear")
+    seek(locate(t,true))
+    $("play").disabled=$("still").disabled=$("range").disabled=$("back").disabled=$("next").disabled=samples.length<2
+  }
+  function chooseFilm(){
+    film=films[Number($("film").value)]
+    const panels=Object.keys(film.views)
+    $("panel").replaceChildren(...panels.map(k=>option(titles[k],k)))
+    $("panel").hidden=panels.length===1&&panels[0]==="full"
+    chooseView(film.times[0])
+  }
+  $("film").replaceChildren(...films.map((r,i)=>option((i+1)+" · "+r.file,i)))
+  $("film").onchange=chooseFilm
+  $("panel").onchange=()=>chooseView(time(number()))
+  $("region").onchange=draw
+  $("range").onpointerdown=pause
+  $("range").oninput=()=>jump(locate(film.times[0]+duration()*Number($("range").value)/10000,true))
+  $("play").onclick=$("still").onclick=toggle
+  $("back").onclick=()=>jump(cursor-1)
+  $("next").onclick=()=>jump(cursor+1)
+  $("rate").onchange=()=>{if(playing)play()}
+  $("markin").onclick=()=>mark("in")
+  $("markout").onclick=()=>mark("out")
+  $("clear").onclick=()=>mark("clear")
+  document.addEventListener("keydown",ev=>{
+    if(ev.metaKey||ev.altKey||ev.ctrlKey||ev.target.nodeName==="SELECT")return
+    const k=ev.key.toLowerCase(),step=ev.shiftKey?10:1
+    if(k===" "&&!ev.target.matches("button,input[type=checkbox]"))toggle()
+    else if(k==="arrowleft")jump(cursor-step)
+    else if(k==="arrowright")jump(cursor+step)
+    else if(k==="home")jump(0)
+    else if(k==="end")jump(samples.length-1)
+    else if(k==="i")mark("in")
+    else if(k==="o")mark("out")
+    else if(k==="x")mark("clear")
+    else return
+    ev.preventDefault()
+  })
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()})
+  chooseFilm()
+  // Optional local links into one measured interval, in source frame numbers.
+  const link=new URLSearchParams(location.hash.slice(1))
+  for(const key of ["in","out","at"]){
+    if(!/^\d+$/.test(link.get(key)||""))continue
+    const n=Number(link.get(key))
+    if(n<film.first||n>=film.stop)continue
+    jump(locate(time(n),true))
+    if(key!=="at")mark(key)
+  }
+  new ResizeObserver(graph).observe($("graph"))
+}
+</script>
+</body>
+</html>
