@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src blob:; media-src blob:; img-src data:">
+<title>Phrasing · Cinetic Studio</title>
+<style>
+:root{color-scheme:dark;--base:#101113;--shade:#191a1d;--type:#f4f4f1;--soft:#a5a7ad;--cut:#303237;--cue:#ffbd61;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--type);font:14px/1.5 system-ui,sans-serif}
+button,select{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:0;min-height:36px;border-radius:4px}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--cue);outline-offset:3px}
+button:hover,select:hover{background:#242629}
+svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:root{--accent:#ffbd61;--rim:#3f424b}
+body{margin:0;letter-spacing:-.016em}
+main{width:min(1470px,94%,max(1080px,calc(151vh - 106px)));margin:auto;padding:0 0 42px}
+button,input,select{font:inherit;letter-spacing:inherit}
+input,select{border:1px solid var(--rim);border-radius:5px;color:var(--type);background:var(--shade);padding:6px 9px;min-width:0}
+input[type=range]{accent-color:var(--accent);cursor:pointer;height:26px;margin:0;padding:0;border:0}
+input[type=checkbox]{accent-color:var(--accent);cursor:pointer;min-width:15px;min-height:15px;margin:0}
+header,.by,.tools,.fields,.copy,.range,.row,.buttons,.sceneHead,.lineHead,.foot{display:flex;align-items:center}
+header{height:74px;border-bottom:1px solid var(--cut);margin-bottom:26px;justify-content:space-between}
+.by{gap:10px}
+.by svg{width:26px;height:26px;stroke:none}
+.by strong,h1{font-size:15px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;margin:0}
+h1{font-weight:400;color:var(--soft);border-left:1px solid #47494c;padding-left:13px;margin-left:4px}
+.copy{font-weight:550;gap:8px;min-height:38px;justify-content:center;padding:0 15px;border-radius:32px;background:var(--type);color:var(--base)}
+.takeout{display:flex;align-items:center;gap:12px}
+#html{background:none;color:var(--type);border:1px solid #47494c}
+#html:hover{color:#ffcd83;border-color:#ffcd83}
+.copy:hover{background:#ffcd83}
+.copy:disabled{opacity:.55;cursor:default}
+.copy svg{width:17px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) clamp(282px,26%,369px);column-gap:clamp(20px,2.4vw,36px);row-gap:16px;align-items:start}
+section,aside{min-width:0}
+h2,h3,p{margin:0}
+h2{font-size:clamp(23px,2vw,29px);font-weight:520;letter-spacing:-.042em;line-height:1.18}
+h3{font-size:17px;font-weight:530;letter-spacing:-.035em}
+p,.hint,.quiet,small{font-size:13px;line-height:1.5;color:var(--soft);text-wrap:pretty}
+p{margin-top:7px;line-height:1.58}
+button:active{translate:0 1px}
+kbd,.number,output{font-family:var(--mono);letter-spacing:0;font-size:12px}
+#plate{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer;background:#eff1f4}
+picture{min-width:0;display:block}
+.tools{margin-top:6px;gap:7px}
+.tools button{min-width:33px;display:grid;place-items:center}
+.tools select{padding:1px 5px;text-align:center;border:0;min-height:29px;appearance:none;min-width:48px}
+.tools svg{width:17px;height:17px}
+#play{background:var(--type);color:var(--base);height:34px;min-height:34px;min-width:34px;border-radius:50%;margin-right:3px}
+#play:hover{background:var(--accent)}
+#play svg{stroke:none;fill:currentColor}
+#seek{flex:1;margin:0 8px;appearance:none;background:transparent;height:28px}
+#seek::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--now,0%),#3c3e44 var(--now,0%));height:3px;border-radius:3px}
+#seek::-moz-range-track{background:linear-gradient(to right,var(--accent) var(--now,0%),#3c3e44 var(--now,0%));height:3px;border-radius:3px}
+#seek::-webkit-slider-thumb{appearance:none;background:#fff;width:13px;height:13px;border:0;border-radius:50%;margin-top:-5px}
+#seek::-moz-range-thumb{background:#fff;width:13px;height:13px;border:0;border-radius:50%}
+.tools button[aria-pressed=true]:not(#play){color:var(--cue)}
+.tools .number{font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:4px}
+.number span{color:var(--soft)}
+.fields,.range{justify-content:space-between;gap:14px;min-height:40px}
+.fields select{max-width:70%}
+.section-top{margin:0 0 17px}
+#copyline{width:100%;font-size:15px;line-height:1.4;margin-bottom:6px;padding:10px 11px;background:#1a1b1f}
+.lineHead,.sceneHead,.foot{justify-content:space-between;gap:12px}
+.lineHead{margin:0 0 5px}
+.foot{flex-wrap:wrap;margin-top:12px;gap:10px}
+.chosen{color:var(--cue)}
+#note,#warning,#edgeWarning{margin:6px 0 0}
+#warning,#edgeWarning{color:#ffb084}
+.controls{margin-top:18px;border-top:1px solid var(--cut);padding-top:16px}
+#pickFont{padding:0 10px;background:var(--shade);max-width:60%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#pickFont:hover{background:#27292f}
+.fields .caption{color:var(--soft)}
+.range{display:grid;grid-template-columns:86px minmax(50px,1fr) 51px;gap:8px}
+.range output{justify-self:end}
+.check{display:flex;gap:10px;align-items:center;min-height:36px}
+.tuner{margin-top:21px}
+.sceneHead h3{display:inline}
+.sceneHead .quiet{display:inline}
+.under{color:var(--cue);padding:0 6px}
+#lanes{position:relative;margin:6px 0 0;--end:0%;--length:0%;--time:0%;--tail:152px}
+.axis,.lane{display:grid;align-items:center;grid-template-columns:clamp(124px,23%,244px) minmax(80px,1fr) 47px;gap:14px}
+.lane{border-top:1px solid var(--cut);min-height:40px}
+.lane:last-child{border-bottom:1px solid var(--cut)}
+.heading{font-size:12px;color:var(--soft)}
+.heading time:first-child{color:var(--accent)}
+.lane .group{display:block;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.line{position:relative;height:34px;display:flex;align-items:center;isolation:isolate}
+.line .meter{position:absolute;height:20px;left:var(--on);width:calc(100% - var(--on));border-radius:3px;background:var(--shade);pointer-events:none;overflow:hidden}
+.line .meter::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--length);background:linear-gradient(to right,#f3a448,#605340)}
+.line .meter::after{content:'';position:absolute;height:18px;left:0;top:1px;border-left:2px solid #ffc981}
+.line input[type=range]{margin:0 -4px;appearance:none;background:transparent;width:calc(100% + 8px);height:30px;z-index:2;cursor:ew-resize}
+.line input[type=range]::-webkit-slider-thumb{appearance:none;background:transparent;border:none;width:8px;height:28px}
+.line input[type=range]::-moz-range-thumb{background:transparent;border:0;width:8px;height:28px}
+.line .needle{position:absolute;top:-3px;bottom:-3px;left:var(--time);width:1px;background:#efefef;pointer-events:none;z-index:1}
+.lane output{text-align:right;font-size:13px}
+.lane:focus-within .group,.lane:hover .group,.lane:focus-within output,.lane:hover output{color:var(--cue)}
+.axis{margin-bottom:6px}
+.axis .pair{display:flex;justify-content:space-between}
+.axis span:last-child{text-align:right}
+.buttons{gap:7px}
+.buttons button{padding:1px 9px;font-size:13px}
+.buttons button[aria-pressed=true]{color:var(--cue);background:#292c32}
+.buttons button:disabled{cursor:default;color:#777b83}
+details{margin-top:28px;border-top:1px solid var(--cut);padding-top:16px}
+summary{cursor:pointer;max-width:max-content;min-height:32px}
+details p{max-width:85ch;line-height:1.6}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;padding:18px;margin:15px 0 0;font:13px/1.6 var(--mono);color:#e1e4eb;background:#1b1c21;max-width:100%}
+button:disabled{cursor:default}
+.more{margin:18px 0 0;padding-top:13px;border-top:1px solid var(--cut)}
+#finish{color:#cfced2;font-size:13px}
+footer{padding-top:16px}
+@media(min-width:901px){
+  .dt{position:sticky;top:16px}
+}
+@media(max-width:900px){
+  main{width:94%}header{height:59px;margin-bottom:15px}
+  .desk{grid-template-columns:1fr}
+  aside{display:grid;grid-template-columns:1fr 1fr;gap:4px 27px;border-top:1px solid var(--cut);padding-top:18px;align-items:start}
+  aside .controls{border:none;margin-top:0;padding-top:0}
+  .more{grid-column:span 2}
+  .tuner{margin-top:8px}
+}
+@media(max-width:900px) and (max-aspect-ratio:9/10){
+  html{scroll-padding-top:calc(53vw + 66px)}
+  .dt{display:contents}
+  .monitor{position:sticky;top:0;z-index:5;background:var(--base);padding:4px 0 6px;border-bottom:1px solid var(--cut)}
+  .tuner{margin-top:0}
+}
+@media(max-width:630px){
+  body{font-size:14px}
+  .copy{min-height:35px;font-size:13px;gap:6px;padding:0 11px}
+  .copy svg{width:15px}
+  .tools{gap:3px}
+  .tools #play{min-width:29px;min-height:29px;height:29px;margin:0}
+  .tools button{min-width:28px}
+  .tools .number{font-size:11px;margin:0 2px}
+  .tools select{min-width:39px;font-size:13px}
+  #seek{margin:0 7px}
+  .by{gap:6px}
+  .by svg{width:22px;height:22px}
+  .by strong,h1{font-size:13px}
+  h1{padding-left:9px;margin-left:0}
+  .wide{display:none!important}
+  aside{display:block}
+  aside .controls{margin-top:15px;border-top:1px solid var(--cut);padding-top:13px}
+  .axis,.lane{grid-template-columns:minmax(70px,28%) minmax(70px,1fr) 29px;gap:8px}
+  .foot{font-size:13px}
+  .sceneHead{gap:3px}
+  .buttons{gap:3px}
+  .lane .group{font-size:13px}
+  .lane{min-height:43px}
+  .tuner{margin-top:6px}
+}
+@media(max-width:390px){
+  .copy svg{display:none}
+  .tools #prev,.tools #next{display:none}
+  .tools .number span{display:none}
+  .tools .number::before{content:"F "}
+  .by strong{font-size:12px}
+  .by svg{width:18px}
+  h1{padding-left:7px}
+  .by{gap:4px}
+}
+#audio{color:var(--cue)}
+#soundRow{--time:0%;margin-top:5px}
+#soundRow p{margin:0 0 7px;font-size:12px}
+#mute{display:flex;align-items:center;gap:7px;line-height:1.28}
+#mute[aria-pressed=true]{color:var(--soft)}
+#mute svg{width:16px}
+#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trace{position:absolute;height:34px;width:100%;left:0;pointer-events:none}
+#remove{font-size:20px;justify-self:end;width:30px}
+#offset{justify-self:end;white-space:nowrap;font-size:11px}
+#soundRow .trackRow{font-size:12px;min-height:34px;border:0;color:var(--soft)}
+#audioError{color:var(--accent)}
+@media(max-width:630px){.trackRow input{margin-right:20px}.buttons button{padding:1px 5px}}
+@media(max-width:390px){.sceneHead{flex-wrap:wrap;row-gap:0}.sceneHead h3{font-size:15px}.sceneHead .buttons button{font-size:12px;padding:1px 4px}.sceneHead .buttons{gap:1px}}
+@media(max-width:535px){.takeout{gap:7px}.by strong{display:none}.by h1{padding:0 0 0 1px;border:0;color:var(--type);font-weight:550}.copy svg{display:none}}
+@media(max-width:360px){.copy{padding:0 8px;font-size:12px}}
+@media(min-width:901px) and (max-height:850px){header{height:60px;margin-bottom:16px}.section-top{margin-bottom:13px}.tuner{margin-top:11px}.range{min-height:36px}.more{margin-top:8px}.controls{margin-top:12px;padding-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="by"><svg viewBox="0 0 100 100" aria-hidden="true"><g opacity="1"><path d="M71.73 76.77 A40 40 0 0 1 6.05 32.47 L21.33 39.92 A23 23 0 0 0 59.09 65.39 Z" fill="#FCFDFE" opacity="1"></path><path d="M13.23 22.21 A40 40 0 0 1 36.43 10.39 L38.80 27.22 A23 23 0 0 0 25.46 34.02 Z" fill="#D8413C" opacity="1"></path><path d="M48.95 10.61 A40 40 0 0 1 71.73 23.23 L59.09 34.61 A23 23 0 0 0 45.99 27.35 Z" fill="#11938C" opacity="1"></path></g><rect x="84" y="6" width="14" height="88" rx="7" fill="#0574C7" opacity="1"></rect></svg><strong>Cinetic Studio</strong><h1>Phrasing</h1></div>
+  <div class="takeout">
+  <button class="copy" id="html" title="Save a 2.5-second silent shot with the lettering baked in" aria-describedby="htmlHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Save HTML</span></button>
+  <button class="copy" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1zM15 5V3H3v12h2"/></svg><span aria-live="polite">Copy Python</span></button></div></header>
+<div class="desk">
+ <section class="dt" aria-label="Phrase timing">
+  <div class="monitor">
+  <canvas id="plate" width="1280" height="720" tabindex="0" role="button" aria-label="Play or pause the phrase"></canvas>
+  <div class="tools">
+   <button id="play" aria-label="Play" title="Play or pause (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 3.5v17L21 12Z"/></svg></button>
+   <button id="prev" title="Previous frame (left)" aria-label="Previous frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path  d="M5 5v14M19 5 9 12l10 7Z"/></svg></button>
+   <button id="next" title="Next frame (right)" aria-label="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path  d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+   <input type="range" id="seek" aria-label="Frame" min="0" step="1" value="0">
+   <output for="seek" class="number"><b id="at"></b><span> / <span id="last"></span></span></output>
+   <select id="rate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option></select>
+   <button id="loop" aria-label="Loop" aria-pressed="true" title="Loop (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path  d="M5 8h11c3 0 5 1 5 4v1M9 4 5 8l4 4M19 16H8c-3 0-5-1-5-4v-1m12 1 4 4-4 4"/></svg></button>
+  </div>
+  </div>
+  <div class="tuner">
+   <div class="sceneHead"><h3>Group starts</h3><div class="buttons"><input id="waveFile" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac" hidden><button id="audio" title="Use a local audio file up to three minutes">Add sound</button><button id="save" title="Keep a snapshot of the current settings">Save A</button><button aria-keyshortcuts="A" id="switch" aria-pressed="false" disabled>Compare A</button></div></div>
+   <div class="axis heading"><span>Words</span><div id="measure" class="pair"></div><span>Frame</span></div>
+   <div id="lanes"></div>
+   <div id="soundRow" hidden>
+    <div class="lane">
+     <button id="mute" class="group" aria-label="Mute recording" aria-pressed="false" title="Play with or without the recording">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="on" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg><span id="filename"></span>
+     </button>
+     <div class="line"><canvas width="1200" height="40" id="trace"></canvas><input id="waveCursor" aria-label="Seek by waveform" type="range" min="0" max="149" value="0"><span class="needle"></span></div>
+     <button id="remove" aria-label="Remove audio" title="Remove audio">×</button>
+    </div>
+    <label class="lane trackRow">Clip start<input id="voiceFrame" aria-label="First frame used in the recording" type="range" min="0" max="0" value="0"><output id="offset" for="voiceFrame"></output></label>
+    <p>Shift the clip to select 2.5 seconds. Slower playback lowers the pitch.</p>
+   </div>
+   <p role="status" id="audioError" hidden></p>
+   <div class="foot">
+    <span id="finish" aria-live="polite"></span>
+    <div class="buttons"><button class="under" id="spread">Space evenly</button><button class="under" id="restart">Reset</button></div>
+   </div>
+   <p class="hint">Drag the start of a group or use its arrow keys. Click its words to check the arrival. Save A, adjust the timing and press A to compare at the same frame.</p>
+  </div>
+ </section>
+ <aside>
+  <div>
+   <div class="section-top">
+    <h2>Time a sentence</h2>
+    <p>Say it aloud. Set a break where the voice takes a turn. Does the key word land at the right moment?</p>
+   </div>
+   <div class="lineHead"><label for="copyline">One line</label><span class="quiet">Use <b class="chosen">|</b> to split groups</span></div>
+   <input aria-describedby="warning" dir="ltr" id="copyline" spellcheck="false" autocapitalize="off" type="text" maxlength="160" value="How do you | search | for a sound?">
+   <p id="warning" hidden role="status"></p>
+   <div class="fields"><span>Typeface</span><button id="pickFont" type="button" title="Use a local regular or medium sans TTF or OTF">Choose font…</button><input id="file" type="file" hidden accept=".ttf,.otf"></div>
+   <label class="fields"><span>Paper</span><select id="scheme"><option value="light">Warm white</option><option value="night">Night</option><option value="ink">Ultramarine</option></select></label>
+   <label class="range">Type size <input type="range" id="size" min="52" max="164" value="101" step="1"><output id="outsize" for="size"></output></label>
+  </div>
+  <div class="controls">
+   <label class="fields">Arrival<select id="style"><option value="mask">Under an edge</option><option value="soft" selected>Into focus</option></select></label>
+   <label class="range">Lead <input type="range" id="lead" min="0" max="16" value="5" step="1"><output id="outlead" for="lead"></output></label>
+   <label class="range">Centering <input type="range" id="move" min="6" max="50" value="22" step="1"><output id="outmove" for="move"></output></label>
+   <label class="range"><span id="lift">Lift</span> <input type="range" id="drop" min="0" max="126" value="37" step="1"><output id="outdrop" for="drop"></output></label>
+   <label class="range">Softness <input type="range" id="blur" min="0" max="22" value="11" step="1"><output id="outblur" for="blur"></output></label>
+   <label class="range">Half-life <input type="range" id="decay" min="1" max="7" value="3" step="0.25"><output id="outdecay" for="decay"></output></label>
+   <label class="range">Travel <input type="range" id="length" min="6" max="50" value="24" step="1"><output id="outlength" for="length"></output></label>
+   <label class="check" id="balanceRow"><input id="balance" type="checkbox" checked>Center as it grows</label>
+   <label class="check"><input id="tint" type="checkbox" checked>Color the arriving ink</label>
+   <p id="edgeWarning" role="status" hidden></p>
+   <p id="note">Lead opens space before a group enters. With each half-life the remaining movement halves.</p>
+  </div>
+  <p class="more">This browser sketch uses your local font metrics. Studio shapes the whole line in the render. Check the fit again there.</p>
+ </aside>
+</div>
+<details id="recipe">
+ <summary>Use this motion in a film</summary>
+ <p id="htmlHelp"><strong>Save HTML</strong> makes a silent, self-contained 2.5-second shot. The drawing includes your text as transparent 1080p masks. Your font file and audio stay here. Open the saved file in a browser or render it with <code>canvas_movie.py</code>. In a larger film, wait for <code>window.cinetic.ready</code> and call <code>window.cinetic.words(ctx, f)</code> over your artwork.</p>
+ <p><strong>Copy Python</strong> keeps the words editable. Add the installed skill’s <code>scripts</code> folder to your Python path and set <code>font</code> to a licensed regular or medium sans font file. Call <code>words(canvas, f)</code> with a Skia canvas at 1920 × 1080 and a local frame number at 60 fps. Mix your audio separately. It paints just the ink. Let the picture finish the thought. With a search, a matching sound could answer the question before the cut.</p>
+ <pre id="code" tabindex="0"></pre>
+</details>
+<footer><span class="quiet">Use one short line in a left-to-right script. The shaded length in each row is the arrival time at 60 fps. The page runs offline. Closing it clears your edits, saved take and local files.</span></footer>
+</main>
+<script>
+'use strict'
+// A local rehearsal at 60 fps. Keep the two arrival curves in sync with kinetic.py.
+const $=id=>document.getElementById(id)
+const plate=$('plate'),c=plate.getContext('2d',{alpha:false})
+const W=1920,H=1080,frames=150,tracking=-.027
+const media=window.matchMedia('(prefers-reduced-motion: reduce)')
+const inputs=['copyline','size','scheme','style','lead','move','drop','blur','decay','length','balance','tint']
+const colors={light:['#f5f2eb','#1b1916','#ef551c'],night:['#13141a','#fff8eb','#8b8bff'],ink:['#1235ce','#f7f8ff','#65ecff']}
+const label=n=>String(n).padStart(3,'0')
+const px=id=>Number($(id).value)
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
+const range=n=>Array.from({length:n},(_,i)=>i)
+function spread(n){return range(n).map(i=>4+Math.round(i*Math.min(20,66/Math.max(1,n-1))))}
+let current=0,playing=false,cycle=true,rid=0,epoch=0,first=0,mute=false
+let groups=[],parts=[],starts=[4,23,41],line={},paper,ink,tint,valid=false
+let typeface='system-ui, sans-serif',activeFont=null,serial=0
+let preserved=[],saved=null,takeB=null,comparing=false,copyVersion=0
+const all=inputs.map($)
+function state(){
+  return {face:activeFont,fontLabel:$('pickFont').textContent,values:all.map(el=>el.type==='checkbox'?el.checked:el.value),starts:[...starts],previous:[...preserved]}
+}
+function resetCopy(){
+  ++copyVersion
+  $('copy').querySelector('span').textContent='Copy Python'
+}
+function take(snapshot){
+  all.forEach((el,i)=>{
+    if(el.type==='checkbox')el.checked=snapshot.values[i]
+    else el.value=snapshot.values[i]
+  })
+  starts=[...snapshot.starts]
+  preserved=[...snapshot.previous]
+  if(snapshot.face!==activeFont)chooseFace(snapshot.face,snapshot.fontLabel)
+}
+const initial=state()
+// An optional local take. Build one short sample-accurate loop. Keep audio
+// stopped during a scrub, and use the audio clock while the take plays.
+let recording=null,clock=null,voice=null,slice=null,clipName='',version=0,token=0
+let onset=0,levels=[],audioStart=0
+const snd=$('voiceFrame')
+const graph=$('trace')
+function waveform(){
+  const g=graph.getContext('2d')
+  g.clearRect(0,0,graph.width,graph.height)
+  g.fillStyle='#9599a2'
+  for(const [i,[low,high]] of levels.entries()){
+    g.fillRect(i,20-high*19,1,Math.max(1,(high-low)*19))
+  }
+}
+function silence(){
+  ++token
+  if(voice){voice.stop();voice.disconnect();voice=null}
+}
+function selectSound(){
+  const freq=recording.sampleRate
+  const size=Math.round(freq*frames/60)
+  const point=Math.round(onset*freq/60)
+  slice=new AudioBuffer({length:size,sampleRate:freq,numberOfChannels:recording.numberOfChannels})
+  const width=graph.width
+  const peaks=Array.from({length:width},()=>[0,0])
+  for(let i=0;i<recording.numberOfChannels;i++){
+    const buffer=recording.getChannelData(i).subarray(point,point+size)
+    slice.copyToChannel(buffer,i)
+    for(let j=0;j<buffer.length;j++){
+      const bin=peaks[Math.floor(j*width/size)]
+      bin[0]=Math.min(bin[0],buffer[j]);bin[1]=Math.max(bin[1],buffer[j])
+    }
+  }
+  const max=Math.max(.001,...peaks.map(([l,h])=>Math.max(-l,h)))
+  levels=peaks.map(([l,h])=>[l/max,h/max])
+  waveform()
+  $('filename').textContent=clipName
+  $('offset').title='Frame '+onset+' in the local recording'
+  $('offset').textContent=(onset/60).toFixed(2)+' s'
+  snd.value=String(onset)
+  snd.setAttribute('aria-valuetext','Frame '+onset)
+  adjust()
+}
+async function startSound(){
+  const stamp=++token
+  try{
+    if(!clock||clock.state==='closed')clock=new AudioContext()
+    if(clock.state!=='running')await clock.resume()
+    if(!playing||stamp!==token)return
+    voice=clock.createBufferSource()
+    voice.buffer=slice
+    voice.playbackRate.value=px('rate')
+    voice.loop=cycle
+    voice.connect(clock.destination)
+    audioStart=clock.currentTime
+    voice.start(audioStart,first/60)
+    rid=requestAnimationFrame(tick)
+  }catch{
+    if(stamp!==token)return
+    play(false)
+    soundNote('Playback unavailable. Remove the take to continue in silence.')
+  }
+}
+function soundNote(s=''){
+  $('audioError').textContent=s
+  $('audioError').hidden=!s
+}
+function removeSound(){
+  play(false)
+  ++version
+  recording=null;slice=null;levels=[];clipName='';onset=0
+  snd.value='0';snd.max='0'
+  $('soundRow').hidden=true
+  $('audio').hidden=false
+  $('audio').disabled=false
+  $('audio').textContent='Add sound'
+  soundNote();adjust()
+}
+async function audioInfo(f){
+  const media=document.createElement('audio')
+  media.preload='metadata'
+  const url=URL.createObjectURL(f)
+  try{
+    return await new Promise((ok,no)=>{
+      media.onloadedmetadata=()=>ok(media.duration)
+      media.onerror=no
+      media.src=url
+    })
+  }finally{URL.revokeObjectURL(url)}
+}
+$('audio').onclick=()=>$('waveFile').click()
+$('waveFile').onchange=async()=>{
+  const f=$('waveFile').files[0]
+  if(!f)return
+  $('waveFile').value=''
+  play(false)
+  soundNote()
+  const serial=++version
+  $('audio').disabled=true
+  $('audio').textContent='Reading…'
+  try{
+    if(!/\.(wav|mp3|m4a|ogg|aac|flac)$/i.test(f.name)||f.size>48*1024*1024)throw new Error()
+    const duration=await audioInfo(f)
+    if(!(duration>0&&duration<=180.1))throw new Error()
+    if(serial!==version)return
+    const decoder=new OfflineAudioContext(1,1,48000)
+    const source=await decoder.decodeAudioData(await f.arrayBuffer())
+    if(serial!==version)return
+    if(source.numberOfChannels>2||source.duration>180.1)throw new Error()
+    play(false)
+    recording=source;clipName=f.name;onset=0
+    snd.max=String(Math.max(0,Math.ceil(60*source.duration)-1))
+    selectSound()
+    $('soundRow').hidden=false
+    $('audio').hidden=true
+    jump(0)
+  }catch{
+    if(serial===version){
+      removeSound()
+      soundNote('Choose a local mono or stereo file up to three minutes and 48 MB, such as a WAV or MP3.')
+    }
+  }
+}
+$('remove').onclick=removeSound
+snd.oninput=()=>{play(false);onset=px('voiceFrame');selectSound();jump(0)}
+$('waveCursor').oninput=e=>jump(Number(e.target.value))
+
+$('mute').onclick=()=>{
+  mute=!mute
+  $('mute').setAttribute('aria-pressed',String(mute))
+  $('mute').setAttribute('aria-label',mute?'Unmute recording':'Mute recording')
+  $('on').setAttribute('d',mute?'M16 9l6 6M16 15l6-6':'M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13')
+  if(playing)play(true)
+}
+function settings(){
+  const soft=$('style').value==='soft'
+  const center=!soft||$('balance').checked
+  const settle=soft?7*px('decay'):px('length')
+  return {soft,center,settle,move:center?px('move'):0,lead:center?px('lead'):0}
+}
+function recipe(){
+  const v=settings()
+  const color=str=>'0xff'+str.slice(1)
+  const arg=JSON.stringify(groups).replaceAll('","','", "')
+  const list='['+starts.join(', ')+']'
+  const l=$('tint').checked?', '+(v.soft?'start_color':'accent')+'='+color(tint):''
+  const trans=v.soft
+    ? 'phrase.read(f, starts, half='+px('decay')+', offset=(0, '+px('drop')+'),\n                            balance='+(v.center?'True':'False')+', lead='+v.lead+(v.center?', move='+v.move:'')+')'
+    : 'phrase.at(f, starts, duration='+px('length')+', lead='+v.lead+', move='+v.move+')'
+  const lift=v.soft?'':', lift=height + '+px('drop')+', mask=True'
+  return ['import kinetic as kt','','# Set font to your own regular or medium sans file. A 1920 × 1080 stage.',
+    ...(recording?['# First frame in the local recording at 60 fps: '+onset+'.']:[]),
+    'groups = '+arg,'starts = '+list,
+    'title = kt.title(font, " ".join(groups), size='+px('size')+', tracking='+tracking+')',
+    'phrase = kt.Phrase(title, groups)',
+    ...(v.soft?[]:['height = title.ink[3] - title.ink[1] + 2']),'','',
+    'def words(canvas, f):','    # Draw on your artwork. Preview background '+color(paper)+'.',
+    '    for word in '+trans+':','        word.draw(canvas, '+color(ink)+', blur='+px('blur')+l+lift+')'].join('\n')
+}
+function measure(ctx){
+  const size=px('size')
+  ctx.font='400 '+size+'px '+typeface
+  ctx.textAlign='left'
+  ctx.textBaseline='alphabetic'
+  ctx.fontKerning='normal'
+  if('letterSpacing' in ctx)ctx.letterSpacing=(size*tracking)+'px'
+}
+function typeset(){
+  measure(c)
+  let prefix=''
+  const text=groups.join(' ')
+  const metrics=c.measureText(text)
+  const left=-metrics.actualBoundingBoxLeft, right=metrics.actualBoundingBoxRight
+  const x=(W-left-right)/2,y=(H+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2
+  line={text,x,y,w:right-left,height:metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent+2}
+  let l=Infinity,r=-Infinity
+  parts=groups.map(word=>{
+    const a=prefix?c.measureText(prefix).width:0,m=c.measureText(word)
+    const start=x+a-m.actualBoundingBoxLeft,end=x+a+m.actualBoundingBoxRight
+    const top=y-m.actualBoundingBoxAscent,bottom=y+m.actualBoundingBoxDescent
+    l=Math.min(l,start);r=Math.max(r,end)
+    prefix+=word+' '
+    return {word,x:x+a,y,start,end,top,bottom,shift:(W-l-r)/2}
+  })
+  parts.at(-1).shift=0
+}
+// This function is shared with the exported film. Paint with a local
+// origin or translate the context first. Its distances are 1080p pixels.
+function animateInk(d,f){
+  const {parts,starts,soft,center,lead,settle,move,decay,drop,height}=d
+  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
+  const ease=t=>{
+    const u=clamp(t,0,1)
+    return 1-((1-u)**4)*(1+4*u)
+  }
+  const rem=age=>soft?(Math.pow(2,7-clamp(age/decay,0,7))-1)/127:1-ease(age/settle)
+  let dx=0
+  if(center){
+    for(let i=1;i<parts.length;i++){
+      dx+=(parts[i-1].shift-parts[i].shift)*(1-ease((f+lead-starts[i])/move))
+    }
+  }
+  return parts.map((p,i)=>{
+    const age=f-starts[i],u=rem(age)
+    return {...p,visible:age>=0&&(soft||u<1),u,dx,dy:u*(drop+(soft?0:height))}
+  })
+}
+
+function inkColor(ctx,p,d){
+  const {ink,tint}=d
+  if(!tint||p.u<=0)return ink
+  if(d.soft){
+    const from=parseInt(ink.slice(1),16),to=parseInt(tint.slice(1),16)
+    return 'rgb('+[16,8,0].map(shift=>Math.round((1-p.u)*((from>>shift)&255)+p.u*((to>>shift)&255))).join(',')+')'
+  }
+  const spread=Math.max(1,Math.min((p.end-p.start)*.45,p.bottom-p.top))
+  const at=p.start+(p.end-p.start)*(1-p.u)+(1-2*p.u)*spread
+  const grad=ctx.createLinearGradient(at-spread,0,at+spread,0)
+  grad.addColorStop(0,ink);grad.addColorStop(1,tint)
+  return grad
+}
+
+function paintWords(ctx,f,d,k,drawGroup){
+  for(const p of animateInk(d,f)){
+    if(!p.visible)break
+    ctx.save()
+    ctx.translate(p.dx,0)
+    const blur=p.u*d.blur
+    if(!d.soft){
+      const pad=Math.max(2,3*blur)
+      ctx.beginPath()
+      ctx.rect(p.start-pad,p.top-1,p.end-p.start+2*pad,p.bottom-p.top+2)
+      ctx.clip()
+    }
+    if(blur>.15)ctx.filter='blur('+(blur*k)+'px)'
+    drawGroup(ctx,p,d)
+    ctx.restore()
+  }
+}
+
+function cues(){
+  return {...settings(),parts,starts,paper,ink,tint:$('tint').checked?tint:null,
+    height:line.height,decay:px('decay'),drop:px('drop'),blur:px('blur')}
+}
+function pose(f){return animateInk(cues(),f)}
+function draw(f){
+  const k=plate.width/W
+  c.save();c.setTransform(k,0,0,k,0,0)
+  c.fillStyle=paper;c.fillRect(0,0,W,H)
+  if(parts.length){
+    measure(c)
+    paintWords(c,f,cues(),k,(ctx,p,d)=>{
+      ctx.fillStyle=inkColor(ctx,p,d)
+      ctx.fillText(p.word,p.x,p.y+p.dy)
+    })
+  }
+  c.restore()
+}
+// A 150-frame, silent Canvas film. The saved page has no file dependencies.
+// Keep lettering in 1920 × 1080 coordinates, even inside another composition.
+function phraseFilm(take){
+  const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false})
+  const layers=take.parts.map(p=>{
+    const stamp=new Image()
+    stamp.src=p.mask
+    const surface=document.createElement('canvas')
+    surface.width=p.width
+    surface.height=p.height
+    return {stamp,mask:surface.getContext('2d')}
+  })
+  const ready=Promise.all(layers.map(l=>l.stamp.decode()))
+  function stampInk(c,p,d){
+    const {stamp,mask}=layers[p.i]
+    mask.globalCompositeOperation='copy'
+    mask.drawImage(stamp,0,0)
+    mask.globalCompositeOperation='source-in'
+    mask.save()
+    mask.translate(-p.left,-p.up)
+    mask.fillStyle=inkColor(mask,p,d)
+    mask.fillRect(p.left,p.up,p.width,p.height)
+    mask.restore()
+    c.drawImage(mask.canvas,p.left,p.up+p.dy)
+  }
+  function words(c,f){
+    const m=c.getTransform()
+    paintWords(c,f,take,Math.hypot(m.a,m.b),stampInk)
+  }
+  function draw(f){
+    ctx.fillStyle=take.paper
+    ctx.fillRect(0,0,1920,1080)
+    words(ctx,f)
+  }
+  window.cinetic={canvas,fps:60,frames:150,ready,draw,words}
+  canvas.setAttribute('aria-label',take.parts.map(p=>p.word).join(' '))
+  if(new URLSearchParams(location.search).get('cinetic')==='render')return
+  ready.then(()=>{
+    let playing=false,frame=149,origin,id=0
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    function tick(t){
+      if(!playing)return
+      frame=Math.floor(Math.max(0,t-origin)*.06)%150
+      draw(frame)
+      id=requestAnimationFrame(tick)
+    }
+    function play(on){
+      playing=on
+      cancelAnimationFrame(id)
+      if(!on)return
+      if(frame===149)frame=0
+      origin=performance.now()-frame*1000/60
+      id=requestAnimationFrame(tick)
+    }
+    function jump(n){play(false);frame=Math.max(0,Math.min(149,n));draw(frame)}
+    canvas.onclick=()=>play(!playing)
+    document.addEventListener('keydown',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey)return
+      if(e.key===' '||e.key==='Enter'){if(!e.repeat)play(!playing)}
+      else if(e.key==='ArrowRight'||e.key==='ArrowLeft')jump(frame+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?6:1))
+      else if(e.key==='Home')jump(0)
+      else if(e.key==='End')jump(149)
+      else return
+      e.preventDefault()
+    })
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)})
+    media.addEventListener('change',()=>{if(media.matches)play(false)})
+    jump(149)
+    if(!media.matches&&!document.hidden)play(true)
+  })
+}
+
+function artFor(word,i){
+  // Bake just the visible lettering. The font, local paths and soundtrack
+  // stay out of the saved page. An integer origin keeps the subpixel bearing.
+  const pad=8
+  const left=Math.floor(word.start)-pad,up=Math.floor(word.top)-pad
+  const width=Math.ceil(word.end)-left+pad,height=Math.ceil(word.bottom)-up+pad
+  const canvas=document.createElement('canvas')
+  canvas.width=width;canvas.height=height
+  const ctx=canvas.getContext('2d')
+  measure(ctx)
+  // Match the final ink color for the rasterizer’s edge coverage.
+  ctx.fillStyle=ink
+  ctx.fillText(word.word,word.x-left,word.y-up)
+  return {...word,i,left,up,width,height,mask:canvas.toDataURL('image/png')}
+}
+function shot(){
+  if(!valid)throw Error('Check the line and timing first.')
+  const take={...cues(),parts:parts.map(artFor)}
+  const data=JSON.stringify(take,null,2).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026')
+  const program=[animateInk,inkColor,paintWords,phraseFilm].map(fn=>fn.toString()).join('\n\n')
+  return ['<!doctype html>','<html lang="en"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'">',
+    '<title>Phrasing · Cinetic Studio</title>',
+    '<style>body{display:grid;place-items:center;min-height:100vh;min-height:100svh;margin:0;background:#101113}canvas{width:min(100vw,177.7777778vh);width:min(100vw,177.7777778svh);height:auto;cursor:pointer;background:'+paper+'}canvas:focus-visible{outline:2px solid #ed934e;outline-offset:-2px}</style>',
+    '</head><body>',
+    '<canvas width="1920" height="1080" tabindex="0" role="button" aria-description="Play or pause with space. Step with the arrow keys." title="Play or pause · Space"></canvas>',
+    '<script>',"'use strict'",
+    '// Cinetic Studio · Change starts, lead or move in the take below to adjust timing.',
+    '// Each word group uses its own raster mask. Rebuild the masks in Phrasing to change the copy.',
+    program,'','const take = '+data,'phraseFilm(take)','<\/script>','</body></html>',''].join('\n')
+}
+$('html').onclick=()=>{
+  const link=document.createElement('a')
+  link.download='Cinetic-Phrase.html'
+  const url=URL.createObjectURL(new Blob([shot()],{type:'text/html;charset=utf-8'}))
+  link.href=url
+  document.body.append(link);link.click();link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),4000)
+}
+
+function show(position){
+  const n=clamp(Math.round(position),0,frames-1)
+  current=n
+  draw(n)
+  $('at').textContent=label(n)
+  $('seek').value=String(n)
+  $('seek').setAttribute('aria-valuetext','Frame '+n+' at '+(n/60).toFixed(2)+' seconds')
+  const at=n/(frames-1)*100+'%'
+  $('seek').style.setProperty('--now',at)
+  $('lanes').style.setProperty('--time',at)
+  $('soundRow').style.setProperty('--time',at)
+  $('waveCursor').value=n
+}
+function tick(t){
+  if(!playing)return
+  const dt=voice?clock.currentTime-audioStart:(t-epoch)/1000
+  const at=first+Math.max(0,dt)*60*px('rate')
+  if(at>=frames&&!cycle){jump(frames-1);return}
+  const index=Math.floor(at)%frames
+  if(index!==current)show(index)
+  rid=requestAnimationFrame(tick)
+}
+function play(next){
+  playing=next
+  cancelAnimationFrame(rid)
+  silence()
+  $('icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4Z':'M7 3.5v17L21 12Z')
+  $('play').setAttribute('aria-label',playing?'Pause':'Play')
+  if(playing){
+    if(current===frames-1)show(0)
+    epoch=performance.now();first=current
+    if(slice&&!mute)startSound()
+    else rid=requestAnimationFrame(tick)
+  }
+}
+function jump(n){play(false);show(n)}
+function adjust(){
+  const {soft,center,settle,move,lead}=settings()
+  $('outdecay').textContent=px('decay')+' f'
+  for(const name of ['lead','move','length','size','drop','blur']){
+    $('out'+name).textContent=px(name)+(['lead','move','length'].includes(name)?' f':' px')
+  }
+  $('lift').textContent=soft?'Lift':'Extra lift'
+  $('lead').parentElement.hidden=!center
+  $('move').parentElement.hidden=!center
+  $('decay').parentElement.hidden=!soft
+  $('length').parentElement.hidden=soft
+  $('balanceRow').hidden=!soft
+  $('note').textContent=(center?'Lead starts the shift early. Centering sets its duration. ':'')+
+    (soft?'Each half-life halves the lift and blur.':'Travel sets the time for the words to rise from below the edge.')
+  const settled=starts.length?Math.ceil(starts.at(-1)+Math.max(settle,starts.length>1?move-lead:0)):0
+  const held=frames-settled
+  $('finish').textContent=starts.length?('Clear at '+label(settled)+' · '+(held>0?held+' f at rest':'move the last group earlier')):''
+  const lanes=Array.from($('lanes').children)
+  lanes.forEach((lane,i)=>{
+    const at=starts[i]
+    lane.style.setProperty('--on',100*at/(frames-1)+'%')
+    lane.style.setProperty('--length',100*settle/Math.max(1,frames-1-at)+'%')
+    lane.querySelector('input').value=String(at)
+    lane.querySelector('output').textContent=label(at)
+  })
+  const error=$('warning')
+  const problem=!groups.length?'Use one to eight groups with words on both sides of each break.'
+    :/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(line.text)?'Remove control characters from the line.'
+    :parts.some(p=>!(p.end>p.start&&p.bottom>p.top))?'Each group needs visible ink.'
+    :line.w>.82*W?'The ink crosses the title margin. Shorten the line or change the size.'
+    :held<=0?'The last group is still moving at the end.'
+    :''
+  // Check each group where the leading edge is farthest from the final slot.
+  // During an entrance it can leave the frame even if the finished line fits.
+  const risky=!problem&&center&&parts.some((_,i)=>{
+    const p=pose(starts[i]+(soft?0:1))[i]
+    return p.start+p.dx<0||p.end+p.dx>W
+  })
+  $('edgeWarning').textContent=risky?'An entrance reaches the frame edge. Try more lead, quicker centering or a smaller group.':''
+  $('edgeWarning').hidden=!risky
+  valid=!problem
+  error.textContent=problem;error.hidden=valid
+  $('save').disabled=!valid||comparing
+  $('copy').disabled=$('html').disabled=!valid
+  $('spread').disabled=!groups.length||comparing
+  $('code').textContent=valid?recipe():problem
+  resetCopy()
+  show(current)
+}
+
+function lanes(){
+  const target=$('lanes')
+  target.replaceChildren()
+  groups.forEach((g,i)=>{
+    const lane=document.createElement('div')
+    lane.className='lane'
+    const hit=document.createElement('button')
+    hit.className='group';hit.textContent=g;hit.title=g+' · Show entrance'
+    hit.onclick=()=>jump(starts[i]+(settings().soft?1:Math.max(1,Math.round(settings().settle*.15))))
+    const line=document.createElement('div')
+    line.className='line'
+    const meter=document.createElement('span')
+    meter.className='meter'
+    const needle=document.createElement('span')
+    needle.className='needle'
+    const slider=document.createElement('input')
+    slider.type='range';slider.min='0';slider.max=String(frames-1);slider.step='1'
+    slider.value=String(starts[i]);slider.id='start'+i
+    slider.setAttribute('aria-label','Start frame for '+g)
+    slider.disabled=comparing
+    slider.onpointerdown=()=>play(false)
+    slider.oninput=()=>{
+      // A group cannot pass its neighbors. The timing can coincide.
+      starts[i]=clamp(Number(slider.value),starts[i-1]??0,starts[i+1]??(frames-1))
+      adjust()
+      hit.onclick()
+    }
+    const value=document.createElement('output')
+    value.setAttribute('for',slider.id)
+    line.append(meter,slider,needle)
+    lane.append(hit,line,value)
+    target.append(lane)
+  })
+}
+function update(force=false){
+  const words=$('copyline').value.trim().split('|').map(s=>s.trim().replace(/\s+/g,' '))
+  const changed=groups.join('|')!==words.join('|')
+  groups=words.every(Boolean)&&words.length<=8?words:[]
+  if(!groups.length){
+    if(starts.length)preserved=starts.slice()
+    starts=[]
+  }else if(starts.length!==groups.length){
+    starts=preserved.length===groups.length?preserved.slice():spread(groups.length)
+    preserved=[]
+  }
+  ;[paper,ink,tint]=colors[$('scheme').value]
+  parts=[]
+  if(groups.length)typeset()
+  if(force||changed)lanes()
+  adjust()
+}
+function save(){
+  saved=state()
+  $('switch').disabled=false
+  $('switch').textContent='Show A'
+  $('save').textContent='Replace A'
+}
+function compare(){
+  if(!saved)return
+  ++serial
+  if(!comparing)takeB=state()
+  comparing=!comparing
+  take(comparing?saved:takeB)
+  for(const el of all)el.disabled=comparing
+  $('pickFont').disabled=comparing
+  $('switch').setAttribute('aria-pressed',String(comparing))
+  $('switch').textContent=comparing?'Back to B':'Show A'
+  update(true)
+}
+function dropTakes(){
+  comparing=false
+  saved=null;takeB=null
+  for(const node of all)node.disabled=false
+  $('pickFont').disabled=false
+  $('switch').disabled=true
+  $('switch').setAttribute('aria-pressed','false')
+  $('switch').textContent='Compare A'
+  $('save').textContent='Save A'
+}
+function chooseFace(font,name){
+  if(activeFont)document.fonts.delete(activeFont)
+  activeFont=font
+  typeface='system-ui, sans-serif'
+  if(font){document.fonts.add(font);typeface='"Rehearsal", system-ui, sans-serif'}
+  $('pickFont').textContent=name
+  $('pickFont').title=font?name:'Use a local regular or medium sans TTF or OTF'
+  update(true)
+}
+$('pickFont').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const item=$('file').files[0]
+  if(!item)return
+  const ticket=++serial
+  $('file').value=''
+  try{
+    if(!/\.(otf|ttf)$/i.test(item.name)||item.size>32*1024*1024)throw new Error('font')
+    const face=new FontFace('Rehearsal',await item.arrayBuffer())
+    await face.load()
+    if(ticket===serial&&!comparing)chooseFace(face,item.name)
+  }catch{
+    if(ticket!==serial)return
+    $('warning').textContent='Choose a readable TTF or OTF file of up to 32 MB. The previous font is still active.'
+    $('warning').hidden=false
+  }
+}
+$('save').onclick=save
+$('switch').onclick=compare
+$('spread').onclick=()=>{starts=spread(groups.length);adjust()}
+$('restart').onclick=()=>{
+  ++serial;dropTakes();take(initial)
+  if(mute)$('mute').click()
+  removeSound()
+  chooseFace(null,'Choose font…')
+  jump(0);if(!media.matches)play(true)
+}
+$('copy').onclick=async()=>{
+  const t=++copyVersion
+  const label=$('copy').querySelector('span')
+  try{
+    await navigator.clipboard.writeText(recipe())
+    if(t===copyVersion)label.textContent='Copied'
+  }catch{
+    if(t!==copyVersion)return
+    const code=$('code')
+    $('recipe').open=true
+    const range=document.createRange(),selection=window.getSelection()
+    range.selectNodeContents(code)
+    selection.removeAllRanges()
+    selection.addRange(range)
+    code.scrollIntoView({block:'nearest'})
+    label.textContent='Code selected'
+  }
+}
+$('loop').onclick=()=>{cycle=!cycle;$('loop').setAttribute('aria-pressed',String(cycle));if(voice)voice.loop=cycle}
+$('play').onclick=plate.onclick=()=>play(!playing)
+$('prev').onclick=()=>jump(current-1)
+$('next').onclick=()=>jump(current+1)
+$('seek').max=String(frames-1)
+$('seek').onpointerdown=()=>play(false)
+$('seek').oninput=()=>jump(px('seek'))
+$('rate').onchange=()=>{if(playing)play(true)}
+$('last').textContent=label(frames-1)
+for(const v of [0,30,60,90,120,149]){
+  const el=document.createElement('time')
+  el.textContent=v===149?'2.5 s':String(v/60)
+  $('measure').append(el)
+}
+for(const el of all)el.addEventListener('input',()=>{
+  update()
+  if(el.id==='copyline'&&!playing&&starts.length)jump(frames-1)
+})
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,summary'))return
+  const key=e.key
+  if((key===' '&&!e.target.closest('button'))||(key==='Enter'&&e.target===plate))play(!playing)
+  else if(key==='ArrowLeft'||key==='ArrowRight')jump(current+(key==='ArrowRight'?1:-1)*(e.shiftKey?6:1))
+  else if(key==='Home')jump(0)
+  else if(key==='End')jump(frames-1)
+  else if(key.toLowerCase()==='l')$('loop').click()
+  else if(key.toLowerCase()==='a'&&saved)compare()
+  else return
+  e.preventDefault()
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)})
+media.addEventListener('change',()=>{if(media.matches)play(false)})
+function resize(){
+  const w=clamp(Math.round(plate.clientWidth*(devicePixelRatio||1)/16)*16,640,1920)
+  if(plate.width!==w){plate.width=w;plate.height=w*9/16;show(current)}
+}
+update(true)
+resize()
+jump(73)
+if(!media.matches){jump(0);play(true)}
+new ResizeObserver(resize).observe(plate)
+</script>
+</body>
+</html>

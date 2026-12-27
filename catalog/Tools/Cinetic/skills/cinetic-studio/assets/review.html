@@ -24,12 +24,18 @@ button[aria-pressed=true]{color:var(--key);background:#392e20}
 #read{margin:0 12px;color:var(--key)}#decks{position:relative}canvas{height:98px;width:100%;display:block;cursor:crosshair;touch-action:none}
 #cursor{position:absolute;pointer-events:none;top:2px;bottom:0;width:1px;background:white;left:0}
 #cursor:before{content:"";position:absolute;top:0;left:-4px;border:5px solid transparent;border-top:7px solid white}
-#tabs{padding:11px 15px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:3px}
-#tabs button{font-weight:550;font-size:13px;padding:8px}#tabs{flex-wrap:wrap}
+#tabs{padding:11px 9px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+#tabs button{flex:1;font-weight:550;font-size:13px;padding:8px 4px}
+#joinTools{padding:7px 10px;background:#141518;border-bottom:1px solid var(--stroke);gap:5px;flex-wrap:wrap}
+#joinTools:not([hidden]){display:flex}#joinTools button{font-size:12px;flex:1;white-space:nowrap;font-variant-numeric:tabular-nums;padding:7px 5px}
+#joinTools button:enabled{color:var(--main);border:1px solid #46474a}
+#joinTools button:disabled{color:var(--hint);cursor:default}
+#joinTools #peak:enabled{color:var(--key)}
+@media(min-width:931px){aside{display:flex;flex-direction:column;height:max(410px,calc(100svh - 58px))}aside #list{min-height:110px;max-height:none;flex:1}}
 #list button>*{overflow-wrap:anywhere;min-width:0}
 #list button[aria-current=true] small{color:#f3ca84}
 aside{border-left:1px solid var(--stroke);background:#191a1d;min-width:0}
-#list{max-height:calc(100svh - 206px);overflow-y:auto;scrollbar-width:thin}
+#list{position:relative;max-height:calc(100svh - 206px);overflow-y:auto;scrollbar-width:thin}
 #list button{display:grid;align-items:baseline;grid-template-columns:58px 1fr;width:100%;text-align:left;padding:11px 18px;gap:3px 4px;border-radius:0;border-bottom:1px solid #2b2c31;font-weight:500;line-height:1.35}
 #list button[aria-current=true]{background:#352c1f}#list time{color:var(--key);white-space:nowrap}
 #list small{grid-column:2;font-weight:400;color:var(--hint)}#list span{overflow-wrap:anywhere}
@@ -37,8 +43,10 @@ aside{border-left:1px solid var(--stroke);background:#191a1d;min-width:0}
 #stats{margin-left:auto}footer{margin-top:7px;font-size:12px;flex-wrap:wrap}#legend b{font-weight:500;color:var(--key)}#legend b+b{color:var(--mint)}
 #notes{color:#ffb198;margin:0 0 10px;font-size:13px}#notes:empty{display:none}
 #fit{margin-left:auto}.help{font-size:12px;color:#97999e;padding-top:10px}
+@media(min-width:931px) and (max-width:1090px){article{padding-inline:17px}#read{margin-inline:2px}.controls button,.controls select{padding-inline:6px}.controls{gap:3px}}
 @media(max-width:930px){main{grid-template-columns:1fr}#list{height:auto;max-height:340px}article{padding:12px}aside{border-left:0;border-top:1px solid var(--stroke)}header{padding:12px}video{height:min(55vw,65vh)}#format{display:none}#read{font-size:12px;margin:0 3px}#fit{margin-left:0}#stats{margin:0}}
-#proof{margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+body>header{padding-block:12px}#proof{color:var(--mint);border:1px solid #406a64;white-space:nowrap;font-size:13px;padding:6px 12px}
+@media(max-width:930px){#proof{margin-left:auto}}
 #sheets{width:min(1360px,96vw);padding:0;border:1px solid var(--stroke);border-radius:11px;background:#191a1d;color:var(--main);overflow:auto;max-height:92svh}
 #sheets::backdrop{background:#040405da}
 #sheets header{position:sticky;top:0;background:#191a1d;z-index:1;gap:8px;flex-wrap:wrap;padding:10px 14px}
@@ -61,7 +69,7 @@ video[hidden],#ab[hidden]{display:none}
 #rehearsal:empty:after{content:"No editorial words";color:var(--hint);font-size:13px;letter-spacing:normal}
 #missing{z-index:2}
 </style>
-<header><div class="brand" aria-hidden="true"><i></i><i></i><i></i></div><h1 id="file"></h1><span id="format"></span></header>
+<header><div class="brand" aria-hidden="true"><i></i><i></i><i></i></div><h1 id="file"></h1><span id="format"></span><button id="proof" aria-haspopup="dialog" title="Inspect decoded frames for the selected moment">Frames</button></header>
 <main>
 <article>
 <p id="notes" role="status"></p>
@@ -72,7 +80,7 @@ video[hidden],#ab[hidden]{display:none}
 <button id="next" title="Next frame (Right)" aria-label="Next frame">+1</button>
 <span id="read"></span>
 <button id="fit" aria-pressed="false" title="Show two seconds around the current frame">Zoom</button>
-<button id="loop" aria-pressed="false" title="Loop one second around the current frame">Loop</button>
+<button id="loop" aria-pressed="false" title="Loop the current selection or a second around this frame">Loop</button>
 <select aria-label="Playback speed" id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option selected value="1">1×</option></select>
 <button id="audio">Mute</button><button id="solo" hidden aria-pressed="false" title="Rehearse just the planned words at their true reading intervals">Words only</button>
 </div>
@@ -88,7 +96,11 @@ video[hidden],#ab[hidden]{display:none}
 <div class="help">Click a moment to inspect it. Use ← and → to step, Shift for ten frames, Space for playback, L for a loop.</div>
 </article>
 <aside>
-<div id="tabs"><button id="events" aria-pressed="true">Picture</button><button id="edit" aria-pressed="false" hidden>Edit</button><button id="cues" aria-pressed="false">Cues</button><button id="reads" aria-pressed="false" hidden>Reads</button><button id="script" aria-pressed="false" hidden>Script</button><button id="proof">Frames</button></div>
+<div id="tabs" role="group" aria-label="Review views"><button id="events" aria-pressed="true">Picture</button><button id="edit" aria-pressed="false" hidden>Edit</button><button id="joins" aria-pressed="false" hidden>Joins</button><button id="cues" aria-pressed="false">Cues</button><button id="reads" aria-pressed="false" hidden>Reads</button><button id="script" aria-pressed="false" hidden>Script</button></div>
+<div id="joinTools" hidden role="group" aria-label="Inspect the selected transition">
+<button id="contact" title="Go to the intended contact">Contact</button>
+<button id="peak" title="Go to the largest picture change in this transition">Max Δ</button>
+</div>
 <div id="list"></div><p id="asideNote"></p>
 </aside>
 </main>
@@ -129,15 +141,23 @@ for(const s of r.sheets)if(s.center!=null&&!rows.some(v=>v[0]===s.center))rows.p
 rows.sort((a,b)=>a[0]-b[0]);contacts.sort((a,b)=>a[0]-b[0]);q("cues").hidden=!contacts.length;
 const beats=r.edit?.beats||[],sections=beats.map(b=>{
  const questions=r.edit.questions.filter(x=>x[0]>=b.frame&&x[0]<b.stop).map(x=>x[1]).join(' ');
- return [b.frame,b.label,[b.kind,b.feature,b.seconds.toFixed(2)+' s',b.motion,b.carry,b.readable!=null?'Clear at f'+b.readable:''].filter(Boolean).join(' · ')+(questions?'  '+questions:'')];
+ return [b.frame,b.label,[b.kind,b.feature,b.lead?'Follow '+b.lead:'',b.seconds.toFixed(2)+' s',b.motion,b.carry,b.readable!=null?'Clear at f'+b.readable:''].filter(Boolean).join(' · ')+(questions?'  '+questions:'')];
 });
 const reads=beats.filter(b=>b.readable!=null&&b.read_until>b.readable).map(b=>
  [b.readable,b.label,fmt(b.readable)+' – '+fmt(b.read_until-1)+' · '+b.read_frames+' f · '+(b.read_frames/fps).toFixed(2)+' s'+(b.read_until>b.stop?' · continues into the next action':''),b.read_until-1]
 );
 const scriptData=r.edit?.script;
 const words=(scriptData?.lines||[]).map(b=>[b.first,b.line,[b.role,fmt(b.first)+' – '+fmt(b.until-1),b.seconds.toFixed(2)+' s'].filter(Boolean).join(' · '),b.until-1]);
-const lists={events:rows,cues:contacts,edit:sections,reads,script:words};
-const isRead=()=>tab==='reads'||tab==='script';
+const transitions=r.edit?.joins||[];
+const joins=transitions.map((j,i)=>{
+ const peak=j.peak_frame==null?'No luma change':'Largest change at f'+j.peak_frame;
+ return [j.first,'#'+(i+1)+' · '+(j.carry||j.label),
+   [j.motion,'Contact at f'+j.contact,peak,fmt(j.first)+' – '+fmt(j.last)].filter(Boolean).join(' · '),j.last];
+});
+q('joins').hidden=!joins.length;
+q('cues').hidden=!contacts.length;
+const lists={events:rows,cues:contacts,edit:sections,reads,script:words,joins};
+const isSpan=()=>tab==='reads'||tab==='script'||tab==='joins';
 const solo=q('solo'),stage=q('rehearsal');
 q('script').hidden=solo.hidden=!words.length;
 function rehearse(){
@@ -153,8 +173,27 @@ q("edit").hidden=!beats.length;
 const editNote=r.edit?.mode==='launch'?'Launch · Check continuity, camera direction, reading time and the settled mark. Loop replays the selected beat.':beats.length?('Editor labels · '+(r.edit.product_frames/fps).toFixed(2)+' s of product, action or result. Frames opens a decoded sample per beat. Loop replays the selected beat.'):'';
 let selected=-1;
 function currentBeat(){return beats.findIndex(b=>cur>=b.frame&&cur<b.stop)}
+function jumpPoints(){
+ const online=tab==='joins',j=online?transitions[selected]:null;
+ q('joinTools').hidden=!online;
+ if(!online)return;
+ for(const [id,title,f] of [['contact','Contact',j?.contact],['peak','Max Δ',j?.peak_frame]]){
+   const b=q(id);
+   b.disabled=f==null;
+   const name=title+(f==null?'':'  '+fmt(f));
+   if(b.textContent!==name)b.textContent=name;
+   b.onclick=f==null?null:()=>jump(f);
+ }
+}
+function followRow(){
+ const list=q('list'),el=list.children[selected];
+ if(!el)return;
+ const y=el.offsetTop;
+ if(y<list.scrollTop)list.scrollTop=y;
+ else if(y+el.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,y+el.offsetHeight-list.clientHeight);
+}
 function followBeat(){
- if(tab!=='edit'&&!isRead())return;
+ if(tab!=='edit'&&!isSpan())return;
  const contains=row=>row&&row[0]<=cur&&cur<=row[3];
  const which=lists[tab];
  const idx=tab==='edit'?currentBeat():contains(which[selected])?selected:which.findIndex(contains);
@@ -162,7 +201,8 @@ function followBeat(){
  q("list").children[selected]?.removeAttribute("aria-current");
  q("list").children[idx]?.setAttribute("aria-current","true");
  selected=idx;
- if(isRead())paint();
+ jumpPoints();followRow();
+ if(isSpan())paint();
 }
 function pressed(k,v){q(k).setAttribute("aria-pressed",String(v))}
 function paint(){
@@ -180,8 +220,15 @@ function paint(){
    ctx.fillRect(x,54,Math.max(b,.75),-35*Math.sqrt(data.change[i]/high));
    if(data.audio.length){ctx.fillStyle="#80dfcf";ctx.fillRect(x,60,Math.max(b,.75),35*Math.max(0,Math.min(1,(data.audio[i]+42)/42)))}
  }
- if(isRead()){
+ if(isSpan()){
    lists[tab].forEach(([a,,,z],i)=>{if(z<from||a>to)return;ctx.fillStyle=i===selected?'#99e3d4':'#99e3d457';ctx.fillRect((a-from)*b,15,Math.max(1,(z-a+1)*b),3)});
+ }
+ if(tab==='joins'){
+   transitions.forEach((j,i)=>{
+     if(j.contact<from||j.contact>to)return;
+     ctx.fillStyle=i===selected?'#fff':'#fff9';
+     ctx.fillRect((j.contact-from+.5)*b-1,15,2,38);
+   });
  }
  if(looping){ctx.fillStyle="#ffffff1a";ctx.fillRect((start-from)*b,0,b*(end-start+1),h)}
  ctx.fillStyle="#faf9f6";for(let [f] of lists[tab])ctx.fillRect((f-from+.5)*b-1,55,2,4);
@@ -203,7 +250,7 @@ function update(f){
 function markLoop(){
  if(tab==='edit'&&selected>=0){
    start=beats[selected].frame;end=beats[selected].stop-1;
- }else if(isRead()&&selected>=0){
+ }else if(isSpan()&&selected>=0){
    start=lists[tab][selected][0];end=lists[tab][selected][3];
  }else{start=cap(cur-.5*fps);end=cap(cur+.5*fps)}
 }
@@ -323,15 +370,16 @@ function show(which){
  for(const [i,[f,name,detail]] of lists[which].entries()){
    const btn=document.createElement("button");
    for(const [tag,text] of [['time',fmt(f)],['span',name],['small',detail]]){let el=document.createElement(tag);el.textContent=text;btn.appendChild(el)}
-   btn.onclick=()=>{for(const b of q("list").children)b.removeAttribute("aria-current");btn.setAttribute("aria-current","true");if(isRead())selected=i;jump(f,true,true);if(isRead())paint()};
+   btn.onclick=()=>{for(const b of q("list").children)b.removeAttribute("aria-current");btn.setAttribute("aria-current","true");if(isSpan()){selected=i;jumpPoints()}jump(f,true,true);if(isSpan())paint()};
    q("list").appendChild(btn);
  }
  q("list").scrollTop=0;
- q("asideNote").textContent=which==="script"?scriptNote:which==="edit"?editNote:which==="reads"?"Select an authored reading interval. Loop plays the whole interval, even across a change of action. Check the first and last clear frames.":which==="events"?"Review prompts only. An intentional cut or a long read can be correct. The PNG strips show exact decoded frames.": "Mix peaks include music. A take time, when available, compares the edited effect with the final mix. Positive means later. Listen to confirm.";
- followBeat();markLoop();
+ q("asideNote").textContent=which==="joins"?"Select a join and use Loop. Contact jumps to the intended moment in white. Max Δ finds the largest picture change in A. Frames opens seven pictures per join.":which==="script"?scriptNote:which==="edit"?editNote:which==="reads"?"Select an authored reading interval. Loop plays the whole interval, even across a change of action. Check the first and last clear frames.":which==="events"?"Review prompts only. An intentional cut or a long read can be correct. The PNG strips show exact decoded frames.": "Mix peaks include music. A take time, when available, compares the edited effect with the final mix. Positive means later. Listen to confirm.";
+ followBeat();jumpPoints();markLoop();
  paint();
 }
 q("events").onclick=()=>show('events');q("cues").onclick=()=>show("cues");
+q('joins').onclick=()=>show('joins');
 q("script").onclick=()=>show("script");q("edit").onclick=()=>show("edit");q("reads").onclick=()=>show("reads");
 const gallery=q('sheets'),menu=q('choose'),hover=q('hover'),tiles=q('tiles');
 for(const [i,s] of r.sheets.entries()){
@@ -345,7 +393,9 @@ function displaySheet(){
  q('scan').hidden=!s.scan;
  q('strip').hidden=!s.scan;
  if(s.scan)q('scan').src=q('strip').href=s.scan;
- q('tip').textContent=s.reading_rows?
+ q('tip').textContent=s.join_rows?
+   'Cut A · One join per row. Approach, three consecutive contact frames in the middle, then release. Short movements can repeat pictures. Click to inspect a frame.':
+   s.reading_rows?
    'Cut A · One line per row. Before, first clear, middle, last clear, after. At the ends the nearest picture repeats. Click a frame to inspect it.':
    fmt(ids[0])+' – '+fmt(ids.at(-1))+'    ·    Click a frame to inspect it.'+
    (s.scan?' The strip below samples row '+s.point[1]+' in the movie. Time runs downward. Open the PNG for native pixels.':'');
@@ -357,7 +407,8 @@ q('proof').onclick=()=>{
  const at=r.sheets.findIndex(s=>s.point&&s.frames_in_reading_order.includes(cur));
  const strip=r.sheets.findIndex(s=>s.center!=null&&s.frames_in_reading_order.includes(cur));
  const beat=tab==='edit'?r.sheets.findIndex(s=>s.title&&s.frames_in_reading_order.includes(beats[selected]?.sample)):-1;
- const line=tab==='script'?r.sheets.findIndex(s=>s.reading_rows?.includes(selected)):-1;
+ const line=tab==='script'?r.sheets.findIndex(s=>s.reading_rows?.includes(selected))
+           :tab==='joins'?r.sheets.findIndex(s=>s.join_rows?.includes(selected)):-1;
  menu.selectedIndex=Math.max(0,line>=0?line:beat>=0?beat:at>=0?at:strip);
  displaySheet();gallery.showModal();
 };
@@ -367,7 +418,8 @@ function cell(e){
  const j=Math.floor((e.clientX-box.left)*cols/box.width),k=Math.floor((e.clientY-box.top)*rows/box.height),i=k*cols+j;
  if(j<0||j>=cols||k<0||k>=rows||i>=ids.length){hover.hidden=true;return}
  Object.assign(hover.style,{left:100*j/cols+'%',top:100*k/rows+'%',width:100/cols+'%',height:100/rows+'%'});
- q('slot').textContent=(s.reading_rows?'#'+(s.reading_rows[k]+1)+' · ':'')+fmt(ids[i]);hover.hidden=false;
+ const index=(s.reading_rows||s.join_rows)?.[k];
+ q('slot').textContent=(index!=null?'#'+(index+1)+' · ':'')+fmt(ids[i]);hover.hidden=false;
  return ids[i];
 }
 tiles.onpointermove=cell;tiles.onpointerleave=()=>hover.hidden=true;
@@ -375,7 +427,8 @@ tiles.onclick=e=>{
  const i=cell(e);
  if(!Number.isInteger(i))return;
  gallery.close();
- if(r.sheets[menu.selectedIndex].reading_rows){
+ const sheet=r.sheets[menu.selectedIndex];
+ if(sheet.reading_rows||sheet.join_rows){
    if(!stage.hidden)solo.click();
    if(V!==original)selectTake(original);
  }

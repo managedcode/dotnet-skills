@@ -7,6 +7,7 @@ contour changes. NumPy is the only dependency. No presets or built-in assets.
 import math
 import operator
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -151,21 +152,66 @@ class Polyline:
         self.distances.setflags(write=False)
         self.length = float(self.distances[-1])
 
-    def at(self, distance):
-        """One distance or an array. Return matching (x, y) points. Only loops wrap."""
+    def at(self, distance, *, extend=False):
+        """Return (x, y) points. Only loops wrap. Extend along open end tangents on request."""
         s = np.asarray(distance, dtype=float)
         if not np.isfinite(s).all():
             raise ValueError("Distances must be finite.")
         if self.closed:
             s = s % self.length
-        elif (s < -1e-8).any() or (s > self.length + 1e-8).any():
+        elif not extend and ((s < -1e-8).any() or (s > self.length + 1e-8).any()):
             raise ValueError("Extend the path or keep the anchor inside its length.")
-        return np.stack([np.interp(s, self.distances, x) for x in self.points.T], axis=-1)
+        points = np.stack([np.interp(s, self.distances, x) for x in self.points.T], axis=-1)
+        if extend and not self.closed:
+            # Release lettering beyond the last point without stacking its
+            # clusters there. Keep the same pixels per unit outside the path.
+            for i, j, tail in ((0, 1, np.minimum(s, 0.)),
+                               (-2, -1, np.maximum(s - self.length, 0.))):
+                delta = self.points[j] - self.points[i]
+                points += tail[..., None] * (delta / np.hypot(*delta))
+            if not np.isfinite(points).all():
+                raise ValueError("Check path coordinates and travel distance.")
+        return points
 
-    def pose(self, distance, footprint, *, offset=0):
+    def segment(self, start, stop, *, extend=False):
+        """Draw by distance, keeping the endpoints and every corner in between.
+
+        Coordinates in the returned (n, 2) array follow the requested direction.
+        Equal distances give a single point. For a loop, request up to one lap.
+        Cross its seam by continuing the distance beyond the length of the path.
+        """
+        _finite(start, stop)
+        if stop < start:
+            return self.segment(stop, start, extend=extend)[::-1].copy()
+        ends = self.at([start, stop], extend=extend)
+        if stop == start:
+            return ends[:1].copy()
+        if self.closed:
+            if stop - start > self.length + 1e-8:
+                raise ValueError("Use a segment of at most one lap.")
+            left = start % self.length
+            right = left + min(stop - start, self.length)
+        else:
+            left, right = start, stop
+            if not extend:
+                left = max(0., left)
+                right = min(right, self.length)
+                if left >= right:
+                    return ends[:1].copy()
+
+        i = self.distances.searchsorted(left + 1e-9, side="right")
+        j = self.distances.searchsorted(right - 1e-9)
+        inside = [self.points[i:j]]
+        if self.closed and right > self.length:
+            k = self.distances.searchsorted(right - self.length - 1e-9)
+            inside.append(self.points[1:k])
+        return np.vstack((ends[0], *inside, ends[1]))
+
+    def pose(self, distance, footprint, *, offset=0, extend=False):
         """Return (..., 3) positions and headings, in pixels and radians.
 
-        The angle spans a physical width on the curve, clipped at open ends.
+        The angle spans a physical width on the curve, clipped at open ends
+        unless extend=True continues both ends in a straight line.
         Positive offsets are on the right when moving forward in screen space.
         Distances, widths and offsets can broadcast. Re-evaluate the angle for
         each exposure or unwrap a sequence before interpolating its rotations.
@@ -177,12 +223,12 @@ class Polyline:
             raise ValueError("Use finite offsets and positive finite footprints.")
         if self.closed and (w >= self.length).any():
             raise ValueError("Choose a footprint shorter than one lap.")
-        origin = self.at(s)
+        origin = self.at(s, extend=extend)
         a, b = s - w / 2, s + w / 2
-        if not self.closed:
+        if not self.closed and not extend:
             a = np.maximum(0, a)
             b = np.minimum(self.length, b)
-        chord = self.at(b) - self.at(a)
+        chord = self.at(b, extend=extend) - self.at(a, extend=extend)
         x, y = chord[..., 0], chord[..., 1]
         norm = np.hypot(x, y)
         if (norm < 1e-8).any():
@@ -264,11 +310,12 @@ def _dist(p):
 
 @dataclass(frozen=True)
 class Contour:
-    """Precomputed vectors with the same vertex order and exact endpoint silhouettes."""
+    """Corresponding vertices of a closed outline or an open stroke."""
 
     start: np.ndarray
     stop: np.ndarray
     pins: tuple
+    closed: bool = True
 
     def at(self, phase):
         """One float in [0,1] or per-vertex phases, for a traveling change."""
@@ -284,7 +331,9 @@ class Contour:
 
     def arc(self):
         """Normalized distance on the start contour for assigning a phase delay."""
-        return _dist(np.vstack((self.start, self.start[0])))[:-1]
+        if self.closed:
+            return _dist(np.vstack((self.start, self.start[0])))[:-1]
+        return _dist(self.start)
 
 
 def contour(start, stop, pins=((0, 0),), *, spacing=None):
@@ -306,6 +355,35 @@ def contour(start, stop, pins=((0, 0),), *, spacing=None):
         raise ValueError("Use positive sample spacing.")
     one = _walk(a, [i for i, _ in pins], 1)
     two = _walk(b, [j for _, j in pins], 1 if aa * bb > 0 else -1)
+    return _paired_vertices(one, two, spacing, closed=True)
+
+
+def stroke_pair(start, stop, pins=(), *, spacing=None):
+    """Match two open centerlines with optional interior landmark pairs.
+
+    Supply (n, 2) point arrays in the intended drawing direction. The two
+    endpoints are paired automatically. Interior pins are zero-based vertex
+    indices, increasing in both paths. Each interval retains the original
+    corners of both lines. Use spacing in pixels to sample long straight runs.
+    """
+    a, b = Polyline(start).points, Polyline(stop).points
+    if spacing is not None and not 0 < spacing < math.inf:
+        raise ValueError("Use positive sample spacing.")
+    try:
+        pairs = [(operator.index(i), operator.index(j)) for i, j in pins]
+    except (ValueError, TypeError) as err:
+        raise ValueError("Supply pairs of integer vertex indices.") from err
+    keys = [(0, 0), *pairs, (len(a) - 1, len(b) - 1)]
+    one, two = [], []
+    for (i, j), (k, m) in pairwise(keys):
+        if k <= i or m <= j:
+            raise ValueError("Pair interior vertices once, in drawing order.")
+        one.append(a[i : k + 1])
+        two.append(b[j : m + 1])
+    return _paired_vertices(one, two, spacing, closed=False)
+
+
+def _paired_vertices(one, two, spacing, *, closed):
     start_pts, stop_pts, offsets = [], [], []
     count = 0
     for p, q in zip(one, two):
@@ -328,7 +406,11 @@ def contour(start, stop, pins=((0, 0),), *, spacing=None):
         start_pts.append(sample(p, ua, cuts))
         stop_pts.append(sample(q, ub, cuts))
         count += len(cuts)
-    return Contour(np.vstack(start_pts), np.vstack(stop_pts), tuple(offsets))
+    if not closed:
+        offsets.append(count)
+        start_pts.append(one[-1][-1:])
+        stop_pts.append(two[-1][-1:])
+    return Contour(np.vstack(start_pts), np.vstack(stop_pts), tuple(offsets), closed=closed)
 
 
 def center_mark(rectangles, frame=(1920, 1080), *, optical=(0, 0), margin=0.08):

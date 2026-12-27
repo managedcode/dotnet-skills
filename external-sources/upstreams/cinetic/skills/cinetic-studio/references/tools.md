@@ -2,9 +2,9 @@
 
 Run these in the film project. Substitute the absolute path to this skill’s `scripts` directory for `<S>`. Quote paths that contain spaces. Python 3.10+, FFmpeg with libx264 and ffprobe are sufficient for the local audio index, grids and review. NumPy is needed for measured timing and the optional renderer and mixer. Use a project environment. Nothing needs to be installed in the skill.
 
-For a brisk film start with the [effects and pace tools](effects.md). Use NumPy and OpenCV for the compositor and previews. The pace check uses NumPy, FFmpeg and ffprobe.
+For a graphic film start with [the story in the lettering](motion-design.md). The [eight-second study](motion-design.md#watch-a-complete-example) uses NumPy, skia-python and uharfbuzz. For the [effects and pace tools](effects.md) use NumPy and OpenCV for the compositor and previews. The pace check uses NumPy, FFmpeg and ffprobe.
 
-Go directly to [source frames](tools.md#read-every-other-frame), [listening](tools.md#listen-against-one-picture), [the camera](tools.md#keep-the-camera-and-event-in-agreement), [lettering](tools.md#keep-type-sharp-through-a-camera-move), [rendering](tools.md#render-and-mix), [the script](tools.md#read-the-script-on-its-own), [transition examples](tools.md#choreograph-a-line-and-a-change-of-shape) or [a comparison](tools.md#compare-two-moments).
+Go directly to [source frames](tools.md#read-every-other-frame), [listening](tools.md#listen-against-one-picture), [the camera](tools.md#keep-the-camera-and-event-in-agreement), [lettering](tools.md#keep-type-sharp-through-a-camera-move), [rendering](tools.md#render-and-mix), [Canvas export](tools.md#export-a-canvas-by-frame), [the script](tools.md#read-the-script-on-its-own), [transition examples](tools.md#choreograph-a-line-and-a-change-of-shape) or [a comparison](tools.md#compare-two-moments).
 
 ## Find a score and the right take
 
@@ -249,6 +249,43 @@ def tilt_art(canvas, source_size, area, box, opacity=1.0):
 
 Keep the same bounds for both draws. Apply an antialiased edge or rounded clip once to the finished group. For transparent sources, interpolate the two premultiplied samples in one shader and composite once. For a steep angle, use GPU derivatives and anisotropic filtering across the surface. Keep controls, live text and pointers separate and draw them at final resolution.
 
+## Export a canvas by frame
+
+A live preview can skip over the fastest moment on a busy machine. Use [canvas_movie.py](../scripts/canvas_movie.py) on a trusted local Canvas 2D film with the hook below. It draws each requested frame, including on a slow computer. It only captures the canvas at its own pixel dimensions. Put every visible layer in the drawing. Keep the player, controls and notes in the surrounding page.
+
+For this optional route, use NumPy and Python Playwright with a local Chromium browser. Add OpenCV and FFmpeg for MP4. Pass `--channel chrome` to use an installed Chrome. Try a still, a short section and the full picture with fresh filenames.
+
+```sh
+python "<S>/canvas_movie.py" --study undo --still contact.png --frame 147
+python "<S>/canvas_movie.py" --study stagger --movie jump.mp4 --range 280 410 --width 960 --samples 3
+python "<S>/canvas_movie.py" "film/index.html" --movie picture.mp4 --samples 3
+```
+
+Open [the studies](../assets/studies.html) in a browser to choose a moment. The four keys for export are `palette`, `time`, `undo` and `stagger`. Exports use the initial settings of each study. A range uses absolute frame numbers and excludes its last index.
+
+For your own project put all scripts, fonts and images inside the HTML file’s folder. The renderer opens the page in a fresh offline browser context, intercepts local requests and supplies `?cinetic=render`. Use only trusted source files. A page is executable code. Expose the object at page load. Allow an optional readiness promise for fonts and decoded images. Stop animation timers and automatic resizing in this mode.
+
+```js
+// 'screenCanvas' is the actual drawing surface. In this example the
+// three-second film cuts at frame 84. Each shot paints the whole surface.
+if (new URLSearchParams(location.search).get("cinetic") === "render") {
+  window.cinetic = {
+    canvas: screenCanvas, fps: 60, frames: 180, cuts: [84],
+    ready: Promise.all([document.fonts.load("500 90px Studio"), art.decode()]),
+    draw(f, n) {
+      if (n < 84) drawSelection(f, n)
+      else drawResult(f - 84, n - 84)
+    }
+  }
+} else {
+  startPlayer()
+}
+```
+
+Use a fixed canvas with even dimensions, a positive integer frame rate and frame count. The first frame is zero. Use `n` to choose copy, counters and shots. Use the fractional frame `f` for motion. Derive each pose from its frame number, including the seed for a texture. With several samples, `--shutter .42` spans 42% of the frame interval. List the first frame of each new shot under `cuts` so samples stay on its side of the edit. The exporter averages the exposures in the browser over black. Draw an opaque background for any other matte.
+
+A movie render first draws the middle frame, jumps to the start, then checks the middle again. If it changes appreciably, look for a clock, an asset that loads late, an uncleared buffer or a simulation depending on earlier frames. Also inspect the requested shot at normal speed. The MP4 contains silent Rec.709 picture. [Finish with the mix](tools.md#render-and-mix) on the same clock, then [review the encode](tools.md#review-a-delivered-file).
+
 ## Render and mix
 
 Build a custom `scene(t, frame)` that returns an RGB NumPy array of shape (1080, 1920, 3) and dtype uint8. Render positions at t in seconds. Use frame for stepped data, one-frame impacts, signs and shot choice. For example, `frame >= press` stays constant across every exposure sample. Raster renditions should have proper alpha handling and anti-aliased edges. Keep text sharp on holds.
@@ -273,13 +310,24 @@ This small example demonstrates the calls. Author the score and place the rest o
 
 **Recover expensive shots.** The second call assumes you run the scene from a Python file. List all scene code, data, fonts, textures and shaders under `inputs`. Change `revision` for changes outside those files, such as a seed or imported package update. Use deterministic functions of time, including the sample count. Each 240-frame part takes four seconds on screen at 60 fps. Run the same command after interruption. Intact parts are reused by SHA-256, new parts are encoded individually and the final assembly copies their packets and checks the presentation and decoding timestamps of every packet. A completed destination is protected. Allow room for the parts and assembled picture. Omit `cache`, `chunk`, `inputs` and `revision` together for one continuous encode. Inspect grain and quality on either side of joins, where the encoder restarts.
 
+**Keep approved shots.** When revising a single exchange, render separate silent MP4 ranges on the absolute frame clock. Stop is exclusive. Keep the same encoder settings and frame rate across all shots. Include enough of the approach and landing to cover every shutter sample affected by the new movement.
+
+```python
+# The opening [0, 360) and ending [480, 2400) are approved.
+st.render(scene, "turn-03.mp4", 40, start=360, stop=480, samples=4, cuts=(412,))
+st.stitch([(0, 360, "open.mp4"), (360, 480, "turn-03.mp4"),
+           (480, 2400, "ending.mp4")], "approved-picture.mp4", fps=60)
+```
+
+Choose the files explicitly. `stitch` checks consecutive intervals from zero, sizes, AVC headers, packet timing and frame counts. It copies encoded picture packets with no extra compression. Allow scratch space for the parts plus the finished picture. Inspect both joins and any motion that crosses them. Finish the audio against the complete picture. If the edit changed timing, revisit the downstream cues and any affected shots first.
+
 A `Cue` uses file, zero-based destination frame, **absolute source hit in milliseconds**, trim start and length in seconds, peak dBFS and descriptive action. Optional pan ranges from −1 to 1. `speed` changes pitch and duration together. `reverse=True` reflects the alignment within the trim. `tail` is the release fade in seconds. A duck is a tuple of action frame, lead seconds, recovery seconds and attenuation in dB. Use the same event frame for the picture and the sound.
 
 **Inspect the click.** A take can line up perfectly with the edit while its snap lands a frame late. For example, a release marked at 3 ms can have its main pulse at 26 ms. Check both marks. In `hit.contact()`, `rise_ms` is the first sample within 20 dB of the local peak and `peak_ms` is the largest absolute sample across the two channels. Both are relative to the selected picture contact, in playback order. Positive values are late. `source_ms` locates that peak in the untrimmed source.
 
 For a crisp isolated switch, audition `hit.at_peak()` against the original. It returns a new cue for the mix and the final check. The default window extends 20 ms before and 35 ms after the mark. If the result says `multiple`, narrow it with `before_ms` and `after_ms` to isolate the intended stroke. Widen it for `edge`. Choose by ear for rolls, wood, breaths and swells. Leave room for pre-travel when the key is visibly moving down before it stops. If you add your own filters, use `st.contact(dry, hit_s)` on the edited 48 kHz mono or stereo effect with the mark in playback seconds. Check against the final picture again.
 
-For a score edit, pass a stereo 48 kHz array as the bed. `st.music_cut(file, [(0, first_source_time), (cut_frame, new_source_time)], seconds=40, fps=60)` aligns each source instant to the named destination frame, using an overlap before the new beat. Choose compatible phrases and leave room for the original ending. `st.mix_audio(seconds, fps, bed, cues, ducks)` returns a premix for inspection. `st.finish` measures the premix, performs a second loudness pass and muxes stereo AAC with unchanged picture. Measure again after encoding.
+For a score edit, pass a stereo 48 kHz array as the bed. `st.music_cut(file, [(0, first_source_time), (cut_frame, new_source_time)], seconds=40, fps=60)` aligns each source instant to the named destination frame, using an overlap before the new beat. Choose compatible phrases and leave room for the original ending. `st.mix_audio(seconds, fps, bed, cues, ducks)` returns a premix for inspection. `st.finish` measures the premix, performs a second loudness pass and muxes stereo AAC with unchanged picture. It measures the decoded true peak with FFmpeg. If that exceeds `max_peak` (default −1 dBTP), it lowers the entire mix and encodes from the original PCM again, up to four attempts in all. A failed peak check leaves the destination free. Read `true_peak_dbtp`, `trim_db` and `attempts` from the returned dictionary. Large gain reductions warrant another listen to the loudest contact. Check integrated loudness and sync again on delivery.
 
 When the master and the effects are yours, compare known recordings against the encoded result. Use the same `Cue` objects as the mix. Keep the original cue sheet.
 
@@ -351,6 +399,18 @@ python <S>/review.py --plan edit.json --seconds 6 --fps 60
 
 Use the actual duration of the planned movie. This prints JSON without requiring a movie, an encoder or a network. In the `script` section, read only the lines in sequence. Check how early the purpose becomes clear. Look at the gaps. Which are useful demonstrations? Which are miniature stories about the example? Overlapping intervals count once in `clear_frames`. A dense phrase can generate a timing question based on space-separated words. It cannot determine reading difficulty in every language. No score here can establish quality.
 
+### Time a single line
+
+Open [Phrasing](../assets/phrasing.html) locally. Try **How do you | search | for a sound?** Speak it once and set the three starts by ear. Drag a bar or focus it and use the arrow keys. Click its words to check the arrival. The shaded interval shows how long that group takes to settle. The window is 150 frames at 60 fps.
+
+- **Into focus** puts each group on screen at full size and resolves its lift, color and blur. **Under an edge** brings the lettering up through a mask. Choose **Lead** for how early the previous words start making room and **Centering** for how long the shift takes. Watch the right edge on long additions.
+- Select your TTF or OTF to check approximate spacing. With **Add sound**, select a local mono or stereo file up to three minutes and 48 MB. **Clip start** picks the first frame of the 2.5-second loop. The recording plays at the preview speed. Slow playback lowers the pitch.
+- Choose **Save A**. Change one thing, then use **Show A** or press **A** outside a field. Both takes keep the current frame and use the same audio. Try an earlier shift and listen at normal speed. Which version lets you read the last group without chasing the first?
+- **Save HTML** keeps the current take as one silent, playable 1920 × 1080 shot. Change the words or typeface in Phrasing before saving. The file contains the text, timing and one transparent raster mask per group. It leaves out the font file and recording. Space plays or pauses. Use the arrow keys to step. The output works directly with [Canvas export](tools.md#export-a-canvas-by-frame). In a composite, await `window.cinetic.ready` and call `window.cinetic.words(ctx, f)` to draw just the words on a 1920 × 1080 surface. A color change or retime can use the existing masks.
+- **Copy Python** gives you the shaped-line setup, in-points and draw function for [`kinetic.Phrase`](type-and-vfx.md#balance-across-a-short-addition). Set `font` to the same licensed face and call `words(canvas, f)` at 1920 × 1080 with a local frame number. It draws just the ink. Mix the selected sound separately. Use the same onset in the recording. The page runs offline. Keep the shot or code before you reset or close the page.
+
+Keep one to eight groups on a short left-to-right line. Browser measurements can differ from the final shaping. Inspect actual spacing, crossings and hold time in the render. To check several lines together, use a map.
+
 ### Play the words before there is a movie
 
 Rehearse with the map alone by adding `--html --out work/rehearsal`. Open the resulting `index.html` in a modern browser. Space plays or pauses on the main view. The arrows step a frame and Shift with an arrow steps a second. Choose a line to jump to its first clear frame. The repeat control isolates that read. Overlaps appear together. Empty intervals stay empty during playback. Green spans mark the union of clear intervals. The right edge of a line in the list shows its time in view. Drag the timeline to pause at a specific frame. Select the time display to keep that exact position in the address. For example, `index.html#film-2@87` opens the second script at frame 87. The link needs the same rehearsal file. A local score must be selected again after reopening.
@@ -395,6 +455,25 @@ python <S>/review.py launch.mp4 --fps 60 --size 1920x1080 --seconds 40 --max-pea
 - `--minimum 40` tests a lower bound. `--strict-cadence` rejects sustained repeat patterns during clear movement, including common 24, 25, 30 and 50 fps conversions to 60. Very slow movement, blends or a moving overlay can hide duplicates. Review intentional stop motion visually. `--silent` allows an intentional silent cut. `--auto` keeps your chosen strips and looks outside them for additional events. Inspect other listed events explicitly.
 - Review suggestions are distinct from technical failures. A low-motion wordmark is expected. An editor needs to decide whether a flash was an intentional cut, a moving object or a corrupt frame. Recheck the whole final mux after any repair.
 
+### Inspect a join
+
+Use the same edit map with `--plan` or `--launch --edit`. Add the fields only where they help. Here, frame 89 belongs to the first beat and 90 to the next. The letter lives through both.
+
+```json
+[
+  {"frame":0,"kind":"copy","label":"A question about the route","lead":"type","line":"By the river?","readable":18,"read_until":96,"carry":"the bend in the sentence"},
+  {"frame":90,"kind":"action","label":"The river becomes a route on the map","lead":"image","motion":"fold","carry":"the same bend","join":[72,90,116]},
+  {"frame":136,"kind":"product","label":"See the chosen route","lead":"ui"}
+]
+```
+
+- **lead** names what the viewer follows in that beat. Choose `type`, `image`, `ui`, `object` or `mark`. The report groups adjacent entries with the same lead in `passages`. Skipped beats break a group. A run of three text, UI or object beats prompts a question about the treatment. A long demonstration can be exactly right.
+- **join** contains three zero-based frames, all **inclusive**. Mark the beginning, the authored contact and the first useful result. Put contact inside this beat. The approach or follow-through can cross several cuts. The interval is separate from the reading window, whose `read_until` is exclusive.
+
+In the movie review with `--html`, pick **Joins**, a row, **Loop** and play. Click **Contact** to jump to the white tick at the frame you chose. **Max Δ** jumps to the largest picture change in cut A. This is the greatest average luma difference between adjacent small frames within the interval. A cut elsewhere can dominate this measure. Keep the edit aligned with the actual action and sound.
+
+Open **Frames**. Each row gives the start, an approach frame, **the picture before contact, contact, the next picture**, the release and the result. A very short interval repeats pictures. Click any tile to inspect the decoded A cut at its frame number. Scrub or use the arrow keys to see if the same detail survives. Check the join again at playback speed.
+
 ## Choreograph a line and a change of shape
 
 For a launch, start with [the shot method](launch.md). The optional [motion functions](../scripts/motion.py) handle exact positions on screen. They have no built-in visual style. Use the script directory as below. The type example expects a verified regular sans font. The outline example uses NumPy only.
@@ -435,6 +514,46 @@ def print_exchange(canvas, paint, seconds, frame):
 
 Run the width test on every frame, including the widest anticipatory gap. Clip only within the intended parent. For a translating subject, write its true projected width into the layout at each subframe. The layout accepts an array of different gaps. For right-to-left copy, pass already shaped runs in visual order. Keep connected scripts and ligatures together. Design the entire line in its target language.
 
+### Play footage through type
+
+Make one part of a recording visible inside a word. When the letters open, let the same action continue at full size. Use a short approved take and [find its frame numbers](tools.md#read-every-other-frame). With [footage.py](../scripts/footage.py) **first is inclusive, stop is exclusive**. The take follows the source presentation timestamps, including variable frame durations. Give the exposure a fractional mask position and the picture a single held time for the whole output frame.
+
+```python
+import footage as ft
+import graphic as g
+import lettering as lt
+import skia as sk
+import stage
+
+screen = (0, 0, 1920, 1080)
+word = lt.shape("fonts/Medium.ttf", "together").place(
+    333, 960, 540, align=.5, center_ink=True
+).path
+with ft.clip("team.mp4", 42, 108) as take:
+    def shot(seconds, frame):
+        surface = sk.Surface(1920, 1080)
+        canvas = surface.getCanvas()
+        canvas.clear(0xFF101218)
+        picture = take.at(frame / 60)
+        # One circular opening joins the lettering and the full frame.
+        path = sk.Path(word)
+        p = min(1., max(0., (seconds * 60 - 18) / 19))
+        if p > 0:
+            opening = sk.Path().addCircle(960, 540, 1110 * p * p * (3 - 2 * p))
+            path = sk.Op(path, opening, sk.PathOp.kUnion_PathOp)
+        ft.fill(canvas, picture, path, box=screen)
+        return g.rgb(surface.makeImageSnapshot())
+
+    stage.render(shot, "proof.mp4", 1, samples=3, threads=2)
+```
+
+This one-second example assumes a 60 fps source. Aim the opening at a meaningful point in the word. Use a union to preserve holes until the opening touches them. At full coverage compare the result against the same source frame with [seam](graphic-tools.md#compare-both-sides-of-a-cut). For an animated coverage mask use `g.cover(canvas, alpha, ft.paint(picture, screen))`.
+
+- **Fixed picture.** Reuse the same box. Normalized `focus` on the source meets `pin` in the box as far as the crop allows. `zoom=1` is minimum cover. Anything that moves outside the box is clipped by `fill`.
+- **Moving picture.** Omit the box to fit the picture to the changing ink bounds. Keep a fixed aspect ratio for the window if the crop should stay still.
+- **Timing.** `take[57]` is absolute source frame 57. `take.at(0)` gives the first frame of the trim. For an insert at frame 600 use `take.at((frame - 600) / fps)` while that take is on screen. Outside the trim it holds the nearest end. Keep the source audio on the edit timeline.
+- **Budget.** Use a trusted local opaque SDR movie with square pixels, FFmpeg and ffprobe. The temporary file takes four bytes per decoded pixel per frame, about 522 MiB here. Set `width=960` for lighter previews, `folder=...` for a scratch drive or `max_mib=...` to adjust the 1024 MiB limit per open take. Only the last requested image stays cached in memory. Exit the block to release the file.
+
 ### Let a line of type travel with the material
 
 Suppose a strip of paper feeds through a scanner. The printed name follows the paper until the ink separates. During the bend, keep a word rigid and derive its position from the actual curved edge. The distance is in output pixels. A short physical span responds to small turns. A span near the word width lets a whole word bank gently. Shape first, then move the ink with a single pose. This preserves kerning, connected letters and the thickness of the strokes.
@@ -469,7 +588,7 @@ tightest = int(gaps.argmin())
 assert gaps[tightest] > 12, (times[tightest], gaps[tightest])
 ```
 
-Draw with the pose translation and angle in radians. A positive offset points down for a left-to-right horizontal path. `edge.at(s)` returns the point alone. `edge.pose(s, footprint)` also accepts arrays of distances. An open path rejects travel beyond its end. For a wheel or a continuous loop, pass `closed=True` and let distance continue through the seam. Use `np.unwrap` before interpolating a series of returned angles.
+Draw with the pose translation and angle in radians. A positive offset points down for a left-to-right horizontal path. `edge.at(s)` returns the point alone. `edge.pose(s, footprint)` also accepts arrays of distances. An open path rejects travel beyond its ends by default. Give `at` or `pose` the option `extend=True` to travel on the first or last tangent as far as the shot requires. For a wheel or a continuous loop, pass `closed=True` and let distance continue through the seam. Use `np.unwrap` before interpolating a series of returned angles.
 
 `quad_gap` checks convex projected bounds in perimeter order. Zero means contact, a negative gap means overlap and a positive value is the nearest distance. Sample the full shutter where movement is fast. Include the outer stroke, bevel or shadow when it matters. Test the interval around the tightest pose again at higher density. Keep intentional crossings explicit, with the right occlusion order. The gap describes the bounds. A counter or other transparent opening still needs an ink-level check.
 
@@ -564,6 +683,7 @@ Use this for a detailed motion study of a supplied film or an export of your own
 python <S>/study.py sample.mp4 --every 2 --out work/survey
 python <S>/study.py montage.mp4 --every 2 --panel all --out work/four
 python <S>/study.py montage.mp4 --every 1 --panel br --span 70 103 --out work/corner
+python <S>/study.py sample.mp4 --every 2 --span 95 161 --region .22 .4 .78 .6 --html --out work/change
 python <S>/study.py sample.mp4 --every 1 --span 135 145 --ink dark --region .42 .44 .64 .55 --out work/word
 ```
 
@@ -573,6 +693,14 @@ Start from an overview or a normal-speed viewing. Choose the most useful second 
 - `--panel all` treats equal quarters independently. You can also choose `tl`, `tr`, `bl` or `br` for top left, top right, bottom left or bottom right. Each panel keeps the original frame numbers and clock. Check where each clip actually loops.
 - `-check-` sheets add the last frame if needed and possible one-frame changes that fell between samples. These are candidates where two adjacent image differences are large and the pictures on either side are more alike. A tiny change in one corner or a fast moving edge can escape the test. Always inspect the actual joins.
 - `sequence.json` lists the sheets and positions for each input in order. Within each view, `frames` and `extra` give the source numbers in the regular and check sheets. `motion` gives the mean absolute change across the three preview channels since the previous native picture. Times and motion both start at the requested first frame. The first difference is zero. A sequence of cuts, a camera move and an exposure change can produce similar readings.
+
+Add **`--html`** to open the sampled sheets as a silent sequence in the output folder’s `index.html`. Use the source and panel menus, step with the arrows and press Space to play. Mark the first clear picture with **I** and the last with **O**. Playback loops between the marks. **X** clears them. The elapsed time includes both endpoints at their original timestamps. Use `--every 1` for exact choices. Larger strides hold a sampled drawing until the next available one. The chart and averages still use adjacent source frames, even between samples. Playback can skip drawings under load.
+
+Open a range directly by adding `#in=101&out=147&at=117` to the page address. The player snaps to available pictures in the first view. A range helps compare the length of a readable phrase with the much shorter motion at a cut. The lines share a scale within a view. Check the percentages when comparing views.
+
+To compare **a phrase with its surroundings**, use `--region` with fractional left, top, right and bottom edges. Within each view, `zones.inside` and `zones.outside` give the fraction of each area that changed from the preceding native frame. A pixel counts if any channel in the preview moves by 22 or more out of 255. The first difference is zero. When the box takes the whole view, outside values are null.
+
+Look at the `-zones-` sheet. Each row has the previous picture, the changed pixels and the current picture. Amber shows changes inside the box. Blue shows changes around it. The printed frame number is the current picture. The sheet selects the largest positive lead on each side, even between regular samples. A side that never leads gets no row. The same pairs in the HTML player let you jump to the exact picture and step left to see the one before. See `zones.frames` for the corresponding frame numbers. Study the visual cause. A wipe over the whole scene and a word coming into focus can both make a large change in the box. This test follows fixed screen space. It cannot infer language or readability.
 
 To measure a **single isolated word**, choose a short interval. Give `--region` as fractional left, top, right and bottom edges relative to the chosen view. Give the letters a little room on every side. Use `--ink dark` for dark type on a light field or `--ink light` for the reverse. This uses up to 448 pixels on the long side and measures every position in the interval, even when only some are printed. Inspect `ink` in `sequence.json`. Its first row corresponds to `first`. The bounding edges are preview pixels, with right and bottom exclusive. The center and size are percentages of the **whole view**. `box` is null for an empty selection. Check any `touches_region` result for clipping.
 

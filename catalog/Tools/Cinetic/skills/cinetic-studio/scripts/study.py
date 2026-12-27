@@ -12,6 +12,7 @@ import json
 import math
 import subprocess as sp
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +27,7 @@ def metadata(path, *, start=False):
             "-select_streams",
             "v:0",
             "-show_entries",
-            "packet=pts_time,duration_time,flags:stream=width,height:stream_side_data=rotation",
+            "packet=pts,duration,flags:stream=width,height,time_base:stream_side_data=rotation",
             "-of",
             "json",
             str(path),
@@ -42,15 +43,19 @@ def metadata(path, *, start=False):
     # A stream-copy trim can retain an earlier keyframe and its dependencies.
     # FFmpeg decodes that preroll but never presents packets flagged discard.
     packets = [p for p in m["packets"] if "D" not in p.get("flags", "")]
-    if not all("pts_time" in p for p in packets):
+    if not all("pts" in p for p in packets):
         raise ValueError("This video needs presentation timestamps on each picture.")
-    times = np.sort([float(p["pts_time"]) for p in packets])
-    if len(times) < 2 or np.any(np.diff(times) <= 0):
+    # Keep whole stream ticks until the origin has been subtracted. Subtracting
+    # already rounded seconds can move a trimmed 60 Hz take one picture early.
+    unit = float(Fraction(st["time_base"]))
+    ticks = np.sort(np.array([int(p["pts"]) for p in packets], dtype=np.int64))
+    if len(ticks) < 2 or unit <= 0 or np.any(np.diff(ticks) <= 0):
         raise ValueError("Need distinct ordered timestamps for at least two frames.")
-    last = max(packets, key=lambda p: float(p["pts_time"]))
-    tail = float(last.get("duration_time") or 0) or float(np.median(np.diff(times)))
-    result = ((w, h), times - times[0], float(times[-1] - times[0] + tail))
-    return (*result, float(times[0])) if start else result
+    last = max(packets, key=lambda p: int(p["pts"]))
+    tail = int(last.get("duration") or 0) or float(np.median(np.diff(ticks)))
+    times = (ticks - ticks[0]) * unit
+    result = ((w, h), times, float(times[-1] + tail * unit))
+    return (*result, float(ticks[0] * unit)) if start else result
 
 
 def read(path, size):
@@ -565,12 +570,86 @@ def _stamp(dst, text, bgr, right=False):
         x += 7
 
 
+def _preview_box(size, region):
+    w, h = size
+    l, t, r, b = [round(v * extent) for v, extent in zip(region, (w, h, w, h))]
+    if l >= r or t >= b:
+        raise ValueError("The region vanishes at preview resolution.")
+    return l, t, r, b
+
+
+class _Zones:
+    """Compare motion under the reading area with motion around it.
+
+    Keep two consecutive source pairs, independent of the contact sheet
+    stride. The area metric uses the same channel threshold as pair.html.
+    """
+    def __init__(self, size, region):
+        w, h = size
+        self.box = _preview_box(size, region)
+        l, t, r, b = self.box
+        self.inner = (r - l) * (b - t)
+        self.outer = w * h - self.inner
+        self.inside, self.outside = [], []
+        self.best = {}
+
+    def add(self, before, now, frame):
+        if before is None:
+            self.inside.append(0.)
+            self.outside.append(0. if self.outer else None)
+            return
+        l, t, r, b = self.box
+        changed = np.any(np.abs(now.astype(np.int16) - before) >= 22, axis=2)
+        n = np.count_nonzero(changed[t:b, l:r])
+        inside = n / self.inner
+        self.inside.append(round(inside, 6))
+        if not self.outer:
+            self.outside.append(None)
+            return
+        outside = (np.count_nonzero(changed) - n) / self.outer
+        self.outside.append(round(outside, 6))
+        diff = inside - outside
+        key = "inside" if diff > 0 else "outside"
+        if abs(diff) <= self.best.get(key, (0.,))[0]:
+            return
+        # The middle picture isolates what moved. The real pictures on
+        # either side stay unmarked, including at the edge of the region.
+        overlay = np.empty_like(now)
+        overlay[:] = (43, 36, 27)
+        overlay[t:b, l:r] = (63, 54, 46)
+        overlay[changed] = (255, 180, 91)
+        overlay[t:b, l:r][changed[t:b, l:r]] = (77, 188, 255)
+        divider = np.full((len(now), 4, 3), (30, 28, 27), np.uint8)
+        row = np.hstack((before, divider, overlay, divider, now))
+        self.best[key] = (abs(diff), frame, row)
+
+    def report(self, out, stem, times):
+        frames, sheets = {}, []
+        closeups = {}
+        if self.best:
+            w = next(iter(self.best.values()))[2].shape[1]
+            h = next(iter(self.best.values()))[2].shape[0]
+            board = _Contact(out, stem + "-zones", (w, h))
+            # The first row shows a larger share moving inside, if present.
+            board.columns, board.capacity = 1, 2
+            for key in ("inside", "outside"):
+                if key in self.best:
+                    _, f, pic = self.best[key]
+                    frames[key] = f
+                    width = (pic.shape[1] - 8) // 3
+                    left = (board.dx - pic.shape[1]) // 2
+                    closeups[key] = [left, len(board.items) * board.dy, width + 4]
+                    board.add(pic, f, times[f])
+            board.flush()
+            sheets = board.files
+        return dict(box=list(self.box), threshold=22, inside=self.inside, outside=self.outside,
+                    frames=frames, sheets=sheets, closeups=closeups)
+
+
 def _ink_box(pic, band, polarity):
     """Measure simple isolated foreground, with no attempt to identify letters."""
     h, w = pic.shape[:2]
-    l, t, r, b = [round(v * extent) for v, extent in zip(band, (w, h, w, h))]
-    if l >= r or t >= b:
-        raise ValueError("The region vanishes at preview resolution.")
+    l, t, r, b = _preview_box((w, h), band)
     crop = pic[t:b, l:r].astype(np.uint16)
     # Approximate Rec.709 luma from the decoded 8-bit BGR preview.
     y = (crop[:, :, 0] * 19 + crop[:, :, 1] * 183 + crop[:, :, 2] * 54) >> 8
@@ -645,16 +724,18 @@ def _sequence(path, out, number, every, span, panel, region, ink):
         raise ValueError(f"Choose a nonempty interval in frames 0 through {len(times) - 1}.")
     split = 2 if panel else 1
     names = list(_PANELS) if panel == "all" else [panel or "full"]
-    # A short run or an ink measurement warrants the larger preview size.
-    bound = 448 if ink or (span and b - a <= 160) else 192
+    # A short run or a local measurement warrants the larger preview size.
+    bound = 448 if region is not None or (span and b - a <= 160) else 192
     factor = min(bound / max(w, h), 1 / split)
     width, height = size = tuple(max(2, round(v * factor)) for v in (w, h))
     sheets = {}
-    details = {}
+    details, zones = {}, {}
     for key in names:
         stem = f"{number:02}-{key}"
         sheets[key] = (_Contact(out, stem, size), _Contact(out, stem + "-check", size))
         details[key] = {"motion": [], "ink": [], "isolated": []}
+        if region is not None:
+            zones[key] = _Zones(size, region)
     old, last, steps = {}, {}, {}
     n = 0
     with contextlib.closing(read(path, (split * width, split * height))) as frames:
@@ -679,6 +760,8 @@ def _sequence(path, out, number, every, span, panel, region, ink):
                     if swing > 4 and swing > 1.3 * (_frame_change(old[key], pic) + .5):
                         checks.add(last[key], i - 1, times[i - 1])
                         info["isolated"].append(i - 1)
+                if key in zones:
+                    zones[key].add(last.get(key), pic, i)
                 if ink:
                     info["ink"].append(_ink_box(pic, region, ink))
                 old[key], last[key], steps[key] = last.get(key), pic, delta
@@ -691,17 +774,28 @@ def _sequence(path, out, number, every, span, panel, region, ink):
             checks.add(last[key], b - 1, times[b - 1])
         main.flush()
         checks.flush()
+        if key in zones:
+            details[key]["zones"] = zones[key].report(out, main.name, times)
         details[key].update(sheets=main.files, checks=checks.files, frames=main.items,
-                            extra=checks.items, columns=main.columns, per_sheet=main.capacity)
+                            extra=checks.items, columns=main.columns, per_sheet=main.capacity,
+                            cell=[main.dx, main.dy])
     return {
         "file": path.name, "source": [w, h], "frames": len(times), "seconds": seconds,
         "first": a, "stop": b, "every": every, "preview": size,
+        "stop_time": round(float(times[b] if b < len(times) else seconds), 6),
         "times": np.round(times[a:b], 6).tolist(), "region": region, "polarity": ink,
         "views": details,
     }
 
 
-def sequence(sources, dest, every=2, *, span=None, panel=None, region=None, ink=None):
+def _sequence_page(records):
+    """Reuse the contact sheets locally. Never inline file paths as markup."""
+    asset = Path(__file__).resolve().parents[1] / "assets/sequence.html"
+    code = json.dumps(records, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return asset.read_text("utf-8").replace('"__SEQUENCE__"', code.replace("<", r"\u003c"))
+
+
+def sequence(sources, dest, every=2, *, span=None, panel=None, region=None, ink=None, html=False):
     """Contact sheets of whole sequences. Endpoints are zero-based, stop is exclusive."""
     if not sources or type(every) is not int or every < 1:
         raise ValueError("Give at least one local film and a positive integer stride.")
@@ -710,10 +804,10 @@ def sequence(sources, dest, every=2, *, span=None, panel=None, region=None, ink=
     if panel is not None and panel not in (*_PANELS, "all"):
         raise ValueError("Choose tl, tr, bl, br or all for equal quarters.")
     if region is not None or ink is not None:
-        if (ink not in ("light", "dark") or region is None or len(region) != 4
+        if (ink not in (None, "light", "dark") or region is None or len(region) != 4
                 or not all(0 <= v <= 1 for v in region)
                 or region[0] >= region[2] or region[1] >= region[3]):
-            raise ValueError("Give --ink dark or light and --region left top right bottom in 0..1.")
+            raise ValueError("Use --region left top right bottom in 0..1. Optionally add --ink dark or light.")
     paths = [Path(p).resolve(strict=True) for p in sources]
     if not all(p.is_file() for p in paths):
         raise ValueError("Each input must be a local file.")
@@ -729,6 +823,8 @@ def sequence(sources, dest, every=2, *, span=None, panel=None, region=None, ink=
         with (out / "sequence.json").open("x", encoding="utf-8") as f:
             json.dump(records, f, allow_nan=False, indent=2)
             f.write("\n")
+        if html:
+            (out / "index.html").write_bytes(_sequence_page(records).encode("utf-8"))
         if dest.exists():
             raise FileExistsError(dest)
         out.rename(dest)
@@ -756,7 +852,9 @@ def main():
     parser.add_argument("--panel", choices=("tl", "tr", "bl", "br", "all"),
                         help="Study one or all quarters of a four-up reel independently.")
     parser.add_argument("--region", type=float, nargs=4, metavar=("L", "T", "R", "B"),
-                        help="Fractions of the displayed view to measure with --ink.")
+                        help="Compare change inside and outside this box in fractions of the view.")
+    parser.add_argument("--html", action="store_true",
+                        help="Add an offline player to --every. Scrub or loop the sampled sheets.")
     parser.add_argument("--ink", choices=("dark", "light"),
                         help="Estimate isolated foreground at every position in --region.")
     args = parser.parse_args()
@@ -764,18 +862,22 @@ def main():
         parser.error("Choose an unused path for --out.")
     if args.views and not args.pair:
         parser.error("Use --views only with --pair.")
+    if args.html and args.every is None:
+        parser.error("Use --html with --every and --out.")
     if args.every is not None:
         if (not args.out or args.tracking != "auto" or args.pair or args.before is not None
                 or args.after is not None or args.sound or args.first_look):
-            parser.error("Use --every with --out and optional --span, --panel or --region and --ink.")
+            parser.error("Use --every with --out and optional --span, --panel, --region, --ink or --html.")
         try:
             records = sequence(args.movies, args.out, args.every, span=args.span, panel=args.panel,
-                               region=args.region, ink=args.ink)
+                               region=args.region, ink=args.ink, html=args.html)
         except (ValueError, RuntimeError, OSError, sp.CalledProcessError) as error:
             parser.error(str(error))
         for i, record in enumerate(records, 1):
             for view, layer in record["views"].items():
                 print(i, view, len(layer["frames"]), "samples,", len(layer["extra"]), "checks")
+        if args.html:
+            print("Scrub the sampled pictures in", args.out / "index.html")
         print("Read the sheets and sequence.json together. Keep the excerpts private.")
         return
     if any(v is not None for v in (args.span, args.panel, args.region, args.ink)):

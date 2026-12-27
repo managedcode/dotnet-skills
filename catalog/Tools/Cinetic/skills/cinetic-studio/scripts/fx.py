@@ -6,6 +6,7 @@ See references/effects.md for timings and examples. NumPy and OpenCV, no GPU.
 """
 import math
 import operator
+from itertools import pairwise
 
 import cv2 as cv
 import numpy as np
@@ -184,6 +185,61 @@ class Front:
         return _lerp(plate, ink, rim) if ink is not None else plate
 
 
+class Halftone:
+    """Let one color advance in dots, with a continuous edge across the read.
+
+    Call once with a 2D order field in any units or a full-resolution Front.
+    The fixed grid samples the mean arrival per cell. Advance both the paper
+    and the letters with the same mask. A protected area uses the exact
+    underlying order instead of dots. It still changes color.
+    """
+
+    def __init__(self, order, *, cell=12, spread=.14, softness=.001):
+        front = order if isinstance(order, Front) else Front(order)
+        cell = operator.index(cell)
+        _scalar(spread, softness)
+        h, w = self.shape = front.shape
+        if front.cell != 1 or not 2 <= cell <= max(h, w):
+            raise ValueError("Use a full-resolution order and a dot pitch from 2 to the longer side.")
+        if not 0 < spread <= 1 or not 0 <= softness <= spread:
+            raise ValueError("Use 0 < spread <= 1 and 0 <= softness <= spread.")
+        self.order = front.order.copy()
+        self.spread, self.softness = float(spread), float(softness)
+        # Work in the same full-resolution coordinate system at any seek.
+        # Edge cells can be truncated by the crop but never change pitch.
+        iy, ix = np.arange(h), np.arange(w)
+        y, x = iy[::cell], ix[::cell]
+        times = np.add.reduceat(np.add.reduceat(self.order, y, axis=0, dtype=np.float64),
+                                x, axis=1)
+        times /= np.outer(np.diff(np.r_[y, h]), np.diff(np.r_[x, w]))
+        cx = (ix % cell).astype(np.float32) - (cell - 1) * .5
+        cy = (iy % cell).astype(np.float32) - (cell - 1) * .5
+        radius = np.hypot(cy[:, None], cx)
+        # A one-pixel antialias ramp starts after radius zero at odd pitches.
+        span = (cell - 1) / math.sqrt(2) + 1
+        self.speed = span / spread
+        self.when = times.astype(np.float32)[np.ix_(iy // cell, ix // cell)]
+        self.when += (radius + .5 - span * .5) / self.speed
+
+    def at(self, t, *, protect=None):
+        """Return float32 coverage. A mask value 1 keeps the edge sharp there."""
+        _scalar(t)
+        if protect is not None:
+            protect = _plane(protect, self.shape)
+        if t <= 0 or t >= 1:
+            return np.full(self.shape, float(t >= 1), np.float32)
+        clock = (1 + self.spread) * t - .5 * self.spread
+        dots = (clock - self.when) * self.speed + .5
+        np.clip(dots, 0, 1, out=dots)
+        if protect is None:
+            return dots
+        if self.softness:
+            solid = np.clip((clock - self.order) / self.softness + .5, 0, 1)
+        else:
+            solid = (clock >= self.order).astype(np.float32)
+        return dots + protect * (solid - dots)
+
+
 def _gauss(a, sigma):
     # Keep a generous kernel in preview pixels, even for long spills.
     if sigma <= 0:
@@ -294,7 +350,7 @@ def bands(a, b, t, *, cuts, order=None, lag=.42, direction=1, axis="x", blur=0):
     result = _endpoint(a, b, t)
     if result is None:
         result = np.empty(a.shape, np.uint8)
-        for i, (top, bottom) in enumerate(zip(edges, edges[1:])):
+        for i, (top, bottom) in enumerate(pairwise(edges)):
             u = (t - lag * delays[i]) / (1 - lag)
             zone = np.s_[top:bottom]
             if u <= 0 or u >= 1:
@@ -413,6 +469,73 @@ def _seeds(mask, count, rng):
     return (pos + rng.uniform(-.45, .45, pos.shape)).astype(np.float32)
 
 
+def wake(mask, length, *, axis="x", direction=1):
+    """Project the actual ink behind a horizontal or vertical move.
+
+    length is the distance over which an exposed edge fades to 1/e. Supply
+    one length in pixels, or one per row (x travel) or column (y travel).
+    Direction is the travel of the subject. A rightward move trails left.
+    Returns coverage. Length zero restores the original mask.
+    """
+    if np.ndim(mask) != 2 or not np.size(mask) or axis not in ("x", "y") or direction not in (1, -1):
+        raise ValueError("Use a nonempty coverage mask, x or y, and direction 1 or -1.")
+    data = _plane(mask, np.shape(mask))
+    cross = data.T if axis == "x" else data
+    distance = np.broadcast_to(np.asarray(length, dtype=float), (cross.shape[1],))
+    if not np.isfinite(distance).all() or distance.min() < 0:
+        raise ValueError("Use one finite nonnegative distance per scan line.")
+    decay = np.exp(-1 / np.maximum(distance, 1.e-6)).astype(np.float32)
+    result = np.array(cross, order="C", copy=True)
+    view = result[::direction]
+    tail = view[-1].copy()
+    for row in view[-2::-1]:
+        np.multiply(tail, decay, out=tail)
+        np.maximum(row, tail, out=tail)
+        row[:] = tail
+    return result.T if axis == "x" else result
+
+
+def ink_points(mask, count, *, seed=0):
+    """Sample a local silhouette once for a custom particle move.
+
+    Return Nx2 (x, y) float32 pixel indices with jitter inside each pixel.
+    Use the same positions throughout the move. For exchanges between
+    two silhouettes, Transfer already pairs the points and lands them.
+    """
+    count = operator.index(count)
+    if np.ndim(mask) != 2 or not np.size(mask) or not 1 <= count <= 1000000:
+        raise ValueError("Use a nonempty coverage mask and 1 to 1000000 points.")
+    return _seeds(_plane(mask, np.shape(mask)), count, np.random.default_rng(seed))
+
+
+def deposit(points, shape, *, weight=1.):
+    """Bilinear particle density at fractional pixel indices, in a (height, width) crop.
+
+    Return float32 density, possibly above 1. Leave a margin for any travel.
+    A point centered at (0, 0) falls on the first pixel. Ink leaving the crop
+    falls off the image. Provide a gain per point for changing intensity.
+    """
+    h, w = map(operator.index, shape)
+    xy = np.asarray(points)
+    if (min(h, w) <= 0 or xy.ndim != 2 or xy.shape[1] != 2
+            or xy.dtype.kind not in "iuf" or not np.isfinite(xy).all()):
+        raise ValueError("Use finite (x, y) points in a positive (height, width) crop.")
+    power = np.broadcast_to(np.asarray(weight, dtype=float), (len(xy),))
+    if not np.isfinite(power).all() or (power < 0).any():
+        raise ValueError("Use finite nonnegative weights.")
+    inside = (xy[:, 0] > -1) & (xy[:, 1] > -1) & (xy[:, 0] < w) & (xy[:, 1] < h)
+    xy = xy[inside]
+    power = power[inside]
+    x, y = np.floor(xy).astype(np.int32).T
+    a, b = xy[:, 0] - x, xy[:, 1] - y
+    plane = np.zeros((h, w), np.float32)
+    for i, j, share in ((x, y, (1-a)*(1-b)), (x+1, y, a*(1-b)),
+                        (x, y+1, (1-a)*b), (x+1, y+1, a*b)):
+        ok = (i >= 0) & (j >= 0) & (i < w) & (j < h)
+        np.add.at(plane, (j[ok], i[ok]), (power * share)[ok])
+    return plane
+
+
 class Transfer:
     """Break actual ink into points and land them in a second silhouette.
 
@@ -455,15 +578,7 @@ class Transfer:
             raise ValueError("Use a positive point size and nonnegative gain.")
         if t <= 0 or t >= 1:
             return (self.a if t <= 0 else self.b).copy()
-        h, w = self.a.shape
-        xy = self.points(t)
-        x, y = np.floor(xy).astype(np.int32).T
-        a, b = xy[:, 0] - x, xy[:, 1] - y
-        plane = np.zeros((h, w), np.float32)
-        for i, j, weight in ((x, y, (1-a)*(1-b)), (x+1, y, a*(1-b)),
-                             (x, y+1, (1-a)*b), (x+1, y+1, a*b)):
-            ok = (i >= 0) & (j >= 0) & (i < w) & (j < h)
-            np.add.at(plane, (j[ok], i[ok]), weight[ok])
+        plane = deposit(self.points(t), self.a.shape)
         dots = np.clip(_gauss(plane, sigma) * (gain * 2 * math.pi * sigma**2), 0, 1)
         core = self.a if t < .5 else self.b
         p = float(_smooth(min(t, 1 - t) / .19))

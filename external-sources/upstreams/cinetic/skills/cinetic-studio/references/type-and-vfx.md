@@ -2,7 +2,7 @@
 
 A strong effect can make the product easier to understand. It can show what survived a change, uncover a useful detail or make a relationship visible. Start with a real control, subject or result and end on a different usable state. Describe both pictures before choosing a technique. If you have an idea for a spectacular transition and cannot name either state yet, save it for another project.
 
-[Reading position](type-and-vfx.md#one-place-to-read) · [An image in the line](type-and-vfx.md#let-a-small-picture-take-over) · [Depth](type-and-vfx.md#introduce-depth-around-the-line) · [Sound](type-and-vfx.md#let-a-sound-move-one-part) · [Clearance](type-and-vfx.md#protect-a-line-while-something-crosses-it) · [Geometry](type-and-vfx.md#specialist-geometry) · [Final checks](type-and-vfx.md#sign-off-on-movement)
+[Graphic storytelling](motion-design.md) · [Reading position](type-and-vfx.md#one-place-to-read) · [An image in the line](type-and-vfx.md#let-a-small-picture-take-over) · [Depth](type-and-vfx.md#introduce-depth-around-the-line) · [Sound](type-and-vfx.md#let-a-sound-move-one-part) · [Clearance](type-and-vfx.md#protect-a-line-while-something-crosses-it) · [Geometry](type-and-vfx.md#specialist-geometry) · [Final checks](type-and-vfx.md#sign-off-on-movement)
 
 ## Decide where the eye goes
 
@@ -103,6 +103,8 @@ Pick the audible band on your own stem. The numbers here suit one illustrative s
 
 ## Active typography
 
+For [a live picture inside a phrase](graphic-tools.md#make-an-opening), [a continuous line with uneven accents](graphic-tools.md#follow-a-phrase) or [foreground and background changing along one edge](graphic-tools.md#coordinate-a-crossing), combine the shaped lettering here with [graphic.py](../scripts/graphic.py).
+
 ### One place to read
 
 Use a regular or medium sans. Keep the main line short. Center its final ink, usually near the middle of the frame. A single centered line above a close view can do the same job. Without narration, read the line on mute at phone width while watching the action. If you have to choose which to look at, simplify or move their onsets apart.
@@ -133,13 +135,15 @@ At onset the first group is already legible, with a vertical displacement of 1.7
 
 #### Balance across a short addition
 
-When a phrase grows from a centered word, the existing group makes room as one unit. Here the shift starts three frames before the new words appear. No bouncing, resizing, or second line.
+When a phrase grows from a centered word, the existing group makes room as one unit. Start moving the line three frames before the new words appear. Give the shift sixteen frames to settle. The new ink can come into focus much sooner.
 
 ```python
 def draw_balanced(canvas, f):
-    for group in phrase.read(f, [0, 22], half=2.1, balance=True, lead=3):
-        group.draw(canvas, 0xFF151722)
+    for group in phrase.read(f, [0, 22], half=2.1, balance=True, lead=3, move=16):
+        group.draw(canvas, 0xFF151722, blur=4)
 ```
+
+With `balance=True`, `move` controls how long the whole line takes to re-center. Each shift starts and ends at zero speed. Here it starts at 19 and finishes at 35. Rapid, overlapping shifts add together. Omit `move` to use the half-life of the arriving ink for the shift too. [Compare two timings against the same sound](tools.md#time-a-single-line).
 
 `Phrase.read` returns the groups in view. Each exposes its original shaped `ink`, placement offsets `dx` and `dy`, translated ink bounds `box` and residual fraction `remaining`. Use the same time units for onset, lead and half-life. The remaining distance roughly halves every `half` units, reaching exactly zero at seven half-lives. Use fractional times for exposure samples. The initial local `offset` also affects the first word. Watch fast additions on the way in, especially at the margins. An opening in the old line may be useful a few frames before an arrival. For a very long addition, reserve its place instead. The optional `blur` in `group.draw` gives that group an initial soft focus in pixels. Use it sparingly.
 

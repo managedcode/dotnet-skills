@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0+source.0796bf497c99a1a5",
+  "version": "3.1.0+source.20ead00c51fc1c66",
   "category": "Desktop",
   "compatibility": "Cinetic Studio tools use Python 3.10+, FFmpeg with libx264 and ffprobe. Individual tools may require additional Python packages."
 }

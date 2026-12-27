@@ -117,7 +117,7 @@ def _instance(file, stamp, axes):
 
 @dataclass(frozen=True)
 class Opening:
-    """A clear rectangular window through a closed counter in local drawing coordinates."""
+    """A rectangular window in local drawing coordinates through a counter or solid ink."""
 
     center: tuple
     width: float
@@ -308,21 +308,9 @@ class Ink:
         """
         import numpy as np
 
-        if not 64 <= resolution <= 1024 or not 0.1 <= aspect <= 10:
-            raise ValueError("Use resolution 64–1024 and aspect ratio 0.1–10.")
-        l, t, r, b = self.ink
-        if r <= l or b <= t:
-            raise ValueError("No visible ink.")
-        scale = resolution / max(r - l, b - t)
-        w, h = math.ceil((r - l) * scale) + 8, math.ceil((b - t) * scale) + 8
-        surface = sk.Surface(w, h)
-        canvas = surface.getCanvas()
-        canvas.clear(0)
-        canvas.translate(4, 4)
-        canvas.scale(scale, scale)
-        canvas.translate(-l, -t)
-        canvas.drawPath(self.path, sk.Paint(AntiAlias=True, Color=0xFFFFFFFF))
-        ink = surface.makeImageSnapshot().toarray()[:, :, 3] > 0
+        raster, l, t, scale = _raster(self.path, resolution, aspect)
+        ink = raster > 0
+        h, w = ink.shape
         x, y = self.anchor() if seed is None else seed
         sx, sy = math.floor((x - l) * scale + 4), math.floor((y - t) * scale + 4)
         if not (0 < sx < w - 1 and 0 < sy < h - 1) or ink[sy, sx]:
@@ -343,26 +331,74 @@ class Ink:
             for row in (y - 1, y + 1):
                 starts = ~blocked[row, a:z] & np.r_[True, blocked[row, a : z - 1]]
                 stack.extend((a + k, row) for k in np.flatnonzero(starts))
-        integral = np.pad((blocked & ~ink).astype(np.int32), ((1, 0), (1, 0)))
-        integral = integral.cumsum(0, dtype=np.int32).cumsum(1, dtype=np.int32)
-        # Binary-search the largest contained window with two extra samples at every edge.
-        lo, hi, best = 1, min(h - 4, int((w - 4) / aspect)), None
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            W, H = math.ceil(mid * aspect) + 4, mid + 4
-            count = integral[H:, W:] - integral[:-H, W:] - integral[H:, :-W] + integral[:-H, :-W]
-            ys, xs = np.nonzero(count == W * H)
-            if len(xs) == 0:
-                hi = mid - 1
-                continue
-            cx, cy = xs + W / 2, ys + H / 2
-            j = np.argmin((cx - sx) ** 2 + (cy - sy) ** 2)
-            center = l + float(cx[j] - 4) / scale, t + float(cy[j] - 4) / scale
-            best = Opening(center, mid * aspect / scale, mid / scale)
-            lo = mid + 1
-        if best is None:
-            raise ValueError("The opening is too small. Try a higher resolution or a wider cut.")
-        return best
+        return _window(blocked & ~ink, aspect, scale, l, t, sx, sy)
+
+
+def _raster(path, resolution, aspect):
+    if (type(resolution) is not int or not 64 <= resolution <= 1024 or
+            not 0.1 <= aspect <= 10):
+        raise ValueError("Use resolution 64–1024 and aspect ratio 0.1–10.")
+    if path.isEmpty() or path.isInverseFillType() or not path.isFinite():
+        raise ValueError("Choose a finite, bounded filled path.")
+    rect = path.computeTightBounds()
+    l, t, r, b = rect.left(), rect.top(), rect.right(), rect.bottom()
+    if r <= l or b <= t:
+        raise ValueError("No visible ink.")
+    scale = resolution / max(r - l, b - t)
+    w, h = math.ceil((r - l) * scale) + 8, math.ceil((b - t) * scale) + 8
+    surface = sk.Surface(w, h)
+    canvas = surface.getCanvas()
+    canvas.clear(0)
+    canvas.translate(4, 4)
+    canvas.scale(scale, scale)
+    canvas.translate(-l, -t)
+    canvas.drawPath(path, sk.Paint(AntiAlias=True, Color=0xFFFFFFFF))
+    return surface.makeImageSnapshot().toarray()[:, :, 3], l, t, scale
+
+
+def _window(mask, aspect, scale, l, t, sx, sy):
+    import numpy as np
+
+    h, w = mask.shape
+    integral = np.pad(mask.astype(np.int32), ((1, 0), (1, 0)))
+    integral = integral.cumsum(0, dtype=np.int32).cumsum(1, dtype=np.int32)
+    # Binary-search the largest contained window with two extra samples at every edge.
+    lo, hi, best = 1, min(h - 4, int((w - 4) / aspect)), None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        W, H = math.ceil(mid * aspect) + 4, mid + 4
+        count = integral[H:, W:] - integral[:-H, W:] - integral[H:, :-W] + integral[:-H, :-W]
+        ys, xs = np.nonzero(count == W * H)
+        if len(xs) == 0:
+            hi = mid - 1
+            continue
+        cx, cy = xs + W / 2, ys + H / 2
+        j = np.argmin((cx - sx) ** 2 + (cy - sy) ** 2)
+        center = l + float(cx[j] - 4) / scale, t + float(cy[j] - 4) / scale
+        best = Opening(center, mid * aspect / scale, mid / scale)
+        lo = mid + 1
+    if best is None:
+        raise ValueError("The opening is too small. Try a higher resolution or a wider cut.")
+    return best
+
+
+def ink_window(path, *, aspect=16 / 9, resolution=320):
+    """Find a large rectangular crop *inside the paint* of a glyph or solid vector.
+
+    Use a single stroke or a whole silhouette. Measure once before drawing.
+    Use .center and .cover(w, h) to let that ink occupy the entire frame.
+    Compare with Ink.opening, which measures a hole between strokes.
+    """
+    raster, l, t, scale = _raster(path, resolution, aspect)
+    h, w = raster.shape
+    crop = _window(raster == 255, aspect, scale, l, t, w / 2, h / 2)
+    # A thin cut could hide between samples. Check the original outline too.
+    x, y = crop.center
+    dx, dy = crop.width / 2, crop.height / 2
+    box = sk.Path().addRect(sk.Rect.MakeLTRB(x - dx, y - dy, x + dx, y + dy))
+    if not sk.Op(box, path, sk.PathOp.kDifference_PathOp).isEmpty():
+        raise ValueError("The crop crosses an edge. Increase resolution or choose a wider stroke.")
+    return crop
 
 
 @dataclass(frozen=True)
