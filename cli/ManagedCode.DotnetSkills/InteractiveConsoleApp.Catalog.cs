@@ -524,12 +524,13 @@ internal sealed partial class InteractiveConsoleApp
             return;
         }
 
+        // No Lane column: the names need the room, and the skill detail modal shows the lane.
         var table = BuildStyledTableBorderless(AccentTurquoise)
             .AddColumn("Signal")
-            .AddColumn("Kind")
+            // Kind only ever says "Exact" or "Prefix"; sized from its content it was cut to "Exac".
+            .AddColumn("Kind", width: 6)
             .AddColumn("Skill")
             .AddColumn("Collection")
-            .AddColumn("Lane")
             .AddColumn("Tokens", TextJustification.Right, width: 9);
         var builtTable = ApplyStyledTableRuntime(table.Build());
         foreach (var signal in filtered)
@@ -539,7 +540,6 @@ internal sealed partial class InteractiveConsoleApp
                 signal.Kind,
                 ToAlias(signal.Skill.Name),
                 signal.Skill.Stack,
-                signal.Skill.Lane,
                 FormatTokenCount(signal.Skill.TokenCount))
             {
                 Tag = signal,

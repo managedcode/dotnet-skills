@@ -233,20 +233,7 @@ internal sealed partial class InteractiveConsoleApp
 
         try
         {
-            var windowSystem = new ConsoleWindowSystem(
-                new NetConsoleDriver(RenderMode.Buffer),
-                BuildTheme(),
-                options: new ConsoleWindowSystemOptions(ExitKey: null));
-            // We own Ctrl+Q (ExitKey disabled above) so it raises the graceful confirm dialog instead
-            // of the framework's instant shutdown.
-            windowSystem.RegisterGlobalShortcut(ConsoleModifiers.Control, ConsoleKey.Q, RequestExit);
-            // Top/bottom system panels are both replaced by interactive StatusBarControl instances —
-            // the top one carries live session identity (project, scope, version), the bottom one
-            // carries shortcuts + toast slot.
-            windowSystem.PanelStateService.ShowTopPanel = false;
-            windowSystem.PanelStateService.ShowBottomPanel = false;
-
-            CreateCommandCenter(windowSystem);
+            var windowSystem = BuildCommandCenter(new NetConsoleDriver(RenderMode.Buffer));
             windowSystem.Run();
             return 0;
         }
@@ -258,6 +245,29 @@ internal sealed partial class InteractiveConsoleApp
         }
     }
 
+    /// <summary>
+    /// Builds the command center on the given driver without running it, so a test can draw the
+    /// real shell with no terminal. The catalogs must be loaded first.
+    /// </summary>
+    internal ConsoleWindowSystem BuildCommandCenter(IConsoleDriver driver)
+    {
+        var windowSystem = new ConsoleWindowSystem(
+            driver,
+            BuildTheme(),
+            options: new ConsoleWindowSystemOptions(ExitKey: null));
+        // We own Ctrl+Q (ExitKey disabled above) so it raises the graceful confirm dialog instead
+        // of the framework's instant shutdown.
+        windowSystem.RegisterGlobalShortcut(ConsoleModifiers.Control, ConsoleKey.Q, RequestExit);
+        // Top/bottom system panels are both replaced by interactive StatusBarControl instances —
+        // the top one carries live session identity (project, scope, version), the bottom one
+        // carries shortcuts + toast slot.
+        windowSystem.PanelStateService.ShowTopPanel = false;
+        windowSystem.PanelStateService.ShowBottomPanel = false;
+
+        CreateCommandCenter(windowSystem);
+        return windowSystem;
+    }
+
     private void CreateCommandCenter(ConsoleWindowSystem ws)
     {
         _ws = ws;
@@ -267,11 +277,12 @@ internal sealed partial class InteractiveConsoleApp
         // Rail surfaces only. Exit is a shell hotkey, not a rail destination. Update-all /
         // Remove-all are consolidated into the Installed page (its toolbar + U / Delete
         // shortcuts + per-row modal), so they're hidden from the rail here — their manifest
-        // surfaces, HomeAction values, page builders, and CLI verbs all stay intact. This
+        // surfaces, HomeAction values, page builders, and CLI verbs all stay intact. About is
+        // hidden because Home carries the paths, the keys and the version it used to show. This
         // filter is on the SharpConsoleUI call site only; GetHomeActions and the classic
         // fallback menu are untouched.
         var actions = GetHomeActions(installedCount, outdatedCount)
-            .Where(action => action.Action is not (HomeAction.Exit or HomeAction.UpdateAll or HomeAction.RemoveAll))
+            .Where(action => action.Action is not (HomeAction.Exit or HomeAction.UpdateAll or HomeAction.RemoveAll or HomeAction.About))
             .ToArray();
 
         var nav = Controls.NavigationView()
@@ -385,7 +396,6 @@ internal sealed partial class InteractiveConsoleApp
         HomeAction.SyncProject => "⌖",
         HomeAction.Analysis => "∿",
         HomeAction.Workspace => "⚙",  // Settings
-        HomeAction.About => "ⓘ",
         _ => "›",
     };
 
@@ -581,7 +591,6 @@ internal sealed partial class InteractiveConsoleApp
             case HomeAction.RemoveAll: BuildRemoveAllPage(ws, panel); break;
             case HomeAction.UpdateAll: BuildUpdateAllPage(ws, panel); break;
             case HomeAction.Workspace: BuildSettingsPage(ws, panel); break;
-            case HomeAction.About: BuildAboutPage(panel); break;
             default:
                 panel.ClearContents();
                 AddEmptyState(panel, "Not available in this surface.");
@@ -1371,7 +1380,6 @@ internal sealed partial class InteractiveConsoleApp
         r.Register(new SkillCommand { Id = "nav.agents", Label = "Agents", Category = "Navigate", Icon = "→", Priority = 80, Execute = () => NavigateTo(HomeAction.BrowseAgents) });
         r.Register(new SkillCommand { Id = "nav.project", Label = "Project", Category = "Navigate", Icon = "→", Priority = 80, Execute = () => NavigateTo(HomeAction.SyncProject) });
         r.Register(new SkillCommand { Id = "nav.analysis", Label = "Analysis", Category = "Navigate", Icon = "→", Priority = 80, Execute = () => NavigateTo(HomeAction.Analysis) });
-        r.Register(new SkillCommand { Id = "nav.about", Label = "About", Category = "Navigate", Icon = "→", Priority = 70, Execute = () => NavigateTo(HomeAction.About) });
         r.Register(new SkillCommand { Id = "nav.home", Label = "Home", Category = "Navigate", Icon = "◈", Priority = 70, Execute = () => { if (_ws is not null && _activePanel is not null) BuildHomePage(_ws, _activePanel); } });
         r.Register(new SkillCommand { Id = "act.refresh", Label = "Refresh catalog", Category = "Action", Icon = "↻", Keybinding = "Ctrl+R", Priority = 75, Execute = () => RefreshCatalogFromUi() });
         r.Register(new SkillCommand { Id = "act.settings", Label = "Settings", Category = "Action", Icon = "⚙", Priority = 60, Execute = () => NavigateTo(HomeAction.Workspace) });
