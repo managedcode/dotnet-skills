@@ -111,10 +111,6 @@ select.search-input {
 .platform-table { font-size: 16px; }
 .platform-table td:first-child { font-size: 18px; }
 
-.platform-table tr:nth-child(4n + 2) { --tone: var(--pink); }
-.platform-table tr:nth-child(4n + 3) { --tone: var(--blue); }
-.platform-table tr:nth-child(4n + 4) { --tone: var(--yellow); }
-
 .platform-mark {
   display: inline-grid;
   place-items: center;
@@ -122,7 +118,7 @@ select.search-input {
   height: 44px;
   margin-right: 16px;
   border-radius: 50%;
-  background: var(--tone);
+  background: var(--panel);
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;

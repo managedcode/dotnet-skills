@@ -262,7 +262,7 @@ Other important repository files:
 - [`cli/Catalog.Generated.targets`](cli/Catalog.Generated.targets): shared MSBuild import that runs the Python catalog-definitions generator before C# compilation.
 - [`github-pages/index.html`](github-pages/index.html): template for the public skills directory website.
 - [`scripts/generate_pages.py`](scripts/generate_pages.py): generates the GitHub Pages site with embedded skills and agents data.
-- [`scripts/site_patterns.py`](scripts/site_patterns.py): draws the pattern of every catalog entry with the Vizerunok tool pinned in [`.config/dotnet-tools.json`](.config/dotnet-tools.json).
+- [`scripts/site_patterns.py`](scripts/site_patterns.py): draws the pattern of every catalog entry. It runs [`scripts/draw_patterns.cs`](scripts/draw_patterns.cs) on the `ManagedCode.Vizerunok` library, pinned in [`Directory.Packages.props`](Directory.Packages.props).
 
 ## Skill Naming Rules
 
@@ -482,13 +482,15 @@ Rules:
 - Keep the website focused on skill discovery and installation; do not expand it into unrelated documentation.
 - The website must show the `dotnet skills install <skill>` command pattern for each skill.
 - The website must show a dedicated orchestration-agent install command for repo-owned agents, and it should surface both `agents install <agent>` and `dotnet agents install <agent>` when space allows.
-- Use ManagedCode typography (large, tight Satoshi headings, deep violet ink) on a white page, and let Ukrainian folk patterns carry the color. [Vizerunok](https://github.com/managedcode/Vizerunok) draws a stable pattern for every skill, collection, bundle, and agent from its name; `scripts/site_patterns.py` calls the pinned tool from `.config/dotnet-tools.json`. Do not draw patterns in this repository: change the generator and update the pinned version instead. Show the pattern on cards, detail pages, and the wall on the home page, and publish the text that explains a pattern next to every picture.
-- Keep the patterns easy on the eyes: abstract style, round shapes, the calm setting, and light grounds. A page shows many patterns at once, so sharp zigzags, small tiles, and many colors in one place flicker. The wall on the home page uses few large tiles.
+- Use ManagedCode typography (large, tight Satoshi headings, deep violet ink) on a white page, and let Ukrainian folk patterns carry the color. [Vizerunok](https://github.com/managedcode/Vizerunok) draws a stable pattern for every skill, collection, bundle, and agent from its name; `scripts/site_patterns.py` calls the library pinned in `Directory.Packages.props` through `scripts/draw_patterns.cs`. Use the library, not the command-line tool: the user asked for it, and it needs no package per platform. Do not draw patterns in this repository: change the generator and update the pinned version instead. Show the pattern on cards, detail pages, and the wall on the home page, and publish the text that explains a pattern next to every picture.
+- Patterns are one element of the design, not the brand. The logo and the favicon say .NET (a white N after a yellow dot) and never show a star or another ornament, and the wall of patterns on the home page stays a low band.
+- Every entry gets one real ornament from the Vizerunok atlas (`mix: one`), and only a geometric one (`subject: geometric`): diamonds, stars, rosettes, and bands. Do not show people, animals, or objects. The user asked for pure abstraction here. Do not go back to the flat random shapes that the user rejected as "cubism".
+- Keep the patterns easy on the eyes: one large motif per tile (`scheme: repeat`, `grid: 1`, `variety: 1`). A page shows many patterns at once, so small repeats and many colors in one place flicker. The wall on the home page uses few large tiles.
 - `scripts/draw_brand_art.py` draws the pattern block of the README and the social card. Run it again after every change of the pinned tool version, and save the card as `github-pages/assets/social-card.png` too, because social networks do not show SVG files.
 - Keep pattern pictures in files that pages link to. Do not inline them into the HTML, because that made the home page several megabytes.
-- Take colors only from the generator theme `managed-code-soft` and the matching tokens in `github-pages/assets/css/tokens.css`: .NET violet (`#512bd4`), lilac, magenta, pink, blue, sky, and yellow. Do not use orange, coral, or beige. Do not bring back dark terminal slabs, white or beige command strips, or a large flat purple or near-black header.
-- A command sits on the light color of its entry (the `tone-*` classes) with ink text and a violet copy button. Rectangles have sharp corners, and icon buttons are round.
-- Every page shows its main thing first: the title, the author where there is one, and the search field or the install command. The home header also holds the quick start as three colored steps with patterns.
+- Take colors only from the generator theme `managed-code-soft` and the matching tokens in `github-pages/assets/css/tokens.css`: .NET violet (`#512bd4`), lilac, blue, sky, and a little yellow. Do not use pink, magenta, orange, coral, or beige. Do not bring back dark terminal slabs, white or beige command strips, or a large flat purple or near-black header.
+- Everything that is not a pattern stays in one family of .NET violet. A command sits on light lilac (`--panel`) with ink text and a violet copy button. Rectangles have sharp corners, and icon buttons are round.
+- Every page shows its main thing first: the title, the author where there is one, and the search field or the install command. The home header also holds the quick start as three steps with patterns.
 - When the site refers to Claude Code, GitHub Copilot, Gemini, and Codex, present them as supported platforms or assistants that consume the catalog, not as repository-owned "AI agents".
 - Supported-platform sections on the site should use clearly differentiated brand-like tiles or logos instead of generic repeated cards.
 - Supported-platform path examples must stay readable at a glance: avoid aggressive word-breaking, tiny dual-column chips, or layouts that split short filesystem paths into visual fragments.
@@ -498,6 +500,7 @@ Rules:
 - The public site design must feel refined, polished, and deliberate rather than merely functional. Favor cleaner hierarchy, calmer spacing, more exact typography, and more intentional surfaces instead of coarse generic cards or loose layout blocks.
 - Every public-site layout change must be verified against real generated catalog data on desktop and mobile widths, including long skill titles and dense grids. Do not ship clipped badges, overlapping cards, broken gutters, or card content that visually escapes its own column.
 - The public site must be fully adaptive across mobile, tablet, laptop, and wide desktop breakpoints. Treat responsive behavior as a first-class requirement: navigation, hero layouts, filters, cards, tables, sidebars, and modal content must remain readable and usable without relying on one preferred viewport size.
+- Keep the line under the ornament strip of the footer that names [Vizerunok](https://vizerunok.managed-code.com/) as the source of the ornaments and links to it.
 - Keep a visible user-facing link to the main ManagedCode website on the public site; do not leave it only in metadata or structured data.
 - Avoid cramped, tiny, or overweight public-site UI. On desktop especially, do not compress the catalog into overly narrow columns, overly small cards, or heavy bold typography that makes the layout feel dense and cheap. Favor more breathing room, calmer font weights, and card widths that let long .NET titles read naturally.
 - Do not force orchestration-agent cards to share the same dense composition as skill cards. Agent cards need a calmer, page-specific layout: fewer linked-skill pills, clearer hierarchy, and wider columns so they do not read like tall cramped catalog scraps.
@@ -652,7 +655,6 @@ For catalog release changes:
 
 For GitHub Pages changes:
 
-- `dotnet tool restore`
 - `python3 scripts/generate_agent_catalog.py`
 - `python3 -m py_compile scripts/generate_pages.py`
 - `python3 scripts/generate_pages.py`

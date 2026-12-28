@@ -14,9 +14,9 @@ from html import escape
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-GENERATOR = ("dotnet", "tool", "run", "vizerunok", "--", "batch", "-", "--json")
-# Round, calm shapes on light colors: a page shows many patterns at once.
-STYLE = {"style": "abstract", "theme": "managed-code-soft", "roundness": 1, "calm": 0.6}
+GENERATOR = ("dotnet", "run", "scripts/draw_patterns.cs")
+# One large historical motif in .NET violet: a page shows many patterns at once, and small ones flicker.
+STYLE = {"mix": "one", "theme": "managed-code-soft", "scheme": "repeat", "grid": 1, "variety": 1, "subject": "geometric"}
 SIZES = {"tile": (24, 24), "card": (72, 24), "cover": (72, 72), "strip": (432, 24)}
 
 _requested: dict[str, dict] = {}
@@ -69,14 +69,14 @@ def write_patterns(output_dir: Path) -> int:
         check=False,
     )
     if result.returncode:
-        raise RuntimeError(f"Vizerunok failed. Run 'dotnet tool restore' first.\n{result.stderr.strip()}")
+        raise RuntimeError(f"Vizerunok failed.\n{result.stdout.strip()}\n{result.stderr.strip()}")
     patterns = json.loads(result.stdout)
     for pattern in patterns:
         picture = output_dir / pattern["id"]
         picture.parent.mkdir(parents=True, exist_ok=True)
         picture.write_text(pattern["svg"], encoding="utf-8")
         # The site is in English, so its stories are too.
-        picture.with_suffix(".txt").write_text(pattern["explanation"]["english"].strip() + "\n", encoding="utf-8")
+        picture.with_suffix(".txt").write_text(pattern["story"].strip() + "\n", encoding="utf-8")
     missing = _requested.keys() - {pattern["id"] for pattern in patterns}
     if missing:
         raise RuntimeError(f"Vizerunok did not draw {', '.join(sorted(missing))}")

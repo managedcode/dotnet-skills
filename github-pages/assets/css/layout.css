@@ -62,7 +62,7 @@
 .area-list { columns: 3; column-gap: 32px; margin: 0; padding: 0; list-style: none; }
 .area-list li { break-inside: avoid; }
 
-.row-art { flex: 0 0 auto; width: 44px; height: 44px; }
+.row-art { flex: 0 0 auto; width: 64px; height: 64px; }
 
 .area-list a {
   display: flex;
@@ -78,7 +78,7 @@
 .area-list a:hover { background: var(--panel); }
 .area-count { margin-left: auto; color: var(--accent); }
 
-/* ---- Quick start: three colored steps ---- */
+/* ---- Quick start: three steps ---- */
 
 .quick-start ol { display: grid; margin: 0; padding: 0; list-style: none; }
 
@@ -89,7 +89,7 @@
   gap: 20px;
   min-height: 104px;
   padding-right: 20px;
-  background: var(--tone);
+  background: var(--panel);
 }
 
 .step-art { width: 104px; height: 100%; object-fit: cover; }
@@ -100,7 +100,7 @@
 
 .skill-wall {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   width: 100vw;
   margin: 40px 0 var(--section-gap) calc(50% - 50vw);
 }

@@ -51,7 +51,7 @@
   gap: 8px;
   margin-top: 12px;
   padding: 10px 10px 10px 16px;
-  background: var(--tone-soft);
+  background: var(--panel);
   color: var(--ink);
 }
 

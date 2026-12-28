@@ -1,8 +1,7 @@
-"""Draw the pattern picture of the README and the social card with the pinned Vizerunok tool.
+"""Draw the pattern picture of the README and the social card with the pinned Vizerunok library.
 
-Run it after a change of the tool version:
+Run it after a change of the library version:
 
-    dotnet tool restore
     python3 scripts/draw_brand_art.py
 
 The picture shows the patterns that the site gives to these skills. The text file next to it explains every pattern.
@@ -49,7 +48,7 @@ def main() -> None:
         encoding="utf-8",
     )
     README_ART.with_suffix(".txt").write_text(
-        "\n\n".join(pattern["explanation"]["english"].strip() for pattern in (cover, *tiles)) + "\n", encoding="utf-8"
+        "\n\n".join(pattern["story"].strip() for pattern in (cover, *tiles)) + "\n", encoding="utf-8"
     )
 
     # The card shows the cover above two tiles, in the place of the old picture.

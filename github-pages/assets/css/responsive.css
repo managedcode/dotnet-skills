@@ -13,7 +13,8 @@
   .area-list { columns: 2; }
   .home-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .hero-top { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; }
-  .skill-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .skill-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .skill-wall a:nth-child(n + 13) { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -97,8 +98,8 @@
   .quick-start p { font-size: 15px; }
   .quick-start li code { font-size: 14px; }
 
-  .skill-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 32px; }
-  .skill-wall a:nth-child(n + 25) { display: none; }
+  .skill-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; }
+  .skill-wall a:nth-child(n + 7) { display: none; }
   .directory-grid { row-gap: 48px; }
   .area-list a { font-size: 18px; }
 

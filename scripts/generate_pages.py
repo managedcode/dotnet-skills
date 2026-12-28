@@ -1263,14 +1263,7 @@ def render_detail_body(main_html: str, sidebar_cards: list[str]) -> str:
     """.strip()
 
 
-# Tones from github-pages/assets/css/tokens.css for the command strips.
-TONES = ("violet", "pink", "blue", "yellow")
-WALL_SIZE = 48
-
-
-def tone_class(entry: dict) -> str:
-    """Name the CSS class that colors the command strip of a catalog entry."""
-    return f"tone-{TONES[int(entry.get('tone', 0)) % len(TONES)]}"
+WALL_SIZE = 16
 
 
 def bundle_pattern(bundle: dict) -> str:
@@ -1281,18 +1274,6 @@ def bundle_pattern(bundle: dict) -> str:
 def agent_pattern(agent: dict) -> str:
     """An agent often has the name of a skill, so its pattern gets a name of its own."""
     return f'{agent["name"]} agent'
-
-
-def assign_tones(category_infos: dict[str, dict], skills: list[dict], bundles: list[dict], agents: list[dict]) -> None:
-    """Give every collection its own tone and pass it to its skills and bundles."""
-    for index, name in enumerate(ordered_collection_names(category_infos)):
-        category_infos[name]["tone"] = index
-    for skill in skills:
-        skill["tone"] = category_infos[skill["stack"]]["tone"]
-    for bundle in bundles:
-        bundle["tone"] = bundle["skills"][0]["tone"] if bundle["skills"] else 0
-    for index, agent in enumerate(agents):
-        agent["tone"] = index
 
 
 def pick_wall_skills(skills: list[dict]) -> list[dict]:
@@ -1350,7 +1331,7 @@ def render_skill_card(skill: dict, root_prefix: str) -> str:
     )
     token_count = int(skill.get("tokenCount", 0))
     return f"""
-      <article class="directory-card skill-card {tone_class(skill)} is-clickable js-filter-card" data-collection="{escape_html(skill['stack'])}" data-type="{escape_html(skill_type)}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(skill['title'])} skill">
+      <article class="directory-card skill-card is-clickable js-filter-card" data-collection="{escape_html(skill['stack'])}" data-type="{escape_html(skill_type)}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(skill['title'])} skill">
         {render_pattern(skill["name"], "card", root_prefix, "card-art")}
         <h3><a href="{escape_html(detail_href)}">{escape_html(skill['title'])}</a></h3>
         {render_card_source(skill)}
@@ -1375,7 +1356,7 @@ def render_agent_card(agent: dict, root_prefix: str, linked_skills: dict[str, di
     linked_count = len(agent.get("skills", []))
     meta = f'<div class="card-meta"><span>Works with {count_label(linked_count, "skill")}</span></div>' if linked_count else ""
     return f"""
-      <article class="directory-card agent-card {tone_class(agent)} is-clickable js-filter-card" data-category="agents" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(agent['title'])} agent">
+      <article class="directory-card agent-card is-clickable js-filter-card" data-category="agents" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(agent['title'])} agent">
         {render_pattern(agent_pattern(agent), "card", root_prefix, "card-art")}
         <h3><a href="{escape_html(detail_href)}">{escape_html(agent['title'])}</a></h3>
         {render_card_source(agent)}
@@ -1403,7 +1384,7 @@ def render_category_card(category_name: str, category_info: dict, root_prefix: s
     )
     skill_count = len(category_info["skills"])
     return f"""
-      <article class="directory-card category-card {tone_class(category_info)} is-clickable js-filter-card" data-collection="collection" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(category_name)} collection">
+      <article class="directory-card category-card is-clickable js-filter-card" data-collection="collection" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(category_name)} collection">
         {render_pattern(category_name, "card", root_prefix, "card-art")}
         <h3><a href="{escape_html(detail_href)}">{escape_html(category_name)}</a></h3>
         <p class="card-summary">{escape_html(summary)}</p>
@@ -1434,7 +1415,7 @@ def render_bundle_card(bundle: dict, root_prefix: str) -> str:
         )
     )
     return f"""
-      <article class="directory-card bundle-card {tone_class(bundle)} is-clickable js-filter-card" data-category="{escape_html(bundle['kind'])}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(bundle['title'])} bundle">
+      <article class="directory-card bundle-card is-clickable js-filter-card" data-category="{escape_html(bundle['kind'])}" data-filtertext="{escape_html(filter_text)}" data-card-href="{escape_html(detail_href)}" tabindex="0" role="link" aria-label="Open {escape_html(bundle['title'])} bundle">
         {render_pattern(bundle_pattern(bundle), "card", root_prefix, "card-art")}
         <h3><a href="{escape_html(detail_href)}">{escape_html(bundle['title'])}</a></h3>
         <p class="card-summary">{escape_html(summary)}</p>
@@ -1573,17 +1554,17 @@ def render_bundle_listing_section(bundles: list[dict], total: int, root_prefix: 
 
 
 def render_quickstart_panel() -> str:
-    """Render the quick start as three colored steps for the first screen of the home page."""
+    """Render the quick start as three steps for the first screen of the home page."""
     steps = [
         ("Get the CLI, once per machine", "dotnet tool install --global dotnet-skills"),
         ("Add the skills that match your NuGet packages", "dotnet skills install --auto"),
         ("Or browse the catalog and choose yourself", "dotnet skills"),
     ]
     items = "".join(
-        f'<li class="tone-{TONES[index]}">{render_pattern(command, "tile", "", "step-art", lazy=False)}'
+        f'<li>{render_pattern(command, "tile", "", "step-art", lazy=False)}'
         f'<div><p>{escape_html(label)}</p><code>{render_command_text(command)}</code></div>'
         f'{render_copy_button(command, "qs-copy")}</li>'
-        for index, (label, command) in enumerate(steps)
+        for label, command in steps
     )
     return f"""
           <section class="quick-start" aria-labelledby="quick-start">
@@ -1895,7 +1876,7 @@ def render_skill_detail_page(skill: dict, related_skills: list[dict], related_ag
     )
 
     return f"""
-      <section class="page-hero detail-hero {tone_class(skill)}">
+      <section class="page-hero detail-hero">
         <div class="hero-top">
         <div>
         {render_breadcrumb([("Home", root_prefix or "./"), ("Skills", f"{root_prefix}skills/"), (skill["title"], None)])}
@@ -1953,7 +1934,7 @@ def render_agent_detail_page(agent: dict, linked_skills: list[dict], root_prefix
     )
 
     return f"""
-      <section class="page-hero detail-hero {tone_class(agent)}">
+      <section class="page-hero detail-hero">
         <div class="hero-top">
         <div>
         {render_breadcrumb([("Home", root_prefix or "./"), ("Agents", f"{root_prefix}agents/"), (agent["title"], None)])}
@@ -1978,7 +1959,7 @@ def render_category_detail_page(category_name: str, category_info: dict, root_pr
     skills = category_info["skills"]
     agents = category_info["related_agents"]
     hero = f"""
-      <section class="page-hero {tone_class(category_info)}">
+      <section class="page-hero">
         <div class="hero-top">
         <div>
         {render_breadcrumb([("Home", root_prefix or "./"), ("Collections", f"{root_prefix}collections/"), (category_name, None)])}
@@ -2101,7 +2082,7 @@ def render_bundle_detail_page(bundle: dict, root_prefix: str) -> str:
     )
 
     return f"""
-      <section class="page-hero detail-hero {tone_class(bundle)}">
+      <section class="page-hero detail-hero">
         <div class="hero-top">
         <div>
         {render_breadcrumb([("Home", root_prefix or "./"), ("Bundles", f"{root_prefix}bundles/"), (bundle["title"], None)])}
@@ -2176,7 +2157,7 @@ def render_packages_index_page(skills: list[dict], root_prefix: str) -> tuple[st
             )
         )
         rows.append(
-            f'<tr class="nuget-table-row {tone_class(skill)} js-filter-card" data-filtertext="{escape_html(filter_text)}">'
+            f'<tr class="nuget-table-row js-filter-card" data-filtertext="{escape_html(filter_text)}">'
             f'<td class="nuget-table-id">{render_nuget_signal_list(skill)}</td>'
             f'<td class="nuget-table-skill"><a href="{escape_html(skill_href)}">{escape_html(skill["title"])}</a></td>'
             f'<td class="nuget-table-cmd">{render_card_command(f"dotnet skills install {skill["short_name"]}")}</td>'
@@ -2860,7 +2841,6 @@ def main() -> int:
     bundles = load_bundle_documents(raw_bundles, skills_by_name, site_url)
     agents = load_agent_documents(raw_agents, site_url)
     category_infos = build_category_infos(skills, agents)
-    assign_tones(category_infos, skills, bundles, agents)
     add_group("collections", list(category_infos))
     add_group("skills", [skill["name"] for skill in lead_with_every_author(skills)])
     add_group("bundles", [bundle_pattern(bundle) for bundle in bundles])

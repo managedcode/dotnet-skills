@@ -21,7 +21,7 @@ class SitePatternTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def test_picture_and_story_stand_next_to_each_other(self) -> None:
-        drawn = {"svg": "<svg/>", "explanation": {"english": "Why", "ukrainian": "Чому"}}
+        drawn = {"svg": "<svg/>", "story": "Why"}
 
         def generator(command, **options):
             items = json.loads(options["input"])
@@ -46,21 +46,13 @@ class SitePatternTests(unittest.TestCase):
 
     def test_failed_or_missing_patterns_stop_the_build(self) -> None:
         site_patterns.pattern_path("aspire", "card")
-        for result in (subprocess.CompletedProcess([], 1, "", "no tool"), subprocess.CompletedProcess([], 0, "[]", "")):
+        for result in (subprocess.CompletedProcess([], 1, "", "no library"), subprocess.CompletedProcess([], 0, "[]", "")):
             with mock.patch.object(subprocess, "run", return_value=result), self.assertRaises(RuntimeError):
                 site_patterns.write_patterns(Path("unused"))
 
     def test_different_names_never_share_a_file(self) -> None:
         names = ("azure-functions", "Azure Functions", "C#", "C", "c")
         self.assertEqual(len(names), len({site_patterns.pattern_path(name, "tile") for name in names}))
-
-    def test_skills_and_bundles_use_the_tone_of_their_collection(self) -> None:
-        skills = [{"stack": "Web"}, {"stack": "Testing"}]
-        infos = {"Web": {"order": 0}, "Testing": {"order": 1}}
-        bundles = [{"skills": [skills[1]]}]
-        generate_pages.assign_tones(infos, skills, bundles, [])
-        self.assertEqual(["tone-violet", "tone-pink"], [generate_pages.tone_class(skill) for skill in skills])
-        self.assertEqual("tone-pink", generate_pages.tone_class(bundles[0]))
 
     def test_the_wall_takes_skills_from_every_collection(self) -> None:
         skills = [{"name": f"web-{n}", "stack": "Web"} for n in range(100)] + [{"name": "nunit", "stack": "Testing"}]

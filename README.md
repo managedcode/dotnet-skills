@@ -33,7 +33,7 @@ Use the analysis surface to compare the heaviest skills, collection sizes, packa
 
 ## Every Skill Has a Pattern
 
-[Vizerunok](https://github.com/managedcode/Vizerunok) turns the name of each skill into a pattern from one of the regional traditions of Ukraine: Petrykivka painting, Kosiv ceramics, Volyn embroidery, and more. The same name always gives the same pattern. [Read why these nine look the way they do](docs/images/patterns.txt).
+[Vizerunok](https://github.com/managedcode/Vizerunok) turns the name of each skill into a geometric pattern from one of the regional traditions of Ukraine: embroidery, weaving, ceramics, painted eggs, and more. The same name always gives the same pattern. [Read why these nine look the way they do](docs/images/patterns.txt).
 
 ## Why This Matters
 

@@ -368,9 +368,6 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Restore the pattern generator
-        run: dotnet tool restore
-
       - name: Validate catalog metadata for GitHub Pages
         run: python3 scripts/generate_catalog.py
 

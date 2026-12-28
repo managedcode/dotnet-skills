@@ -1,15 +1,14 @@
 /* ================================================================
-   Design tokens — ManagedCode typography, color from tile patterns
-   White page, deep violet ink, Satoshi. The .NET colors (violet,
-   magenta, blue) and one yellow live in the patterns drawn by
-   scripts/skill_art.py and in the matching command strips.
-   Rectangles are sharp, icons are round.
+   Design tokens — ManagedCode typography, color from the patterns
+   White page, deep violet ink, Satoshi. Everything that is not a
+   pattern stays in one family of .NET violet, so that the Ukrainian
+   ornaments carry the color. Rectangles are sharp, icons are round.
    ================================================================ */
 
 :root {
   --paper:        #ffffff;
   --surface:      #ffffff;
-  --panel:        #efe9ff;
+  --panel:        #ebe6ff;
 
   --ink:          #1a0a4d;
   --ink-2:        #4b4170;
@@ -20,13 +19,6 @@
   --accent-hover: #1d0a5c;
 
   --violet:       #b9a2ff;
-  --pink:         #ffa8e2;
-  --blue:         #93d5ff;
-  --yellow:       #ffe04a;
-
-  /* The strip under a command. Set by the tone classes below */
-  --tone:         var(--violet);
-  --tone-soft:    #e2d8ff;
 
   --line:         #ddd6f0;
   --line-strong:  #8f84b8;
@@ -41,8 +33,3 @@
   --shell: 1240px;
   --section-gap: 120px;
 }
-
-.tone-violet { --tone: var(--violet); --tone-soft: #e2d8ff; }
-.tone-pink   { --tone: var(--pink);   --tone-soft: #ffdcf3; }
-.tone-blue   { --tone: var(--blue);   --tone-soft: #d3eeff; }
-.tone-yellow { --tone: var(--yellow); --tone-soft: #fff2ad; }

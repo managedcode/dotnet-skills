@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageVersion Include="AngleSharp" Version="1.11.2" />
+    <PackageVersion Include="ManagedCode.Vizerunok" Version="0.8.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers.Data.O200kBase" Version="3.0.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

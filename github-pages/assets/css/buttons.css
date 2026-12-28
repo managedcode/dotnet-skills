@@ -61,14 +61,14 @@
 /* Break a long command before its name, not inside it */
 .command-name { display: inline-block; max-width: 100%; }
 
-/* Full-width command on the color of the entry */
+/* Full-width command */
 .command-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 10px 10px 20px;
-  background: var(--tone-soft);
+  background: var(--panel);
 }
 
 .command-row code {
