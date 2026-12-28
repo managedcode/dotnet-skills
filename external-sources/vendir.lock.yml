@@ -28,10 +28,11 @@ directories:
       - 3.0.0-29-g7f5b5cc
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #976 from yossufyahya2000/docs/add-halfdesk-desktop-app...'
-      sha: 026e68268e1c157906bfe4746bb7ca6c4d580de0
+      commitTitle: '5.5.2: speech is heard on processors without AVX-512 VNNI too
+        (#978)...'
+      sha: 460e629b2ea5d05c994832a38bfd47029c813697
       tags:
-      - v5.5.1-3-g026e682
+      - v5.5.2
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
