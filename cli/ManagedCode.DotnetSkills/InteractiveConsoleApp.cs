@@ -126,7 +126,7 @@ internal sealed partial class InteractiveConsoleApp
         return installer.GetInstalledSkills(ResolveSkillLayout()).Count;
     }
 
-    private async Task LoadCatalogsAsync(bool refreshCatalog)
+    internal async Task LoadCatalogsAsync(bool refreshCatalog)
     {
         skillCatalog = await loadSkillCatalogAsync(Session.BundledOnly, cachePath, catalogVersion, refreshCatalog);
         agentCatalog = loadAgentCatalog();
