@@ -9,9 +9,9 @@ Reached as properties on the `ConsoleWindowSystem` instance (except `FocusManage
 which is per-`Window`):
 
 - `PanelStateService` — `TopPanel`/`BottomPanel`, `ShowTopPanel`/`ShowBottomPanel`, `TopStatus`/`BottomStatus` (set-only; updates first `StatusTextElement`), `MarkDirty()`. Shorthand: `windowSystem.BottomPanel`.
-- `WindowStateService` — `Windows`, `ActiveWindow`, `IsDragging`/`IsResizing`; `RegisterWindow`, `BringToFront`, `GetWindowsInZOrder()`, `StartDrag/EndDrag`, …
+- `WindowStateService` — `Windows`, `ActiveWindow`, `IsDragging`/`IsResizing`; `RegisterWindow`, `BringToFront`, `GetWindowsByZOrder()`, `StartDrag/EndDrag`, …
 - `window.FocusManager` (per-window; replaced the old system-wide focus service) — `FocusedControl`, `FocusPath`, `SetFocus(control, FocusReason)`, `MoveFocus(bool backward)`, `HandleClick(hit)`, `FocusChanged` event.
-- `ModalStateService` — `HasModals`, `TopModal`, `ModalCount`; `PushModal`/`RemoveModal`, `IsModal`, `IsBlockedByModal`. `WindowBuilder.AsModal()` calls `PushModal` internally.
+- `ModalStateService` — `HasModals`, `TopmostModal`, `ModalCount`; `PushModal`/`PopModal`, `IsModal`, `IsActivationBlocked`. `WindowBuilder.AsModal()` calls `PushModal` internally.
 - `NotificationStateService` — `ShowNotification(title, message, severity, blockUi = false, timeout = 5000)`. Separate corner-toast system is `windowSystem.ToastService`.
 - `ThemeStateService` — `CurrentTheme`, `SetTheme(ITheme)`, `SwitchTheme(string name)`, `ThemeChanged` event.
 - `CursorStateService`, `InputStateService` — cursor visibility/position; key/mouse-button state queries.
@@ -123,11 +123,10 @@ var result = await Flow.Run<string>(ws, myWindow, async ctx =>
 Extend with themes/controls/windows/services without touching core. Implement
 `IPlugin` / `PluginBase` (`Info`, `Initialize(ws)`, `GetThemes()`, `GetControls()`,
 `GetWindows()`, `GetServicePlugins()`, `Dispose()`). Register via
-`windowSystem.PluginStateService.LoadPlugin<T>()` / `LoadPlugin(dllPath)` /
-`LoadPluginsFromDirectory(...)`; create with `CreateControl(name)` /
+`windowSystem.PluginStateService.LoadPlugin<T>()` / `LoadPlugin(instance)`,
+always in code: plugins are not loaded from files. Create with `CreateControl(name)` /
 `CreateWindow(name)`; call agnostic services with
-`GetService(name).Execute(op, parameters)` (reflection-free). Auto-load via
-`PluginConfiguration(AutoLoad, PluginsDirectory)` on the ctor.
+`GetService(name).Execute(op, parameters)` (reflection-free).
 
 ## Clipboard
 
@@ -174,11 +173,11 @@ with a resizable splitter (`HorizontalGrid` + `.WithSplitterAfter`); async data
 updates (continuous `WithAsyncWindowThread` loop; fire-and-forget with a
 `CancellationTokenSource`; `EnqueueOnUIThread` from external threads — only
 `Container?.Invalidate(...)` is safe to call directly off-thread); modal dialog
-with result (`ModalBase<TResult>` + `TaskCompletionSource`); global keyboard
+with result (a `TaskCompletionSource`, see `references/recipes.md`); global keyboard
 shortcuts (`OnKeyPressed` / `PreviewKeyPressed` before controls consume keys);
 debounced search; width-based responsive relayout; control discovery by name
 (`.WithName(...)` + `window.FindControl<T>("name")`); rolling log viewer
-(`MarkupControl.SetContent` + `MarkupParser.Escape`); and explicit handler cleanup
-in an `OnCleanup()` override. Key gotcha for `WithAsyncWindowThread`: its lambda
+(`MarkupControl.SetContent` + `MarkupParser.Escape`); and removing event handlers in
+`OnClosed`. Key gotcha for `WithAsyncWindowThread`: its lambda
 is built during `Build()`, so every captured control must be declared *before* the
 `WindowBuilder` call, while `AddControl` wiring happens *after* `Build()`.

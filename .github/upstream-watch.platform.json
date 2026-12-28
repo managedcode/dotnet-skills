@@ -51,6 +51,12 @@
       ]
     },
     {
+      "source": "https://github.com/nickprotop/ConsoleEx",
+      "skills": [
+        "sharpconsoleui"
+      ]
+    },
+    {
       "source": "https://github.com/mrpmorris/Roslynk",
       "skills": [
         "roslynk"
