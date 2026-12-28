@@ -363,6 +363,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore the pattern generator
+        run: dotnet tool restore
+
       - name: Validate catalog metadata for GitHub Pages
         run: python3 scripts/generate_catalog.py
 

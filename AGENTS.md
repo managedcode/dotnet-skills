@@ -262,6 +262,7 @@ Other important repository files:
 - [`cli/Catalog.Generated.targets`](cli/Catalog.Generated.targets): shared MSBuild import that runs the Python catalog-definitions generator before C# compilation.
 - [`github-pages/index.html`](github-pages/index.html): template for the public skills directory website.
 - [`scripts/generate_pages.py`](scripts/generate_pages.py): generates the GitHub Pages site with embedded skills and agents data.
+- [`scripts/site_patterns.py`](scripts/site_patterns.py): draws the pattern of every catalog entry with the Vizerunok tool pinned in [`.config/dotnet-tools.json`](.config/dotnet-tools.json).
 
 ## Skill Naming Rules
 
@@ -481,8 +482,13 @@ Rules:
 - Keep the website focused on skill discovery and installation; do not expand it into unrelated documentation.
 - The website must show the `dotnet skills install <skill>` command pattern for each skill.
 - The website must show a dedicated orchestration-agent install command for repo-owned agents, and it should surface both `agents install <agent>` and `dotnet agents install <agent>` when space allows.
-- Use ManagedCode typography (large, tight Satoshi headings) on a white page with ink text, hairline rows and cards, and one accent: .NET purple (`#512bd4`, light tint `#cdbfff` on dark surfaces). Do not use orange, coral, or beige. Every command and code block is a dark console with light text, including the command rows on cards; never render a command on a white or beige strip.
-- Every page opens with one purple header panel that holds its main thing: the title, the author where there is one, and the search field or the install command. The home header also holds the quick start as a terminal window. Do not add a second purple panel to a page.
+- Use ManagedCode typography (large, tight Satoshi headings, deep violet ink) on a white page, and let Ukrainian folk patterns carry the color. [Vizerunok](https://github.com/managedcode/Vizerunok) draws a stable pattern for every skill, collection, bundle, and agent from its name; `scripts/site_patterns.py` calls the pinned tool from `.config/dotnet-tools.json`. Do not draw patterns in this repository: change the generator and update the pinned version instead. Show the pattern on cards, detail pages, and the wall on the home page, and publish the text that explains a pattern next to every picture.
+- Keep the patterns easy on the eyes: abstract style, round shapes, the calm setting, and light grounds. A page shows many patterns at once, so sharp zigzags, small tiles, and many colors in one place flicker. The wall on the home page uses few large tiles.
+- `scripts/draw_brand_art.py` draws the pattern block of the README and the social card. Run it again after every change of the pinned tool version, and save the card as `github-pages/assets/social-card.png` too, because social networks do not show SVG files.
+- Keep pattern pictures in files that pages link to. Do not inline them into the HTML, because that made the home page several megabytes.
+- Take colors only from the generator theme `managed-code-soft` and the matching tokens in `github-pages/assets/css/tokens.css`: .NET violet (`#512bd4`), lilac, magenta, pink, blue, sky, and yellow. Do not use orange, coral, or beige. Do not bring back dark terminal slabs, white or beige command strips, or a large flat purple or near-black header.
+- A command sits on the light color of its entry (the `tone-*` classes) with ink text and a violet copy button. Rectangles have sharp corners, and icon buttons are round.
+- Every page shows its main thing first: the title, the author where there is one, and the search field or the install command. The home header also holds the quick start as three colored steps with patterns.
 - When the site refers to Claude Code, GitHub Copilot, Gemini, and Codex, present them as supported platforms or assistants that consume the catalog, not as repository-owned "AI agents".
 - Supported-platform sections on the site should use clearly differentiated brand-like tiles or logos instead of generic repeated cards.
 - Supported-platform path examples must stay readable at a glance: avoid aggressive word-breaking, tiny dual-column chips, or layouts that split short filesystem paths into visual fragments.
@@ -646,6 +652,7 @@ For catalog release changes:
 
 For GitHub Pages changes:
 
+- `dotnet tool restore`
 - `python3 scripts/generate_agent_catalog.py`
 - `python3 -m py_compile scripts/generate_pages.py`
 - `python3 scripts/generate_pages.py`

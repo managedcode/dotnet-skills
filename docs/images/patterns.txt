@@ -1,0 +1,217 @@
+“dotnet-skills” · Carpet weaving
+Reshetylivka, Poltava oblast; carpets were also woven in Podillia, Halychyna, Bukovyna and the Hutsul region
+
+Two weavers from Volyn, Yurko and Fedir, are named in a dowry document of 1578. In the 18th century carpets were common in peasant homes. Reshetylivka plant-pattern carpets joined the national heritage list in 2018.
+Wool is woven by hand on a loom; for plant patterns Poltava weavers use "kruhliannia", in which the thread follows the curved outline of the drawing.
+
+This school was chosen for this group.
+The design takes the form of three squares and one enlarged quarter. The drawing is a free modern interpretation of the tradition.
+Stepped bands form a diamond.
+A medallion grows outwards in steps.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #512bd4, the main colours are #ffffff and #a48bfb, with #ffd93b for accents and #ffffff for outlines.
+On #ffd0eb, the main colours are #c8107f and #ff8acf, with #ffffff for accents and #c8107f for outlines.
+On #e6deff, the main colours are #512bd4 and #a48bfb, with #ffffff for accents and #512bd4 for outlines.
+On #ffe583, the main colours are #512bd4 and #ff97d6, with #cacaca for accents and #512bd4 for outlines.
+Lightness adjusted for visibility #ffffff → #cacaca.
+Traditional palette · Soft tones of golden yellow, grey-green, pale blue and pink in Poltava carpets. Old dyes were natural: onion skins, cochineal, oak galls, alder bark.
+Colour check in five views passed. Minimum contrast 3.52∶1, minimum OKLab distance 0.085.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school kylym --shape cover --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'dotnet-skills'
+
+Sources
+https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CK%5CI%5CKilimweaving.htm
+https://svr.pnu.edu.ua/wp-content/uploads/sites/5/2021/05/%D0%A5%D0%90%D0%A0%D0%9A%D0%9E%D0%92%D0%98%D0%9D%D0%90-%D0%94%D0%98%D0%A1%D0%95%D0%A0%D0%A2%D0%90%D0%A6%D0%86%D0%AF-%D0%9D%D0%90-%D0%A1%D0%90%D0%99%D0%A2.pdf
+https://www.ukrainer.net/?p=11533
+https://mcip.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf
+
+“aspire” · The “ruzha” pysanka
+Podillia, Vinnytsia oblast
+
+The word ruzha means mallow, not rose: the botanical rose is "troianda" in Ukrainian. The star is often read as a sun sign. In 2024 UNESCO inscribed the Ukrainian pysanka.
+The pattern is written on an egg with melted beeswax and a small metal tube on a handle, and the egg is dipped in dyes from light to dark.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Ruzha star (Ружа). A large eight-pointed star set in a circle, close to a flower with eight petals.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #ffe583, the main colours are #512bd4 and #ff97d6, with #cacaca for accents and #512bd4 for outlines.
+Lightness adjusted for visibility #ffffff → #cacaca.
+Traditional palette · Yellow or gold, red and black.
+Colour check in five views passed. Minimum contrast 4.80∶1, minimum OKLab distance 0.085.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school ruzha --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'aspire'
+
+Sources
+https://pysanky.info/Podillia/Pattern_Star.html
+https://pysanky.info/Symbols_NEW/Phytomorphic.html
+https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CE%5CA%5CEasteregg.htm
+https://ich.unesco.org/en/RL/pysanka-ukrainian-tradition-and-art-of-decorating-eggs-02134
+
+“blazor” · Yavoriv toy painting
+Yavoriv, Lviv oblast
+
+Local people call these toys "zabavka", from the word for amusing a child, not "ihrashka". A toy-making school opened in Yavoriv in 1886. In 2011 wooden birds, angels and stars from Yavoriv decorated a Christmas tree in the Vatican.
+Toys are cut from soft local wood such as aspen, lime or poplar and painted by hand with quick brush strokes.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Ring (Колко). Several circles one inside another, edged with short red and green dashes.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #e6deff, the main colours are #512bd4 and #a48bfb, with #ffffff for accents and #512bd4 for outlines.
+Traditional palette · Red and green patterns, often on a yellow ground, with small white, brown or black details.
+Colour check in five views passed. Minimum contrast 4.88∶1, minimum OKLab distance 0.212.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school yavoriv --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'blazor'
+
+Sources
+https://zaxid.net/yavorivska_spadshhina_zabavka_vishivka_pirig_n1586727
+https://uk.wikipedia.org/wiki/%D0%AF%D0%B2%D0%BE%D1%80%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B0_%D0%B7%D0%B0%D0%B1%D0%B0%D0%B2%D0%BA%D0%B0
+https://www.radiosvoboda.org/a/yavoriv-zabavka-tradytsiya-vatykan-shopka/32737184.html
+https://mcip.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf
+
+“orleans” · Krolevets weaving
+Krolevets, Sumy oblast
+
+Weaving in Krolevets is first mentioned in a survey of 1765-1769. At the Paris World Exhibition of 1900 a group of Krolevets weavers received a silver award. Brides wore the red towel tied round the waist, a custom still recorded in the 1970s.
+Woven on a hand loom with four treadles and a shuttle; the red pattern is made in the weaving itself, not embroidered on top.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+A tulip opens between two leaves.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #ffd0eb, the main colours are #c8107f and #ff8acf, with #ffffff for accents and #c8107f for outlines.
+Traditional palette · Red and white.
+Colour check in five views passed. Minimum contrast 3.52∶1, minimum OKLab distance 0.346.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school krolevets --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'orleans'
+
+Sources
+https://uk.wikipedia.org/wiki/%D0%9A%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D0%B5%D1%86%D1%8C%D0%BA%D1%96_%D1%80%D1%83%D1%88%D0%BD%D0%B8%D0%BA%D0%B8
+https://mcip.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf
+
+“entity-framework-core” · Opishnia ceramics
+Opishnia, Poltava oblast
+
+In 1893 there were 288 potters working in Opishnia. A pottery museum opened here in 1986 and later became the National Museum-Preserve of Ukrainian Pottery. Opishnia ceramics has been on the national heritage list since 2012.
+Clay is shaped on a potter's wheel, covered with coloured liquid clay, painted with a rubber bulb that has a thin tip, then glazed and fired; on bowls the wet lines are also pulled with a wire hook (fliandrivka).
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Flowers (Квіти). Large simple flowers without sharp angles.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #c2e5ff, the main colours are #512bd4 and #56b1f2, with #ffffff for accents and #512bd4 for outlines.
+Traditional palette · A light yellow pattern on a red-brown, white or green ground, with blue, dark brown, bright green or black accents.
+Colour check in five views passed. Minimum contrast 4.96∶1, minimum OKLab distance 0.265.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school opishnia --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'entity-framework-core'
+
+Sources
+https://uk.wikipedia.org/wiki/%D0%9E%D0%BF%D1%96%D1%88%D0%BD%D1%8F%D0%BD%D1%81%D1%8C%D0%BA%D0%B0_%D0%BA%D0%B5%D1%80%D0%B0%D0%BC%D1%96%D0%BA%D0%B0
+https://en.wikipedia.org/wiki/Opishnia_decorative_ceramics
+https://mcip.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf
+
+“maui” · Samchykivka painting
+Samchyky, Khmelnytskyi oblast (between Volyn and Podillia)
+
+Painted houses could still be seen in Samchyky in the 1950s, then the custom almost died out. From the 1960s the ethnographer Oleksandr Pazhymskyi and local artists rebuilt it from the few examples left. In 2018 a project painted 10 houses, the school and the bus stops of the village.
+Painting with large serrated shapes that look like tapestry, first on house walls and today also on plates, paper and wood.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Kosytsi (Косиці). Stylised flower elements.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #512bd4, the main colours are #ffffff and #a48bfb, with #ffd93b for accents and #ffffff for outlines.
+Traditional palette · Mainly yellow, green, blue and red, with violet, brown and black as extra colours; the ground is most often white.
+Colour check in five views passed. Minimum contrast 6.29∶1, minimum OKLab distance 0.107.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school samchykivka --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'maui'
+
+Sources
+https://uk.wikipedia.org/wiki/%D0%A1%D0%B0%D0%BC%D1%87%D0%B8%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%80%D0%BE%D0%B7%D0%BF%D0%B8%D1%81
+https://er.knutd.edu.ua/bitstream/123456789/11200/1/NRMSE2018_V1_P107-108.pdf
+https://dspace.vspu.edu.ua/bitstreams/abffad20-c3cc-4c1b-a764-e0625f1a571c/download
+https://mcip.gov.ua/wp-content/uploads/2024/07/naczionalnyj-perelik-elementiv-nks-2.pdf
+
+“grpc” · Vytynanka paper cutting
+All of Ukraine; Podillia was the main region (example: Sainka, Vinnytsia oblast)
+
+Village houses were decorated with cut paper from the mid-19th century: on walls, beams, windows and stoves. In 1969 an exhibition in Kyiv made the cutters of one Podillia village, Sainka, known across the country.
+Paper is folded in two, four or eight and cut with scissors or a knife, so the pattern comes out symmetrical when it is opened.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Rosette (Розетка). A round openwork star or flower.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #c2e5ff, the main colours are #512bd4 and #56b1f2, with #ffffff for accents and #512bd4 for outlines.
+Traditional palette · White or one-colour paper; Podillia pieces were usually cut from a single sheet, so they have one colour.
+Colour check in five views passed. Minimum contrast 4.96∶1, minimum OKLab distance 0.451.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school vytynanka --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'grpc'
+
+Sources
+https://uk.wikipedia.org/wiki/%D0%92%D0%B8%D1%82%D0%B8%D0%BD%D0%B0%D0%BD%D0%BA%D0%B0
+https://api.sopw.openform.pl/open/journal_article_files/019cd966-0146-7158-9c41-e703840ceb30/download
+https://24tv.ua/nove_zhittya_dlya_ukrayinskih_vitinanok_n1104655
+
+“aspnet-core” · Hutsul embroidery
+Hutsulshchyna
+
+Hutsul embroidery differs from village to village: Kosmach is orange and red, while Vorokhta is blue, violet and black. Some Kosmach shoulder patterns had their own name, "kniahynky", and were made for weddings.
+Nyz, or nyzynka, is a counted running stitch worked from the wrong side of the cloth over an odd number of threads; the gaps are then filled with other colours. Many Kosmach patterns are also made in cross-stitch.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Four diamonds surround a fifth.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #ffd0eb, the main colours are #c8107f and #ff8acf, with #ffffff for accents and #c8107f for outlines.
+Traditional palette · Kosmach is known for orange and red, with yellow, black, green and a little blue. Other Hutsul villages use other colours.
+Colour check in five views passed. Minimum contrast 3.52∶1, minimum OKLab distance 0.094.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school hutsul --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'aspnet-core'
+
+Sources
+https://zaxid.net/ukrayinski_vishivanki_ornamenti_davni_simvoli_za_regionami_n1563641
+https://uk.wikipedia.org/wiki/%D0%9D%D0%B8%D0%B7%D1%8C
+https://uk.wikipedia.org/wiki/%D0%93%D1%83%D1%86%D1%83%D0%BB%D1%8C%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D1%80%D0%BD%D0%B0%D0%BC%D0%B5%D0%BD%D1%82
+https://kyiv.ua.museum-digital.org/object/3073
+https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CE%5CM%5CEmbroidery.htm
+
+“signalr” · Lemko pysanka
+Lemko region in the Carpathians: partly Zakarpattia oblast, mostly today's Poland and Slovakia
+
+The tool is an ordinary pin, often stuck into a pencil or a wooden handle. The Lemkos of Poland were forced out of their villages in 1947. The egg maker Anna Kyrpan says that many of them began to dye eggs black only after that; before, the eggs were bright.
+Drops of melted wax are placed on the egg with the head of a pin and pulled into short strokes, then the egg is dyed.
+
+This school was chosen for this group.
+The design takes the form of a single square. The drawing is a free modern interpretation of the tradition.
+Sun (Сонце). Strokes that spread from one point in all directions.
+
+The style is abstract, with roundness 1 and calm 0.6. The palette is Managed Code Soft.
+On #c2e5ff, the main colours are #512bd4 and #56b1f2, with #ffffff for accents and #512bd4 for outlines.
+Traditional palette · Bright single colours: red, orange, green, blue, violet. Older eggs usually had one colour.
+Colour check in five views passed. Minimum contrast 4.96∶1, minimum OKLab distance 0.089.
+
+To draw this again, use Vizerunok 0.2.0.
+vizerunok generate --school lemko --shape tile --style abstract --roundness 1 --calm 0.6 --theme managed-code-soft --language both -- 'signalr'
+
+Sources
+https://www.ukrinform.ua/rubric-regions/2682236-lemkivska-pisanka-prosto-svidko-i-stilno.html
+https://pysanky.info/Lemko/Pysanky.html
+https://pysanky.info/Symbols_NEW/Phytomorphic.html

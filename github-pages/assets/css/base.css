@@ -99,13 +99,13 @@ code, pre { font-family: var(--font-mono); font-size: 0.875em; }
 .services-bridge__link:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 /* The words that matter in a page title */
-mark { background: none; color: var(--accent-light); }
+mark { background: none; color: var(--accent); }
 
 /* Short code inside running text */
 .page-lead code,
 p code, li code, dd code, td code {
   padding: 0.1em 0.35em;
-  border-radius: 5px;
+  
   background: var(--panel);
   color: var(--ink);
   overflow-wrap: anywhere;

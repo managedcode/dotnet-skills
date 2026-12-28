@@ -9,7 +9,6 @@
   min-height: 46px;
   padding: 8px 20px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -22,8 +21,10 @@
 
 .button[hidden] { display: none; }
 .button:hover { border-color: var(--ink); }
-.button-primary { background: var(--ink); border-color: var(--ink); color: var(--ink-inverse); }
-.button-primary:hover { background: #332d45; border-color: #332d45; }
+.button-primary,
+.action-panel .command-row .button { background: var(--accent); border-color: var(--accent); color: var(--ink-inverse); }
+.button-primary:hover,
+.action-panel .command-row .button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
 /* Link with the round ManagedCode arrow */
 .pill-link { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; }
@@ -33,11 +34,11 @@
   flex: 0 0 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M3 11 11 3M4.500 3H11v6.500'/%3E%3C/svg%3E") no-repeat center;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M3 11 11 3M4.500 3H11v6.500'/%3E%3C/svg%3E") no-repeat center;
   transition: background-color var(--ease);
 }
 
-.pill-link:hover::after { background-color: var(--accent); }
+.pill-link:hover::after { background-color: var(--accent-hover); }
 .sidebar-links .pill-link { font-size: 15px; font-weight: 400; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .sidebar-links .pill-link::after { content: none; }
 .sidebar-links { gap: 6px 18px; }
@@ -60,30 +61,27 @@
 /* Break a long command before its name, not inside it */
 .command-name { display: inline-block; max-width: 100%; }
 
-/* Full-width command, dark like a terminal */
+/* Full-width command on the color of the entry */
 .command-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 10px 10px 20px;
-  border-radius: var(--radius);
-  background: var(--console);
+  background: var(--tone-soft);
 }
 
 .command-row code {
   min-width: 0;
   padding: 0;
   background: none;
-  color: var(--ink-inverse);
+  color: var(--ink);
   font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .command-row .button { flex-shrink: 0; min-width: 92px; border-color: transparent; }
-.command-row .button:hover { background: var(--panel); }
-.command-row :focus-visible { outline-color: var(--accent-light); }
 
 /* Command inside a sentence, with its own copy button */
 .inline-command { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; vertical-align: middle; }
@@ -95,11 +93,10 @@
   flex: 0 0 32px;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-small);
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
-.inline-copy:hover { background: rgba(255, 255, 255, 0.18); }
+.inline-copy:hover { background: rgba(81, 43, 212, 0.12); }

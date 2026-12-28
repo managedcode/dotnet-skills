@@ -75,6 +75,14 @@ jobs:
       - name: Refresh external catalog sources
         run: bash scripts/sync_external_catalog_sources.sh
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore the pattern generator
+        run: dotnet tool restore
+
       - name: Validate refreshed catalog
         run: |
           python3 scripts/generate_catalog.py --validate-only

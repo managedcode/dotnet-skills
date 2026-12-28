@@ -1,21 +1,13 @@
 /* ================================================================
-   Page header — the purple panel that opens every page:
-   title, author, lead, and the main thing to do there
+   Page header — title, author, lead, and the main thing to do.
+   White, with the color in the pattern of the entry
    ================================================================ */
 
-.page-hero {
-  /* Reaches 12px from the window edges while the text keeps the shell width */
-  margin: 0 calc(50% - 50vw + var(--hero-inset)) 72px;
-  padding: 56px calc(50vw - 50% - var(--hero-inset)) 64px;
-  border-radius: var(--radius-large);
-  background: var(--accent);
-  color: var(--ink-inverse);
-}
+.page-hero { padding: 40px 0 72px; }
+body.page-home .page-hero { padding-bottom: 0; }
 
 body.page-skills .page-hero:not(.detail-hero),
-body.page-packages .page-hero { margin-bottom: 40px; }
-
-.page-hero :focus-visible { outline-color: var(--ink-inverse); }
+body.page-packages .page-hero { padding-bottom: 40px; }
 
 .breadcrumb {
   display: flex;
@@ -24,10 +16,10 @@ body.page-packages .page-hero { margin-bottom: 40px; }
   gap: 8px;
   margin-bottom: 28px;
   font-size: 15px;
-  color: var(--accent-ink);
+  color: var(--ink-3);
 }
 
-.breadcrumb a:hover { color: var(--ink-inverse); text-decoration: underline; text-underline-offset: 3px; }
+.breadcrumb a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 .tag {
   display: inline-flex;
@@ -50,17 +42,24 @@ body.page-packages .page-hero { margin-bottom: 40px; }
 
 body.page-home .page-title { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-height: 1; letter-spacing: -0.045em; }
 
-.page-lead { max-width: 64ch; margin-top: 28px; font-size: 20px; line-height: 1.5; text-wrap: pretty; }
+.page-lead { max-width: 64ch; margin-top: 28px; color: var(--ink-2); font-size: 20px; line-height: 1.5; text-wrap: pretty; }
 
 .page-hero .page-lead a,
 .page-hero .byline-source a,
-.page-hero .release-line a { color: inherit; text-decoration-color: rgba(255, 255, 255, 0.45); }
+.page-hero .release-line a { color: inherit; text-decoration-color: var(--line-strong); }
 
 .page-hero .page-lead a:hover,
 .page-hero .byline-source a:hover,
-.page-hero .release-line a:hover { text-decoration-color: currentColor; }
+.page-hero .release-line a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
-.page-hero .page-lead code { background: var(--console); color: var(--ink-inverse); }
+/* ---- Text on the left, the pattern of the entry on the right ---- */
+
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 56px; align-items: start; }
+.hero-pattern { margin: 0; }
+.hero-art { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.hero-pattern figcaption { margin-top: 10px; font-size: 15px; }
+.hero-pattern a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
+.hero-pattern a:hover { color: var(--accent); }
 
 /* ---- Author first, then the original source and license ---- */
 
@@ -69,14 +68,14 @@ body.page-home .page-title { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-hei
 
 .byline-author a {
   text-decoration: underline;
-  text-decoration-color: var(--accent-light);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
   text-decoration-skip-ink: none;
 }
 
-.byline-author a:hover { text-decoration-color: var(--ink-inverse); }
-.byline-source { color: var(--accent-ink); }
+.byline-author a:hover { color: var(--accent); }
+.byline-source { color: var(--ink-3); }
 
 /* ---- The main thing: search or install ---- */
 
@@ -91,25 +90,25 @@ body.page-home .page-title { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-hei
   letter-spacing: -0.015em;
 }
 
-.home-search { display: flex; gap: 8px; }
+.home-search { display: flex; }
 .search-controls { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; }
 
-.page-hero .search-input { height: 64px; padding-inline: 22px; border-color: transparent; font-size: 19px; }
-.page-hero .search-input:focus { outline: 4px solid var(--accent-light); }
-.page-hero select.search-input { padding-right: 48px; font-size: 18px; }
-.home-search .button { flex-shrink: 0; min-height: 64px; padding-inline: 30px; border-radius: var(--radius); font-size: 18px; }
+.page-hero .search-input { height: 68px; padding-inline: 22px; border: 2px solid var(--ink); font-size: 19px; }
+.page-hero .search-input:focus { border-color: var(--accent); outline: 4px solid var(--violet); }
+.page-hero select.search-input { padding-right: 48px; border-color: var(--ink); font-size: 18px; }
+.home-search .button { flex-shrink: 0; min-height: 68px; padding-inline: 32px; font-size: 18px; }
 
-.action-panel .command-row { min-height: 72px; padding-left: 24px; }
-.action-panel .command-row code { font-size: 20px; }
+.action-panel .command-row { min-height: 96px; padding: 16px 20px 16px 28px; background: var(--tone); }
+.action-panel .command-row code { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
 .action-panel .command-row .button { min-width: 112px; min-height: 52px; font-size: 17px; }
 
-.action-note { margin-top: 16px; line-height: 1.7; color: var(--accent-ink); }
-.action-note .inline-command { color: var(--ink-inverse); }
+.action-note { margin-top: 16px; line-height: 1.7; color: var(--ink-2); }
+.action-note .inline-command { color: var(--ink); }
 .action-links { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.action-links a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.action-links a:hover { color: var(--ink-inverse); text-decoration-thickness: 2px; }
+.action-links a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.action-links a:hover { color: var(--accent); text-decoration-thickness: 2px; }
 
-.release-line { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 40px; font-size: 15px; color: var(--accent-ink); }
+.release-line { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 28px; font-size: 15px; color: var(--ink-3); }
 
 /* ---- Home: what it is and search on the left, install on the right ---- */
 
@@ -123,6 +122,6 @@ body.page-home .page-title { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-hei
 /* ---- Numbers ---- */
 
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
-.metric-card { padding-top: 16px; border-top: 2px solid var(--accent-light); }
-.metric-value { font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; }
-.metric-label { margin-top: 8px; color: var(--accent-ink); }
+.metric-card { padding-top: 16px; border-top: 2px solid var(--ink); }
+.metric-value { font-size: clamp(2.5rem, 5.6vw, 4.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; color: var(--accent); }
+.metric-label { margin-top: 8px; color: var(--ink-2); }

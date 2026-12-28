@@ -12,12 +12,11 @@
   .detail-layout > .sidebar-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .area-list { columns: 2; }
   .home-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hero-top { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; }
+  .skill-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 
 @media (max-width: 860px) {
-  /* The purple panel runs edge to edge */
-  :root { --hero-inset: 0px; }
-  .page-hero { border-radius: 0; }
   .site-header { position: static; }
   html { scroll-padding-top: 24px; }
 
@@ -46,7 +45,7 @@
   .nuget-table thead, .credits-table thead { display: none; }
   .nuget-table, .nuget-table tbody, .nuget-table tr, .nuget-table td,
   .credits-table, .credits-table tbody, .credits-table tr, .credits-table td { display: block; width: 100%; }
-  .nuget-table tr, .credits-table tr { padding: 16px; }
+  .nuget-table tr, .credits-table tr { padding: 16px 0; }
   .nuget-table tr + tr, .credits-table tr + tr { border-top: 1px solid var(--line); }
   .nuget-table td, .credits-table td,
   .nuget-table tr + tr td, .credits-table tr + tr td { padding: 0; border: 0; }
@@ -68,7 +67,9 @@
   .site-nav { gap: 6px; justify-content: space-between; }
   .nav-link { font-size: 14px; }
 
-  .page-hero { margin-bottom: 48px; padding-block: 32px 36px; }
+  .page-hero { padding: 24px 0 48px; }
+  .hero-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .hero-art { aspect-ratio: 3; }
   .breadcrumb { margin-bottom: 20px; }
   .page-lead { margin-top: 20px; font-size: 18px; }
   .byline { margin-top: 14px; }
@@ -91,9 +92,15 @@
   .area-list { columns: 1; }
   .category-card { min-height: 0; }
 
-  .terminal-title { padding: 14px 16px; }
-  .terminal li { padding: 12px 10px 12px 16px; }
-  .terminal code { font-size: 14px; }
+  .quick-start li { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 14px; min-height: 96px; padding-right: 12px; }
+  .step-art { width: 72px; }
+  .quick-start p { font-size: 15px; }
+  .quick-start li code { font-size: 14px; }
+
+  .skill-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 32px; }
+  .skill-wall a:nth-child(n + 25) { display: none; }
+  .directory-grid { row-gap: 48px; }
+  .area-list a { font-size: 18px; }
 
   .filter-tabs { flex-wrap: nowrap; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; }
   .filter-tabs::-webkit-scrollbar { display: none; }
@@ -101,7 +108,7 @@
 
   .platform-table thead { display: none; }
   .platform-table, .platform-table tbody, .platform-table tr, .platform-table td { display: block; width: 100%; }
-  .platform-table tr { padding: 16px; }
+  .platform-table tr { padding: 16px 0; }
   .platform-table tr + tr { border-top: 1px solid var(--line); }
   .platform-table td, .platform-table tr + tr td { padding: 0; border: 0; }
   .platform-table td + td { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 15px; }
@@ -110,6 +117,5 @@
   .modal-overlay { padding: 12px; }
   .skill-modal { max-height: calc(100vh - 24px); padding: 16px; }
 
-  .site-footer { margin: 0 8px 8px; padding-top: 16px; }
   .footer-wordmark { margin-bottom: 28px; }
 }

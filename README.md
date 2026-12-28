@@ -5,6 +5,8 @@
 [![Skills](https://img.shields.io/badge/skills-192-blue)](https://skills.managed-code.com/skills/)
 [![.NET](https://img.shields.io/badge/.NET-10+-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 
+[![Ukrainian folk patterns drawn from the names of .NET skills](https://raw.githubusercontent.com/managedcode/dotnet-skills/main/docs/images/patterns.svg)](https://skills.managed-code.com/skills/)
+
 **Stop explaining .NET to your AI. Start building.**
 
 We've all been there: asking Claude to use Entity Framework, only to get EF6 patterns in a .NET 8 project. Explaining to Copilot that Blazor Server and Blazor WebAssembly aren't the same thing. Watching Codex generate `Startup.cs` for a Minimal API project.
@@ -28,6 +30,10 @@ Explore the catalog as `Collection -> Lane -> Skill`, with installed coverage, t
 Use the analysis surface to compare the heaviest skills, collection sizes, package signals, and the catalog's token distribution before installing.
 
 ![dotnet skills catalog analysis with token and collection charts](https://raw.githubusercontent.com/managedcode/dotnet-skills/main/docs/images/cli/catalog-analysis.png)
+
+## Every Skill Has a Pattern
+
+[Vizerunok](https://github.com/managedcode/Vizerunok) turns the name of each skill into a pattern from one of the regional traditions of Ukraine: Petrykivka painting, Kosiv ceramics, Volyn embroidery, and more. The same name always gives the same pattern. [Read why these nine look the way they do](docs/images/patterns.txt).
 
 ## Why This Matters
 

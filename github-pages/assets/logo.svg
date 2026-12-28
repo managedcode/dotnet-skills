@@ -1,11 +1,7 @@
-<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="128" height="128" rx="32" fill="#512bd4"/>
-  <!-- Terminal prompt -->
-  <path d="M38 40L56 64L38 88" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Dot grid representing skills -->
-  <g fill="#ffffff">
-    <circle cx="76" cy="52" r="5"/><circle cx="92" cy="52" r="5" opacity=".7"/>
-    <circle cx="76" cy="68" r="5" opacity=".8"/><circle cx="92" cy="68" r="5" opacity=".5"/>
-    <circle cx="76" cy="84" r="5" opacity=".6"/><circle cx="92" cy="84" r="5" opacity=".4"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-12 -12 24 24">
+  <!-- The eight-petal rozha of Ukrainian embroidery -->
+  <path fill="#512bd4" d="M-12 -12h24v24h-24z"/>
+  <path fill="#ffffff" d="M0 0V4.3L-4.3 10.2V4.3zM0 0V-4.3L-4.3 -10.2V-4.3zM0 0V4.3L4.3 10.2V4.3zM0 0V-4.3L4.3 -10.2V-4.3z"/>
+  <path fill="#ffd93b" d="M0 0L-4.3 4.3H-10.2L-4.3 0zM0 0L-4.3 -4.3H-10.2L-4.3 0zM0 0L4.3 4.3H10.2L4.3 0zM0 0L4.3 -4.3H10.2L4.3 0z"/>
+  <path fill="#ff9ede" d="M0 -1.9L1.9 0L0 1.9L-1.9 0z"/>
 </svg>

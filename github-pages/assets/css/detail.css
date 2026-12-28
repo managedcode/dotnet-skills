@@ -38,9 +38,8 @@
   margin: 16px 0;
   padding: 18px 20px;
   overflow-x: auto;
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--ink-inverse);
+  background: var(--panel);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -64,10 +63,8 @@
 .sidebar-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 .sidebar-card {
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 20px 0 8px;
+  border-top: 2px solid var(--ink);
 }
 
 .sidebar-card h2, .sidebar-card h3 { font-size: 1.25rem; letter-spacing: -0.02em; }

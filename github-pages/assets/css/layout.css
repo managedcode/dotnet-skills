@@ -30,13 +30,13 @@
 
 /* ---- Grids ---- */
 
-.directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.directory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 28px; align-items: stretch; }
 .bundle-directory-grid,
 .directory-grid.agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* ---- Rows between hairlines: authors, agents ---- */
 
-.row-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--accent); }
+.row-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 
 .row-list li {
   display: grid;
@@ -52,7 +52,9 @@
 .row-list a.row-title:hover, .row-list a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 3px; color: var(--ink); }
 .row-text { color: var(--ink-2); }
 .row-count { color: var(--ink-3); text-align: right; white-space: nowrap; }
-.row-count b { margin-right: 2px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+.row-count b { margin-right: 2px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--accent); }
+.agent-rows .row-title { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+.agent-rows li { align-items: center; padding: 12px 0; }
 .agent-rows li { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr); }
 
 /* ---- Collections on the home page: names and counts ---- */
@@ -60,56 +62,53 @@
 .area-list { columns: 3; column-gap: 32px; margin: 0; padding: 0; list-style: none; }
 .area-list li { break-inside: avoid; }
 
+.row-art { flex: 0 0 auto; width: 44px; height: 44px; }
+
 .area-list a {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 18px;
+  padding: 0 16px 0 0;
+  margin-bottom: 8px;
+  font-size: 19px;
   font-weight: 500;
-  transition: border-color var(--ease);
-}
-
-.area-list a:hover { border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
-.area-count { font-weight: 400; color: var(--ink-3); }
-
-/* ---- Quick start: a terminal window ---- */
-
-.terminal { overflow: hidden; border-radius: var(--radius); background: var(--console); color: var(--ink-inverse); }
-.terminal-title { padding: 18px 24px; border-bottom: 1px solid var(--dark-line); font-size: 20px; letter-spacing: -0.015em; }
-.terminal ol { margin: 0; padding: 8px 0; list-style: none; }
-.terminal li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 14px 16px 14px 24px; }
-.terminal .qs-copy { grid-area: 1 / 2 / span 2; }
-.terminal p { font-size: 15px; line-height: 1.5; color: var(--dark-ink-2); }
-.terminal code {
-  min-width: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-size: 15px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.terminal code::before { content: "$ "; color: var(--accent-light); }
-
-.qs-copy {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: var(--dark-raised);
-  color: var(--ink-inverse);
-  font: inherit;
-  cursor: pointer;
   transition: background var(--ease);
 }
 
-.qs-copy:hover { background: var(--accent); }
+.area-list a:hover { background: var(--panel); }
+.area-count { margin-left: auto; color: var(--accent); }
+
+/* ---- Quick start: three colored steps ---- */
+
+.quick-start ol { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.quick-start li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-height: 104px;
+  padding-right: 20px;
+  background: var(--tone);
+}
+
+.step-art { width: 104px; height: 100%; object-fit: cover; }
+.quick-start p { font-size: 16px; line-height: 1.4; }
+.quick-start li code { display: block; margin-top: 4px; padding: 0; background: none; font-size: 16px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ---- The catalog as one picture ---- */
+
+.skill-wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: 100vw;
+  margin: 40px 0 var(--section-gap) calc(50% - 50vw);
+}
+
+.skill-wall a { position: relative; aspect-ratio: 1; }
+/* Half a pixel of overlap hides seams when a tile has a fractional width */
+.wall-art { display: block; width: calc(100% + 0.5px); height: calc(100% + 0.5px); }
+.skill-wall a:hover { z-index: 1; outline: 4px solid var(--ink); }
 
 /* ---- One quiet line about ManagedCode services ---- */
 

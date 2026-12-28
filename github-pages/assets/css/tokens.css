@@ -1,45 +1,48 @@
 /* ================================================================
-   Design tokens — ManagedCode typography in .NET purple
-   White page, ink text, Satoshi. A purple panel opens every page
-   and holds its main thing. Commands always sit in a dark console.
+   Design tokens — ManagedCode typography, color from tile patterns
+   White page, deep violet ink, Satoshi. The .NET colors (violet,
+   magenta, blue) and one yellow live in the patterns drawn by
+   scripts/skill_art.py and in the matching command strips.
+   Rectangles are sharp, icons are round.
    ================================================================ */
 
 :root {
   --paper:        #ffffff;
-  --panel:        #f4f1fd;
   --surface:      #ffffff;
+  --panel:        #efe9ff;
 
-  --ink:          #17141f;
-  --ink-2:        #4b4657;
-  --ink-3:        #6a6478;
+  --ink:          #1a0a4d;
+  --ink-2:        #4b4170;
+  --ink-3:        #675f87;
   --ink-inverse:  #ffffff;
 
   --accent:       #512bd4;
-  --accent-light: #cdbfff;
-  --accent-ink:   #e9e3ff;
+  --accent-hover: #1d0a5c;
 
-  --line:         #e6e2f0;
-  --line-strong:  #cbc5dc;
+  --violet:       #b9a2ff;
+  --pink:         #ffa8e2;
+  --blue:         #93d5ff;
+  --yellow:       #ffe04a;
 
-  /* Dark surfaces: consoles and footer */
-  --console:      #17141f;
-  --dark-raised:  #282335;
-  --dark-line:    #3a3449;
-  --dark-ink-2:   #b9b3c9;
+  /* The strip under a command. Set by the tone classes below */
+  --tone:         var(--violet);
+  --tone-soft:    #e2d8ff;
+
+  --line:         #ddd6f0;
+  --line-strong:  #8f84b8;
 
   --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace;
 
-  --radius-large: 16px;
-  --radius:       12px;
-  --radius-small: 8px;
   --radius-pill:  999px;
-
-  --shadow-hover: 0 6px 20px rgba(22, 22, 22, 0.06);
-  --shadow-modal: 0 24px 64px rgba(22, 22, 22, 0.18);
+  --shadow-modal: 0 24px 64px rgba(29, 10, 92, 0.28);
 
   --ease: 160ms ease;
-  --shell: 1160px;
-  --section-gap: 104px;
-  --hero-inset: 12px;
+  --shell: 1240px;
+  --section-gap: 120px;
 }
+
+.tone-violet { --tone: var(--violet); --tone-soft: #e2d8ff; }
+.tone-pink   { --tone: var(--pink);   --tone-soft: #ffdcf3; }
+.tone-blue   { --tone: var(--blue);   --tone-soft: #d3eeff; }
+.tone-yellow { --tone: var(--yellow); --tone-soft: #fff2ad; }

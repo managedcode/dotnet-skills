@@ -9,7 +9,6 @@
   height: 48px;
   padding: 0 18px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -23,7 +22,7 @@
 select.search-input {
   appearance: none;
   padding-right: 44px;
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23161616' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231a0a4d' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -36,7 +35,7 @@ select.search-input {
 .filter-tab {
   min-height: 36px;
   padding: 5px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink-2);
@@ -48,12 +47,11 @@ select.search-input {
 }
 
 .filter-tab:hover { border-color: var(--ink); color: var(--ink); }
-.filter-tab.is-active { border-color: var(--ink); background: var(--ink); color: var(--ink-inverse); }
+.filter-tab.is-active { border-color: var(--accent); background: var(--accent); color: var(--ink-inverse); }
 
 .empty-state {
   padding: 40px 24px;
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
   color: var(--ink-2);
   text-align: center;
 }
@@ -66,9 +64,7 @@ select.search-input {
 .platform-table-wrap,
 .credits-table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-top: 2px solid var(--ink);
 }
 
 .nuget-table,
@@ -90,6 +86,10 @@ select.search-input {
 .platform-table td,
 .credits-table td { padding: 14px 20px; vertical-align: top; }
 .platform-table td { vertical-align: middle; }
+.nuget-table :is(th, td):first-child,
+.platform-table :is(th, td):first-child,
+.credits-table :is(th, td):first-child { padding-left: 0; }
+.nuget-table :is(th, td):last-child { padding-right: 0; }
 
 .nuget-table tr + tr td,
 .platform-table tr + tr td,
@@ -104,22 +104,26 @@ select.search-input {
 .nuget-table .card-cmd-row { margin: 0; }
 
 .nuget-row, .nuget-sidebar-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.nuget-chip { border-radius: 6px; padding: 2px 8px; font-family: var(--font-mono); font-size: 13px; }
+.nuget-chip {  padding: 2px 8px; font-family: var(--font-mono); font-size: 13px; }
 
 /* ---- Platforms ---- */
 
 .platform-table { font-size: 16px; }
 .platform-table td:first-child { font-size: 18px; }
 
+.platform-table tr:nth-child(4n + 2) { --tone: var(--pink); }
+.platform-table tr:nth-child(4n + 3) { --tone: var(--blue); }
+.platform-table tr:nth-child(4n + 4) { --tone: var(--yellow); }
+
 .platform-mark {
   display: inline-grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-right: 14px;
-  border-radius: var(--radius-small);
-  background: var(--ink);
-  color: var(--ink-inverse);
+  width: 44px;
+  height: 44px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 700;
 }
