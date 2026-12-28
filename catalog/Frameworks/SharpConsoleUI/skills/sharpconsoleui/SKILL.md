@@ -24,6 +24,8 @@ Do not trigger for plain line-based CLI tools, argument parsing, or non-interact
   - `dotnet add package SharpConsoleUI --version <version>`
 - XML package reference:
   - `<PackageReference Include="SharpConsoleUI" Version="x.y.z" />`
+- Or start from a working app: `dotnet new install SharpConsoleUI.Templates`, then
+  `dotnet new tui-app -n MyApp` (also `tui-dashboard`, `tui-multiwindow`, `tui-workbench`).
 - Targets `net8.0`, `net9.0`, `net10.0`.
 - Sources:
   - [NuGet: SharpConsoleUI](https://www.nuget.org/packages/SharpConsoleUI/)
@@ -48,7 +50,8 @@ flowchart LR
 3. Add controls to each window with `window.AddControl(...)`, usually via the `Controls` static factory.
 4. Wire interactivity through control events (e.g. `Button.OnClick`); call `windowSystem.Shutdown()` to exit.
 5. `windowSystem.AddWindow(window)` then `windowSystem.Run()` starts the render/input loop (blocks until shutdown).
-6. For layout, dialogs, portals/overlays, forms, and the full control set, load the reference files below.
+6. Run it with `HeadlessConsoleDriver` and read its screen with `cxdbg`: this needs no terminal, so it works from a script or an agent session. See `references/running-and-checking.md`.
+7. For layout, dialogs, portals/overlays, forms, and the full control set, load the reference files below.
 
 ### Minimal app (read + show + interact)
 
@@ -106,7 +109,7 @@ See `references/recipes.md` for full grid/table/form/dialog examples and
 - Describe the UI declaratively (retained mode). Let the framework own redraws, focus, and input — do not mix raw `Console.Write` into a running app.
 - The app runs on one cooperative UI thread. Never block it: don't call `.Result` / `.Wait()` on async work inside a handler (it deadlocks the loop). Push blocking/CPU work off-thread and marshal UI mutations back with `EnqueueOnUIThread` / `InvokeAsync`. See `references/architecture.md`.
 - Use portals for dropdowns, overlays, and toasts, and the built-in `Dialogs` for confirm/prompt/progress, instead of hand-positioning windows. See `references/recipes.md`.
-- Apply semantic control `Role`s (Primary, Success, Danger, …) so colors come from the active theme instead of being hand-set.
+- Apply a `ColorRole` to controls (`.WithColorRole(ColorRole.Primary)`: Primary, Success, Danger, …) so colors come from the active theme instead of being hand-set.
 - Style all text with `[tag]text[/]` markup — it works everywhere text renders (labels, titles, status bars, table cells, tree nodes), including `[markdown]`, `[gradient=…]`, and inline `[spinner]`. Escape untrusted text with `MarkupParser.Escape(...)`. See `references/markup.md`.
 - Prefer `Controls.*` factory + fluent builders over manual control construction for consistent wiring.
 - For a full app (not a single screen), follow the production patterns in `references/app-patterns.md`: one maximized window with content-swap navigation, an app-owned header/hint bar, custom awaitable modals closed via `CloseModalWindow`, dialogs clamped to `DesktopDimensions`, a semantic color/theme layer (no hardcoded hex), and a wrapper so no async action can crash the loop.
@@ -128,12 +131,15 @@ See `references/recipes.md` for full grid/table/form/dialog examples and
 ## Validate
 
 - `dotnet add package SharpConsoleUI` restores and the project compiles.
-- The minimal app above builds and runs, showing a centered window with a working Quit button (Tab to focus, Enter/click to quit).
+- The app was SEEN working, not only built: start it headless, read `cxdbg snapshot`, press the keys a user would, read it again. `references/running-and-checking.md` has the commands and a test without any process.
+- The minimal app above shows a centered window with a working Quit button (Tab to focus, Enter/click to quit).
 - One layout/control sample from `references/recipes.md` renders correctly.
 - Any control used is confirmed against `references/controls.md` (correct factory/API).
 
 ## Load References
 
+- [Running and checking](references/running-and-checking.md) — start the app without a terminal, read its screen, send keys and clicks, find a control that does not show, and test a UI. Load this before running the app or saying that it works.
+- [Tables](references/tables.md) — rows, columns, filter as you type, live rows that follow the end, sorting, checkboxes, data sources. Load this for any app that shows a list of records.
 - [Control reference](references/controls.md) — the 40+ control set grouped by purpose, with the factory/API entry point and a "use when" for each group.
 - [Markup reference](references/markup.md) — the `[tag]text[/]` markup language (colors, decorations, links, `[spinner]`, `[markdown]`, `[gradient]`, `MarkupParser` API). Markup works everywhere text renders — load this for any styled-text work.
 - [Architecture reference](references/architecture.md) — compositor, DOM layout pipeline, cooperative UI-thread model, marshalling, and NativeAOT notes.

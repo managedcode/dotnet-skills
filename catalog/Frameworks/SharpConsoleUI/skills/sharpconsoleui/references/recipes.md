@@ -71,7 +71,7 @@ going frameless — the same visual result with a title kept for the theme:
 ```csharp
 var system = new ConsoleWindowSystem(
     new NetConsoleDriver(RenderMode.Buffer),
-    myTheme,                                   // ITheme overload (see references/system.md)
+    new ModernGrayTheme(),                     // or your own ITheme (see references/system.md)
     new ConsoleWindowSystemOptions(InstallSynchronizationContext: true,
         ShowTopPanel: false, ShowBottomPanel: false));
 
@@ -137,8 +137,12 @@ Maximized | Minimized)`; at runtime `window.Maximize()`, `window.Minimize()`,
 rowSpan, colSpan)` or append in row-major order with `.Add(control)`.
 
 ```csharp
-var table = Controls.Table()
-    // ... configure columns/rows per TableControl ...
+var table = Controls.Table()              // see references/tables.md
+    .AddColumn("Name")
+    .AddColumn("Value", TextJustification.Right)
+    .AddRow("CPU", "42%")
+    .Interactive()
+    .WithVerticalAlignment(VerticalAlignment.Fill)
     .Build();
 
 var grid = Controls.Grid()
@@ -249,7 +253,7 @@ string id = windowSystem.ToastService.Show("Sync started", NotificationSeverity.
 
 // NotificationStateService — title+message, optionally modal (blockUi: true) for
 // messages the user must acknowledge.
-windowSystem.NotificationStateService.ShowNotification("Error", "Disk full", NotificationSeverity.Error, blockUi: true);
+windowSystem.NotificationStateService.ShowNotification("Error", "Disk full", NotificationSeverity.Danger, blockUi: true);
 ```
 
 Use `ToastService` for "Saved" / "Sync started"; use `NotificationStateService`

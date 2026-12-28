@@ -5,8 +5,8 @@ the correctness rules an agent must respect when writing SharpConsoleUI code.
 
 ## Rendering pipeline
 
-`ConsoleWindowSystem.Run()` drives a tight main loop (frame-limited, ~60 FPS by
-default via `FrameDelayMilliseconds`). Each frame `ProcessOnce()` handles input,
+`ConsoleWindowSystem.Run()` drives a tight main loop (frame-limited to 60 FPS by
+default, `ConsoleWindowSystemOptions.TargetFPS`). Each frame `ProcessOnce()` handles input,
 drains queued events, and conditionally renders. Rendering is a multi-stage,
 double-buffered pipeline with dirty tracking at three levels (a per-window
 `PendingWork` intent accumulator of `Repaint`/`Relayout`, plus per-cell and
@@ -110,7 +110,7 @@ analyzer suite on) and a Release build produces zero `IL` warnings, with no
 publishes a native `AotSmoke` binary (`PublishAot=true`,
 `IlcTreatWarningsAsErrors=true`) on every push and runs it headlessly, exercising
 the broad control set plus the real AOT-risk paths (`[markdown]`/Markdig, syntax
-highlighters, `SpectreRenderableControl`, `ImageControl`/ImageSharp, the
+highlighters, `SpectreRenderableControl`, `ImageControl`, the
 data-binding engine, `[gradient=…]`). Under NativeAOT, expression-tree binding
 falls back to the LINQ interpreter rather than `Reflection.Emit`.
 

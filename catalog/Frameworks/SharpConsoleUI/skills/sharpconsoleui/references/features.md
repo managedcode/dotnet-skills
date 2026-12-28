@@ -12,7 +12,7 @@ Built on `ColorGradient`. Works in text (markup) and window/desktop backgrounds.
 - `GradientDirection`: `Horizontal`, `Vertical`, `DiagonalDown`, `DiagonalUp`.
 - Window backgrounds: `WindowBuilder.WithBackgroundGradient(gradient, direction)` or `window.BackgroundGradient = new GradientBackground(gradient, direction)` (set `null` to remove; painted via `PreBufferPaint`, controls paint on top).
 - Direct buffer fill: `buffer.FillGradient(LayoutRect, gradient, direction)`.
-- Gradients can fade to transparent — `ColorGradient.BlendColors` interpolates all 4 RGBA channels: `ColorGradient.FromColors(Color.Cyan, Color.FromArgb(0,0,255,255))`.
+- Gradients can fade to transparent — all 4 RGBA channels are interpolated: `ColorGradient.FromColors(Color.Cyan1, Color.Cyan1.WithAlpha(0))`.
 
 ```csharp
 new WindowBuilder(ws)
@@ -29,7 +29,7 @@ Per-cell Porter-Duff "over" compositing; the result is always opaque (A=255).
 - `TransparencyBrush` overrides the compositing style (not the color/alpha): `Acrylic()` (Gaussian fg+bg blend, `Acrylic(fadeExponent:…)`/`Acrylic(textCoverage:…)`), `Mica()` (color blend, no character bubble-up), `Tinted()` (flat bg overlay), `WithCustom((topCell, cellBelow, alpha) => new Cell(...))`. Apply via `WindowBuilder.WithTransparencyBrush(...)`.
 - Control-level alpha via markup: `[#RRGGBBAA]text[/]` (fg), `[on #RRGGBBAA]text[/]` (bg).
 - Terminal-native transparency: set `windowSystem.DesktopBackgroundColor = Color.Transparent` and/or window `.WithBackgroundColor(Color.Transparent)` — emits ANSI `\x1b[49m` (terminal default bg) when a cell's alpha is 0. Needs emulator support (Kitty `background_opacity`, Alacritty `opacity`, WezTerm `window_background_opacity`). `ConsoleWindowSystemOptions.TerminalTransparencyMode`: `PreserveWindowColor` (default) vs `PreserveTerminalTransparency`.
-- Perf: opaque windows take a zero-overhead fast path; transparent windows pay a per-cell `ResolveCellBelow` cost that scales with overlap. Keep alpha ~160–220 for a usable effect.
+- Perf: opaque windows take a zero-overhead fast path; transparent windows pay a per-cell cost that scales with overlap. Keep alpha ~160–220 for a usable effect.
 
 ```csharp
 new WindowBuilder(ws)
@@ -77,12 +77,12 @@ windowSystem.DesktopBackground = DesktopEffects.ColorCycling(cycleDurationSecond
 
 ## Syntax highlighting
 
-Lexical (token-based) highlighting; namespace `SharpConsoleUI.Highlighting`. 13
-built-ins (`csharp`/`cs`, `bash`/`sh`/`shell`/`zsh`, `json`, `javascript`/`js`,
-`css`, `html`, `xml`, `yaml`/`yml`, `razor`/`cshtml`, `dockerfile`/`docker`, `sln`,
-`diff`/`patch`, `markdown`/`md`), all `ISyntaxHighlighter`.
+Lexical highlighting with TextMate grammars, coloured by the app's theme;
+namespace `SharpConsoleUI.Highlighting`. About 64 languages (C#, JavaScript,
+TypeScript, Python, Rust, Go, Java, SQL, HTML, CSS, JSON, YAML, XML, shell, ...),
+found by id, alias or file extension. Each is an `ISyntaxHighlighter`.
 
-- Registry: `SyntaxHighlighters.For(lang)` → `ISyntaxHighlighter?`, `Register(lang, highlighter)` (additive), `Has(lang)`.
+- Registry: `SyntaxHighlighters.For(lang)` → `ISyntaxHighlighter?` (null when no grammar ships, e.g. `toml`), `Register(lang, highlighter)` (additive), `Has(lang)`.
 - Consumers: Markdown fenced code blocks (auto), and `MultilineEditControl` via `.WithSyntaxHighlighter(SyntaxHighlighters.For("csharp"))` or the `SyntaxHighlighter` property.
 - Custom: implement `ISyntaxHighlighter.Tokenize(line, lineIndex, startState)` → `(tokens, endState)`; register to reach both consumers.
 
@@ -91,7 +91,7 @@ built-ins (`csharp`/`cs`, `bash`/`sh`/`shell`/`zsh`, `json`, `javascript`/`js`,
 `ImageControl` over a `PixelBuffer`, auto-selecting Kitty graphics (full-res) or
 Unicode half-block fallback.
 
-- Load: `PixelBuffer.FromFile(path)` / `FromStream(stream)` / `FromImageSharp(...)` / `FromArgbArray(...)` (ImageSharp: PNG/JPEG/BMP/GIF/TIFF/TGA/PBM/WebP). `Controls.Image(pixelBuffer)`.
+- Load: `PixelBuffer.FromFile(path)` / `FromStream(stream)` (PNG, JPEG, BMP, GIF, TGA; WebP and TIFF are not supported) / `FromRgba32Bytes(...)` / `FromArgbArray(...)` for pixels another library decoded. `Controls.Image(pixelBuffer)`.
 - `ImageControl.Source` (`PixelBuffer?`), `ScaleMode` (`ImageScaleMode`: `Fit` default, `Fill`, `Stretch`, `None`); `InvalidateImageCache()` to swap at runtime.
 - Kitty protocol (Kitty/WezTerm/Ghostty) is detected automatically; half-block (`▀`) fallback gives 2× vertical resolution elsewhere. Cap height explicitly (e.g. `.Height = 12`) so an image doesn't crowd out other controls.
 

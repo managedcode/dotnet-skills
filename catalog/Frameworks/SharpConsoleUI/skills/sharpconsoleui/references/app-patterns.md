@@ -87,7 +87,7 @@ Route every color through one place, never hardcode hex in screen code:
 2. A theme derived once: `Theme.From(new ModernGrayTheme()).WithName("app").With(t => { /* set ~30 ITheme slots from Palette */ }).Build()`, passed to the `ConsoleWindowSystem(driver, theme, options)` constructor. (`Theme.FromPalette(...)` is the shortcut when you don't need slot-level control.)
 3. A `Styles` helper module of semantic markup wrappers (`Accent`, `Title`, `Muted`, `Danger`, `Key`, `Hints`, `Section`, `Rule`) that every screen uses instead of raw `[color]` tags. Wrap primary content explicitly — unstyled markup falls back to control defaults.
 
-Apply control-level theming with a semantic `Role` (`ColorRole`: Primary,
+Apply control-level theming with a `ColorRole` (`.WithColorRole(ColorRole.Primary)`: Primary,
 Success, Danger, …) so a control's colors come from the theme.
 
 ## Escape untrusted text, always
