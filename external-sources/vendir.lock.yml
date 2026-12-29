@@ -16,23 +16,23 @@ directories:
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'fix(redirects): fill params into external dynamic redirects (#19099)'
-      sha: 828cedfc8053dff8adc671cd2b62734de5cfa228
+      commitTitle: '[ci] release (#19162)'
+      sha: b85ac60e6684e477f3677867285c2695121c055c
       tags:
-      - '@astrojs/internal-helpers@0.14.1-1-g828cedfc80'
+      - '@astrojs/cloudflare@15.0.1'
     path: astro
   - git:
-      commitTitle: Always include resolved symbol (#232)
-      sha: 7f5b5cca7b19ee099b1840568c106bbef763823c
+      commitTitle: 'Report conflicting same-span rename edits as a conflict (Fixes
+        #216) (#235)...'
+      sha: d9264ec98a38d1ca4003af6a08557dfb38612300
       tags:
-      - 3.0.0-29-g7f5b5cc
+      - 3.0.0-31-gd9264ec
     path: roslynk
   - git:
-      commitTitle: '5.5.2: speech is heard on processors without AVX-512 VNNI too
-        (#978)...'
-      sha: 460e629b2ea5d05c994832a38bfd47029c813697
+      commitTitle: 'Merge pull request #979 from kajisho5/codex/rust-production-tools...'
+      sha: d27a6b2c815969f44a0f35a9ab1fd2645612d65d
       tags:
-      - v5.5.2
+      - v5.5.2-6-gd27a6b2
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
@@ -41,11 +41,10 @@ directories:
       - v3.1.0
     path: cinetic
   - git:
-      commitTitle: 'test(arch): exercise missing Mac coverage with explicit broken
-        matrices...'
-      sha: 1f952cd29163bb287ed8bcf27275550896cc5146
+      commitTitle: apache 2.0
+      sha: 9b3872a837a29046589c135ea03fc0e0c3d1ae19
       tags:
-      - v0.3.15-428-g1f952cd29
+      - v0.3.16-1-g9b3872a83
     path: agent-qa
   path: upstreams
 kind: LockConfig
