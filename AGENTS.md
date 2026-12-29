@@ -515,7 +515,7 @@ For .NET framework and platform guidance:
 
 For GitHub automation:
 
-- Prefer `gh` CLI for GitHub API work.
+- Use GitHub CLI (`gh`) for GitHub API work. After a push, verify the remote branch with `gh` and synchronize the primary checkout with the published commit. Preserve unrelated local changes and confirm that delivered files no longer appear as pending edits.
 - Do not replace `gh api` with raw direct GitHub HTTP calls unless there is a concrete reason.
 - It is acceptable to use `curl` for non-GitHub documentation endpoints.
 
