@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/dotnet-skills?logo=nuget&label=nuget)](https://www.nuget.org/packages/dotnet-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-192-blue)](https://skills.managed-code.com/skills/)
+[![Skills](https://img.shields.io/badge/skills-193-blue)](https://skills.managed-code.com/skills/)
 [![.NET](https://img.shields.io/badge/.NET-10+-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 
 [![Ukrainian folk patterns drawn from the names of .NET skills](https://raw.githubusercontent.com/managedcode/dotnet-skills/main/docs/images/patterns.svg)](https://skills.managed-code.com/skills/)
@@ -12,7 +12,7 @@
 We've all been there: asking Claude to use Entity Framework, only to get EF6 patterns in a .NET 8 project. Explaining to Copilot that Blazor Server and Blazor WebAssembly aren't the same thing. Watching Codex generate `Startup.cs` for a Minimal API project.
 
 <!-- BEGIN CATALOG SUMMARY -->
-This catalog fixes that. **192 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
+This catalog fixes that. **193 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
 <!-- END CATALOG SUMMARY -->
 
 **[Browse the complete catalog on skills.managed-code.com →](https://skills.managed-code.com/skills/)**
@@ -250,7 +250,7 @@ flowchart LR
 |-------|-------|-----------------|
 | [`dotnet-router`](catalog/Platform/DotNet/agents/dotnet-router/) | package-scoped | classify web, data, AI, build, UI, testing, and modernization work |
 | [`dotnet-build`](catalog/Platform/DotNet/agents/dotnet-build/) | package-scoped | restore, build, pack, CI, diagnostics |
-| [`dotnet-data`](catalog/Frameworks/Entity-Framework-Core/agents/dotnet-data/) | package-scoped | EF Core, EF6, migrations, query issues |
+| [`dotnet-data`](catalog/Frameworks/Entity-Framework-Core/agents/dotnet-data/) | package-scoped | EF Core, EF6, migrations, SQL write safety, query plans and indexes |
 | [`dotnet-frontend`](catalog/Tools/Biome/agents/dotnet-frontend/) | package-scoped | Blazor, frontend asset quality, browser-facing audits, and file-structure linting inside `.NET` repos |
 | [`dotnet-ai`](catalog/Frameworks/Semantic-Kernel/agents/dotnet-ai/) | package-scoped | Semantic Kernel, Microsoft Agent Framework, Microsoft.Extensions.AI, MCP, ML.NET |
 | [`dotnet-modernization`](catalog/Platform/Legacy-ASP.NET/agents/dotnet-modernization/) | package-scoped | upgrade, migration, and legacy modernization |
@@ -303,6 +303,12 @@ External upstream repositories live in the dedicated [`external-sources/`](exter
 - Imported upstream `SKILL.md`, `AGENT.md`, and supporting skill content is copied verbatim; local-only metadata stays in sibling `manifest.json` files instead of being injected into upstream markdown.
 
 Official imports may keep their upstream skill ids instead of being renamed to match local repo-authored conventions.
+
+Use `dotnet skills install sql-safety-and-tuning` for SQL writes, backfills, and index reviews. For EF Core, install both skills so `dotnet-data` can trace N+1 queries from LINQ to the generated SQL and review the database plan.
+
+```bash
+dotnet skills install sql-safety-and-tuning optimizing-ef-core-queries
+```
 
 Roslynk is imported verbatim from its [official skill tree](https://github.com/mrpmorris/Roslynk/tree/master/skills/roslynk), including its references and MIT license, and refreshed nightly. Watches track the skill's `SKILL.md`, upstream branch commits, and releases. Install it with `dotnet skills install roslynk`. Avalonia 11/12 guidance lives in `Desktop & UI`; `dotnet skills recommend` and `dotnet skills install --auto` detect Avalonia package signals. Install it directly with `dotnet skills install avalonia`. Both surfaces have upstream watches; the catalog, NuGet tools, and site are delivered together by the release workflow.
 
@@ -431,6 +437,7 @@ These skills belong to their authors. The catalog copies their text unchanged fr
 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | [kajisho5](https://github.com/kajisho5) | [MIT](https://github.com/kajisho5/ffmpeg-skill/blob/main/LICENSE) | Local video and audio editing with FFmpeg |
 | [vostride/agent-qa](https://github.com/vostride/agent-qa) | [Pranshu Chittora](https://github.com/vostride) | [FSL-1.1-ALv2](https://github.com/vostride/agent-qa/blob/main/LICENSE.md) | UI test authoring, debugging, and triage |
 | [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) | [Leonxlnx](https://github.com/Leonxlnx) | [MIT](https://github.com/Leonxlnx/cinetic/blob/main/LICENSE) | Cinetic Studio and the Remotion kit |
+| [gustavolima007/sql-safety-and-tuning](https://github.com/gustavolima007/sql-safety-and-tuning) | [Gustavo Lima](https://github.com/gustavolima007) | [MIT](https://github.com/gustavolima007/sql-safety-and-tuning/blob/main/LICENSE) | Safe SQL writes, query tuning, indexes, and lock checks |
 
 ### Inspiration & Standards
 

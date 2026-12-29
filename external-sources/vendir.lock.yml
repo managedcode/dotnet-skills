@@ -46,5 +46,10 @@ directories:
       tags:
       - v0.3.16-1-g9b3872a83
     path: agent-qa
+  - git:
+      commitTitle: Add detailed Olist and Instacart benchmarks with before/after %
+        gain
+      sha: 7de4e82dffe8ea4f61fd028d917502e2e1e94ce9
+    path: sql-safety-and-tuning
   path: upstreams
 kind: LockConfig

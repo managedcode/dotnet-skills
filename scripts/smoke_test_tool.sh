@@ -123,6 +123,12 @@ test -f "$skills_path/mcaf/SKILL.md"
 dotnet skills remove mcaf --bundled --target "$skills_path"
 test ! -e "$skills_path/mcaf"
 
+dotnet skills install sql-safety-and-tuning optimizing-ef-core-queries --bundled --target "$skills_path"
+sql_source="$(dirname "${BASH_SOURCE[0]}")/../external-sources/upstreams/sql-safety-and-tuning"
+cmp "$sql_source/skills/sql-safety-and-tuning/SKILL.md" "$skills_path/sql-safety-and-tuning/SKILL.md"
+cmp "$sql_source/LICENSE" "$skills_path/sql-safety-and-tuning/LICENSE"
+test -s "$skills_path/optimizing-ef-core-queries/SKILL.md"
+
 media_project="$workspace_path/media"
 mkdir -p "$media_project"
 echo '{"dependencies":{"remotion":"4.0.550"},"devDependencies":{"ffmpeg-skill":"4.40.43"}}' > "$media_project/package.json"

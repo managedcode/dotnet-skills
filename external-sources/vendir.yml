@@ -69,3 +69,10 @@ directories:
           - packages/cli/package.json
           - LICENSE.md
           - NOTICE.md
+      - path: sql-safety-and-tuning
+        git:
+          url: https://github.com/gustavolima007/sql-safety-and-tuning
+          ref: origin/main
+        includePaths:
+          - skills/sql-safety-and-tuning/**/*
+          - LICENSE

@@ -1,0 +1,16 @@
+{
+  "name": "sql-safety-and-tuning",
+  "title": "SQL Safety and Tuning",
+  "description": "Use when writing, reviewing, or running SQL that changes data (UPDATE, DELETE, MERGE, backfill) or when tuning a slow query. Not for schema migrations — use database-migrations.",
+  "links": {
+    "repository": "https://github.com/gustavolima007/sql-safety-and-tuning",
+    "docs": "https://github.com/gustavolima007/sql-safety-and-tuning/tree/main/skills/sql-safety-and-tuning"
+  },
+  "credits": {
+    "author": "Gustavo Lima",
+    "authorType": "Person",
+    "authorUrl": "https://github.com/gustavolima007",
+    "license": "MIT",
+    "licenseUrl": "https://github.com/gustavolima007/sql-safety-and-tuning/blob/main/LICENSE"
+  }
+}

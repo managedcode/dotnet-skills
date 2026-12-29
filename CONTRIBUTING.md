@@ -185,6 +185,7 @@ Current package-owned specialist examples:
 
 - `catalog/Frameworks/Orleans/agents/dotnet-orleans-specialist/AGENT.md`
 - `catalog/Frameworks/Microsoft-Agent-Framework/agents/agent-framework-router/AGENT.md`
+- [`dotnet-data`](catalog/Frameworks/Entity-Framework-Core/agents/dotnet-data/AGENT.md) pairs `optimizing-ef-core-queries` with `sql-safety-and-tuning` when EF Core calls need SQL review. Keep the routing in the agent so both imported skills can refresh unchanged.
 
 ## README and Catalog
 

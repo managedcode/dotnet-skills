@@ -41,6 +41,13 @@
   ],
   "documentation": [
     {
+      "id": "sql-safety-and-tuning-guidance",
+      "source": "https://raw.githubusercontent.com/gustavolima007/sql-safety-and-tuning/main/skills/sql-safety-and-tuning/SKILL.md",
+      "skills": [
+        "sql-safety-and-tuning"
+      ]
+    },
+    {
       "id": "ef-compare-docs",
       "source": "https://learn.microsoft.com/ef/efcore-and-ef6/",
       "skills": [

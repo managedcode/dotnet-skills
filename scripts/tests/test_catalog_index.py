@@ -27,6 +27,7 @@ class CatalogIndexTests(unittest.TestCase):
         expected = {
             "avalonia": ("Desktop & UI", "Frameworks"),
             "roslynk": (".NET Quality", "Code Quality"),
+            "sql-safety-and-tuning": ("Data", "Foundations"),
             "use-igniteui-blazor": ("Web", "Frameworks"),
             "winforms-expert": ("Desktop & UI", "Frameworks"),
             "csharp-refactoring": (".NET Quality", "Code Quality"),
@@ -57,6 +58,14 @@ class CatalogIndexTests(unittest.TestCase):
             with self.subTest(blazor=skill["name"]):
                 self.assertEqual("Web", skill["category"])
                 self.assertEqual(("Web", "Frameworks"), (skill["stack"], skill["lane"]))
+
+    def test_data_agent_links_both_query_review_skills(self) -> None:
+        agent = next(agent for agent in CATALOG_INDEX.collect_agents() if agent["name"] == "dotnet-data")
+        installed = {skill["name"] for skill in CATALOG_INDEX.collect_skills()}
+        for name in ("sql-safety-and-tuning", "optimizing-ef-core-queries"):
+            with self.subTest(skill=name):
+                self.assertIn(name, installed)
+                self.assertIn(name, agent["skills"])
 
     def test_parse_frontmatter_keeps_nested_metadata_opaque(self) -> None:
         with tempfile.TemporaryDirectory() as temp_root_value:
