@@ -14,6 +14,7 @@ BRANCH = "codex/nightly-catalog-refresh"
 MARKER = "<!-- nightly-catalog-refresh -->"
 FAILURE_LABEL = "nightly-refresh-failure"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
+REFRESH_TITLE = "chore: refresh upstream skill catalog"
 
 
 def git(*args: str) -> str:
@@ -79,15 +80,18 @@ def publish(repo: str, token: str) -> None:
     if same_tree and same_base:
         head = previous
     else:
+        # A GITHUB_TOKEN pull_request waits for manual approval and expires on merge.
+        # Only the temporary head skips the duplicate event. upstream-watch.yml calls
+        # catalog-check.yml on this exact SHA and requires success before merging.
         git("-c", "user.name=github-actions[bot]", "-c", f"user.email={BOT_EMAIL}",
-            "commit", "-m", "chore: refresh upstream skill catalog")
+            "commit", "-m", f"{REFRESH_TITLE} [skip ci]")
         head = git("rev-parse", "HEAD")
         git("push", f"--force-with-lease=refs/heads/{BRANCH}:{previous}", "origin", f"HEAD:refs/heads/{BRANCH}")
+    run_url = f"https://github.com/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     body = (
         f"{MARKER}\nRefresh imported upstream sources and affected catalog skills.\n\n"
-        f"Validation runs against `{head}` using the reusable PR Checks workflow. "
-        "Automatic merge requires every check to succeed and the base to remain unchanged.\n\n"
-
+        f"[Nightly Catalog Refresh]({run_url}) runs PR Checks against `{head}`. "
+        "Automatic merge requires every check to succeed and the base to remain unchanged."
     )
     fields = {"title": "chore: nightly upstream catalog refresh", "body": body}
     if pr:
@@ -113,8 +117,11 @@ def merge(repo: str, token: str, number: int, head: str, base: str) -> None:
     pr = gh_api(f"/repos/{repo}/pulls/{number}", token=token)
     main = gh_api(f"/repos/{repo}/git/ref/heads/main", token=token)["object"]["sha"]
     verify_merge_candidate(pr, head, base, main)
-    result = gh_api(f"/repos/{repo}/pulls/{number}/merge", token=token, method="PUT",
-                    data={"sha": head, "merge_method": "squash"})
+    # Explicitly replace both fields so GitHub cannot copy the skip marker onto main.
+    result = gh_api(f"/repos/{repo}/pulls/{number}/merge", token=token, method="PUT", data={
+        "sha": head, "merge_method": "squash", "commit_title": f"{REFRESH_TITLE} (#{number})",
+        "commit_message": f"Validated catalog revision {head}.",
+    })
     if not result.get("merged"):
         raise RuntimeError(f"GitHub refused merge: {result.get('message')}")
     print(f"Merged PR #{number}: {result['sha']}")

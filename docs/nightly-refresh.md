@@ -42,7 +42,14 @@ Locked verification preserves the committed lock metadata while checking its
 exact source commits. The merge job checks that both PR head and base still match
 the validated revision. It does not bypass repository protection.
 
-The automation PR uses `codex/nightly-catalog-refresh`. Successful changes merge
+The automation PR uses `codex/nightly-catalog-refresh`. GitHub requires manual
+approval for [PR runs created by `GITHUB_TOKEN`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+The temporary bot commit uses `[skip ci]` to prevent a duplicate event run that
+would expire at merge. The PR links to the nightly run, which calls the full
+`catalog-check.yml` workflow on the proposed SHA. The squash commit gets a
+fresh title and message so normal checks run on `main`.
+
+Successful changes merge
 without manual intervention. A conflict, failed check, permission error, or refused
 merge produces a `nightly-refresh-failure` issue with the run link and failure
 context so the maintainer can intervene. Release or Pages failures create a
@@ -58,8 +65,8 @@ flowchart TD
   Import --> Changed{Catalog changed?}
   Changed -->|No| State[Save successful watch baseline]
   Changed -->|Yes| PR[Create or update catalog PR]
-  PR --> Check[Validate exact commit]
-  Check --> Merge[Automatic merge]
+  PR --> Check[Call PR Checks on the exact head SHA]
+  Check -->|Success and unchanged base and head| Merge[Squash with a clean message on main]
   Merge --> State
   Merge --> Release[04:00 UTC catalog, NuGet and Pages release]
   Watch -->|Failure| Issue[Failure issue for maintainer]

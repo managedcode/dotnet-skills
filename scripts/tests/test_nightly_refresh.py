@@ -21,6 +21,16 @@ class CandidateTests(unittest.TestCase):
     def test_valid_candidate(self):
         prs.verify_merge_candidate(self.candidate(), "head", "base", "base")
 
+    @patch.object(prs, "gh_api")
+    def test_squash_replaces_the_bot_commit_message_on_main(self, api):
+        api.side_effect = [self.candidate(), {"object": {"sha": "base"}}, {"merged": True, "sha": "merged"}]
+        prs.merge("o/r", "token", 4, "head", "base")
+        payload = api.call_args.kwargs["data"]
+        self.assertEqual(payload["sha"], "head")
+        self.assertEqual(payload["merge_method"], "squash")
+        self.assertIn("#4", payload["commit_title"])
+        self.assertNotIn("[skip ci]", payload["commit_title"] + payload["commit_message"])
+
     def test_changed_head_is_not_merged(self):
         with self.assertRaisesRegex(ValueError, "head changed"):
             prs.verify_merge_candidate(self.candidate(), "old", "base", "base")
@@ -160,6 +170,25 @@ class WatchAcknowledgementTests(unittest.TestCase):
             self.assertEqual(json.loads(baseline.read_text())["watches"]["release"]["value"], "v1")
 
 class PublishTests(unittest.TestCase):
+    @patch.dict("os.environ", GITHUB_RUN_ID="42")
+    @patch.object(prs, "output")
+    @patch.object(prs, "candidate_paths", return_value=["catalog/Tools/Demo/skills/demo/SKILL.md"])
+    @patch.object(prs, "find_pr", return_value=None)
+    @patch.object(prs, "gh_api", return_value={"number": 9, "html_url": "https://github.com/o/r/pull/9"})
+    @patch.object(prs, "git")
+    def test_bot_head_suppresses_duplicate_event_and_routes_exact_sha_to_validation(self, git, api, find, paths, output):
+        revisions = iter(["base", "candidate"])
+        git.side_effect = lambda *args: next(revisions) if args == ("rev-parse", "HEAD") else ""
+        prs.publish("o/r", "token")
+        commit, = [call.args for call in git.call_args_list if "commit" in call.args]
+        self.assertIn("[skip ci]", commit[-1])
+        payload = api.call_args.kwargs["data"]
+        self.assertEqual(payload["head"], prs.BRANCH)
+        self.assertNotIn("[skip ci]", payload["title"] + payload["body"])
+        self.assertIn("https://github.com/o/r/actions/runs/42", payload["body"])
+        self.assertIn("`candidate`", payload["body"])
+        output.assert_called_once_with(changed="true", head="candidate", base="base", pr="9")
+
     @patch.object(prs, "output")
     @patch.object(prs, "candidate_paths", return_value=["catalog/Tools/Demo/skills/demo/SKILL.md"])
     @patch.object(prs, "find_pr", return_value={"number": 9, "body": prs.MARKER})
