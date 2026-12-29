@@ -29,10 +29,10 @@ directories:
       - 3.0.0-31-gd9264ec
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #979 from kajisho5/codex/rust-production-tools...'
-      sha: d27a6b2c815969f44a0f35a9ab1fd2645612d65d
+      commitTitle: 'Merge pull request #981 from kajisho5/codex/takes-production...'
+      sha: c02c3859248eb07255380ddffb200d2cda430fa7
       tags:
-      - v5.5.2-6-gd27a6b2
+      - v5.5.2-13-gc02c385
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
