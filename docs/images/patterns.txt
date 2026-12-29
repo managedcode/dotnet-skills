@@ -1,243 +1,243 @@
-“dotnet-skills” · White-on-white shirts of Yakovenkove
-Historical pattern · Yakovenkove, former Zmiiv county, Kharkiv oblast
+“dotnet-skills” · Painted Christmas gingerbread
+Historical pattern · Kotelva, Poltava oblast
+The tradition was written down in 1953.
 
-Shirts Tk-244 and Tk-228 from Kharkiv governorate date from the 19th century. Rhombuses and openwork decorate them. The Yakovenkove shirt dates from the late 19th or early 20th century. It is sewn from six linen panels. By local account Yelyzaveta Prykhodko sewed and embroidered a similar shirt in Pryshyb, also in Zmiiv county. The museum gives the year 1906.
-The museum lists lyshtva, a straight satin stitch, kuriachyi brid and merezhka openwork. Cutwork leaves small windows in the cloth.
+Painted gingerbread was once baked in almost every part of Ukraine. Collectors gathered pieces on journeys in 1902–1919 and 1922–1927. A book shows one from the Chernihiv region dated 1924 and one from the Kyiv region dated 1927. On 1 January 1953 Shura Dryzhyruk of Kotelva wrote in her diary how they baked horses, ladies, roosters and moons. Shura coloured them, and a woman called Hrudchykha drew the patterns. Kotelva and Nova Vodolaha women born in 1925 and 1936 remembered getting such gingerbread as children. Some articles trace the custom to the 18th century, but they name no document. The custom of baking and giving this gingerbread was added to the national list of intangible cultural heritage as number 114.
+The dough is cut with handmade tin shapes and coloured with beet juice. After baking, a thin stream of icing is squeezed from a paper cone.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-A chain of rhombuses. In each a flower opens four see-through petals. Little pyramids with three windows line the band above and below.
+Zavytushky (curls). A long icing curl runs across, with small flowers, scallops and dots in rows below it.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
 On #d3eaff, the main colours are #4322b8 and #2f86e4, with #8fc6fb for accents and #1d0a5c for outlines.
-Traditional palette · White linen or unbleached hemp thread, sometimes bluish grey. The raised pattern changes with the light.
+Traditional palette · Beet juice colours the dough from pink to red, and the icing is white, yellow or green. We chose a dark beet red on the honey brown of baked dough.
 Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.116.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school yakovenkove --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape cover --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'dotnet-skills'
+vizerunok generate --school panianky --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape cover --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'dotnet-skills'
 
 Sources
-https://uk.wikipedia.org/wiki/%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0_%D0%B2%D0%B8%D1%88%D0%B8%D0%B2%D0%BA%D0%B0
-https://museum.kh.ua/kolektsiia/tk-4620/
-https://museum.kh.ua/kolektsiia/tk-244/
-https://museum.kh.ua/kolektsiia/tk-228/
-https://museum.kh.ua/kolektsiia/tk-2605/
-https://museum.kh.ua/doslidzhennia/publikatsii/799/
+https://mincult.gov.ua/news/tradycziyu-vypikannya-rizdvyanyh-pryanykiv-na-slobozhanshhyni-vnesly-do-naczionalnogo-pereliku-nematerialnoyi-spadshhyny-ukrayiny/
+https://np.pl.ua/2025/07/21/poltavski-panianky-u-natsionalnomu-pereliku-nematerialnoi-kulturnoi-spadshchyny/
+https://bit.ua/2021/12/ukrayinskyj-tradytsijnyj-pryanyk-panyanka/
+https://uartlib.org/pryanyky-yak-riznovyd-narodnoyi-skulptury/
+https://np.pl.ua/2019/12/na-poltavshchyni-zberehlas-tradytsiia-vypikaty-obriadove-rizdviane-pechyvo/
+https://www.okhtyrka.net/content/view/7572/236/
+https://mincult.gov.ua/wp-content/uploads/2026/10/nacz%E3%80%93onalnyy%E3%80%93-perelik-elementiv-nks_compressed.pdf
+https://uk.wikipedia.org/wiki/%D0%9F%D0%B0%D0%BD%D1%8F%D0%BD%D0%BA%D0%B8_(%D0%BF%D1%80%D1%8F%D0%BD%D0%B8%D0%BA%D0%B8)
 
-“aspire” · Pysanky of the Kyiv region
-Historical pattern · Shuliavka near Kyiv, the villages of Vyrlook and Holubiatyn, the Skvyra and Kaniv areas
+“aspire” · Kosiv keptar
+Historical pattern · Kosiv and villages nearby, including Yavoriv and Verbovets, Ivano-Frankivsk oblast
 
-A craftswoman from Shuliavka made 34 eggs for the museum in Lubny. The order came from K. V. Bolsunovskyi, who also sent eggs from villages of the province. Serhii Kulzhynskyi printed a book about the Lubny collection. It describes 130 eggs from the Kyiv province. Eggs of this year from the Skvyra area are on the colour plates of Vadym Shcherbakivskyi. The plates were printed much later, in 1980. Shcherbakivskyi’s small book about pysanky came out in Prague. It gives the folk names of the patterns.
-Lines are drawn on the egg with melted wax, then the egg goes into dye. The first dye is yellow, then comes red, and the darkest is last.
+In the nineteenth century the leather strips across the back were beet-red. In the twentieth they became black. From the 1920s to the 1940s some vests gained coloured wool plaits called kosychky and a pattern called koverets at the hem. M. Ferkuniak from Moskalivka was a well-known Kosiv furrier. People from Verbovets and Sokolivka ordered vests there too.
+The furrier sews cut leather onto sheepskin, edges it with wool thread and fixes it with metal eyelets and tassels. Black strips woven through white ones make a chequered band called sylianka.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Bezkonechnyk (endless line). A white wave runs round the egg and never stops. A curl sits in every bend, and rows of toothed wedges keep it company. Eggs with this name, nos. 671 and 687, come from the village of Vyrlook.
+Ring of curls. Pairs of leather curls open like a flower around a toothed disc. Dark drops with eyelets stand between them.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
-On #512bd4, the main colours are #ffffff and #b9a2ff, with #ffd93b for accents and #ffffff for outlines.
-Traditional palette · Eggs from Holubiatyn are green with red, yellow and white. In Shuliavka and Vyrlook the ground was often black, and Shuliavka red has two tones.
-Colour check in five views passed. Minimum contrast 6.29∶1, minimum OKLab distance 0.107.
-
-To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school kyiv-pysanka --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'aspire'
-
-Sources
-https://omeka.nibu.kyiv.ua/files/original/69473cde95461e6d55795080c0fc78fe58cbefa2.pdf
-https://pysanky.info/Kyiv/Shcherbakivsky.html
-https://pysanky.info/Kyiv/Shcherbakivsky_2.html
-https://pysanky.info/Kyiv/Shuliavka.html
-https://pysanky.info/Ukr_Books/Kulzhynsky.html
-https://www.encyclopediaofukraine.com/pages%5CE%5CA%5CEasteregg.htm
-https://uk.wikipedia.org/wiki/%D0%9A%D0%BE%D0%BB%D0%B5%D0%BA%D1%86%D1%96%D1%8F_%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%BE%D0%BA_%D0%9A%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B8_%D0%A1%D0%BA%D0%B0%D1%80%D0%B6%D0%B8%D0%BD%D1%81%D1%8C%D0%BA%D0%BE%D1%97
-
-“blazor” · Brustury brass
-Historical pattern · Brustury, Kosiv district, Ivano-Frankivsk oblast
-
-Sticks and small axes dated 1834 and 1840 are attributed to Lukyn Dutchak of Brustury, the first brass master known by name. Lukyn’s son Nykora and grandson Dmytro carried the craft on. Dmytro added plants to the geometric patterns. At the turn of the twentieth century more than fifteen masters worked in Brustury, and each had pupils.
-A master pressed a wooden model into clay, poured in melted metal, then polished the piece. The pattern was chased and engraved, and small rings were drilled with a special tool.
-
-This school was chosen for this group.
-You asked for a main motif showing geometric shapes.
-One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Kryvulky (zigzags). A zigzag runs between rows of cut teeth. A twisted cord and a row of small rings edge it.
-
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
-On #512bd4, the main colours are #ffffff and #b9a2ff, with #ffd93b for accents and #ffffff for outlines.
-Traditional palette · Yellow brass and copper, from the later nineteenth century also silvery nickel silver.
-Colour check in five views passed. Minimum contrast 6.29∶1, minimum OKLab distance 0.107.
-
-To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school brustury --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'blazor'
-
-Sources
-https://nz.lviv.ua/archiv/2018-5/13.pdf#page=5
-https://gig.kosiv.biz/10272/
-https://esu.com.ua/article-69400
-https://www.encyclopediaofukraine.com/pages%5CD%5CU%5CDudchak.htm
-https://esu.com.ua/article-36361
-
-“orleans” · Krolevets weaving
-Historical pattern · Krolevets, Sumy oblast
-
-The 1765–1769 survey records 34 weaving households in the guild. Dated towels survive from the 1830s. The bride and her companion tied on red towels to invite wedding guests.
-Woven on a hand loom with four treadles and a shuttle; the red pattern is made in the weaving itself, not embroidered on top.
-
-This school was chosen for this group.
-You asked for a main motif showing geometric shapes.
-One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Povna rozha (full rose). A star of eight split petals with a small cross in the middle. Toothed rhombuses fill the corners.
-
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
 On #d3eaff, the main colours are #4322b8 and #2f86e4, with #8fc6fb for accents and #1d0a5c for outlines.
-Traditional palette · Red and white.
-Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.515.
+Traditional palette · Beet-red, brown and black leather on pale sheepskin, with green and orange wool, shiny eyelets and curly lambskin at the edge.
+Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.116.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school krolevets --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'orleans'
+vizerunok generate --school kosiv-keptar --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'aspire'
 
 Sources
-https://uk.wikipedia.org/wiki/%D0%9A%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D0%B5%D1%86%D1%8C%D0%BA%D1%96_%D1%80%D1%83%D1%88%D0%BD%D0%B8%D0%BA%D0%B8
-https://museum.kh.ua/doslidzhennia/publikatsii/804/
-https://cnt.sumy.ua/wp-content/uploads/krolevetski-rushnyky-2018-trytoriia.pdf
-https://honchar.org.ua/collections/detail/1861
-https://honchar.org.ua/collections/detail/2448
+https://kc.cnu.edu.ua/wp-content/uploads/sites/9/2018/02/%D0%92%D0%9F%D0%A3-%D0%9C%D0%B8%D1%81%D1%82%D0%B5%D1%86%D1%82%D0%B2%D0%BE%D0%B7%D0%BD%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D0%BE.-%D0%92%D0%B8%D0%BF.-5.-2003-%D1%80..pdf#page=85
+http://carpathians.eu/?id=396
+https://localhistory.org.ua/rubrics/strii/gutsulski-keptari-na-fotografiiakh-i-maliunkakh-zoyi-sagaidachnoyi/
+https://clothingtraditionsofhutsulshchyna.webnode.com.ua/verkhnij-odyag/
+https://folkcostume.blogspot.com/2011/03/kyptar-hutsul-sheepskin-vest.html
 
-“entity-framework-core” · Opishnia ceramics
-Historical pattern · Opishnia, Poltava oblast
+“blazor” · Stencilled bowls of Shatryshche
+Historical pattern · Shatryshche, Shostka district, Sumy oblast
 
-The Honchar Museum keeps painted bowls made in Opishnia in the late 19th and early 20th centuries. All five motifs follow three of them.
-The Honchar Museum identifies slip painting on the bowls.
+P. Maievskyi wrote about the potters of Shatryshche. According to him, almost everyone in the village made pots. In the 1920s two potters began to use stencils. Pyrohov made a dish with a flower and a branch, Upyrov-Ptushka made bowls with stars, fish, a rooster and a hen. A stencilled basin for dough was made here in the first third of the 20th century. It is kept in the open-air museum in Kyiv. Up to 300 potters once worked in the village. A pottery team of the collective farm lasted until the turn of the 1970s. Researchers from Sumy wrote down the memories of the old potter Hryhorii Nehoda. The craft in Shatryshche had already died out.
+The potter threw the bowl on a wheel, laid liquid coloured clay through a stencil and covered it with glaze. The village also made smoked grey pots with a pattern rolled on by a little wheel.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Rows of loops with a green leaf in each, under a twisted rope.
+Star. A star of eight split rays sits in a broken ring. Smaller stars stand where the rings meet.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
-On #512bd4, the main colours are #ffffff and #b9a2ff, with #ffd93b for accents and #ffffff for outlines.
-Traditional palette · Cream and green slip with dark strokes on red-brown clay, as on the museum bowls. White and green grounds are described on Wikipedia. The ochre and the screen shades are our choice.
-Colour check in five views passed. Minimum contrast 6.29∶1, minimum OKLab distance 0.238.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
+On #d3eaff, the main colours are #4322b8 and #2f86e4, with #8fc6fb for accents and #1d0a5c for outlines.
+Traditional palette · The sources we read do not name the colours of these bowls. We took brown fired clay, light slip, green, honey yellow and dark brown.
+Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.116.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school opishnia --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'entity-framework-core'
+vizerunok generate --school shatryshche-stencil --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'blazor'
 
 Sources
-https://uk.wikipedia.org/wiki/%D0%9E%D0%BF%D1%96%D1%88%D0%BD%D1%8F%D0%BD%D1%81%D1%8C%D0%BA%D0%B0_%D0%BA%D0%B5%D1%80%D0%B0%D0%BC%D1%96%D0%BA%D0%B0
-https://en.wikipedia.org/wiki/Opishnia_decorative_ceramics
-https://honchar.org.ua/collections/detail/2086
-https://honchar.org.ua/collections/detail/1534
-https://honchar.org.ua/collections/detail/2264
+https://uk.wikipedia.org/wiki/%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5_(%D0%A8%D0%BE%D1%81%D1%82%D0%BA%D0%B8%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD)
+https://www.etnolog.org.ua/pdf/stories/monografiji/2011/ist.dek.myst.pdf#page=189
+https://www.etnolog.org.ua/pdf/stories/monografiji/2011/ist.dek.myst.pdf#page=209
+https://cnt.sumy.ua/doslidzhennia/4/
+http://yampol.pp.net.ua/histor/shatrusha.htm
 
-“maui” · Belts, fingers and maidens on the eggs of Zhovkva
-Historical pattern · Villages of the old Zhovkva county, among them Turynka, Krekhiv and Prystan
+“orleans” · Carved Cossack powder flasks of Zaporizhzhia
+Historical pattern · Zaporizhzhia
 
-A list of 27 questions about Easter eggs was printed in newspapers and 200 copies were sent out. Korduba received 37 answers and also visited villages himself. The study was printed in Lviv. It notes that in some villages near Zhovkva the custom was already fading. A priest from Artasiv in Zhovkva county gave seven eggs to a Lviv museum. They had flowers copied from kerchiefs, a newer fashion than the figures shown here.
-The figures are drawn with melted wax. Around Zhovkva the writing tool was called “kulka” or “didyk”. The egg goes from yellow dye to red and then to black. In Turynka “zelenytsia”, a kind of cypress, was added to the yellow dye.
+The Cossack Mykyta Zubenko made a flask from a forked horn at the Zaporizhian Sich. The date on it is 10 March. Dynys Sova’s flask was made. It shows a sun, plants, birds and a church. The article does not say where it was cut. Ihor Saienko of the Khortytsia reserve told about its ten flasks. Three horn ones are of the eighteenth century.
+The design was cut into the horn of a deer, elk or saiga. Soot or crushed charcoal with oil was rubbed into the cuts, so the lines turned dark.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Fingers (paltsiamy). Close little teeth run along a long line, like fingers on a hand. In the middle lie wedges filled with thin strokes.
+Sun. A round sun with sharp rays, rings of small teeth and a flower in the middle. Little suns stand in the corners.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
-On #512bd4, the main colours are #ffffff and #b9a2ff, with #ffd93b for accents and #ffffff for outlines.
-Traditional palette · Older eggs stayed red, with a white and yellow drawing. By the 1890s black ground prevailed, with white, yellow and red. We show both.
-Colour check in five views passed. Minimum contrast 6.29∶1, minimum OKLab distance 0.107.
-
-To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school zhovkva-korduba --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'maui'
-
-Sources
-https://file.lib.in.ua/pdf/korduba-myron-pysanky-na-halytskii-volyni.pdf#page=20
-https://archive.org/details/etmol0gi
-https://pysanky.info/Sokal/Korduba.html
-https://nz.lviv.ua/archiv/2024-5/24.pdf
-https://photo-lviv.in.ua/lviv-misto-pysanky-abo-unikalnyj-artefakt-ukrayinskoyi-kultury/
-https://unwla.org/media/magazine/our-life/199x/1999-04-april-magazine-Our-Life.pdf
-https://uk.wikipedia.org/wiki/%D0%96%D0%BE%D0%B2%D0%BA%D0%B2%D0%B0
-
-“grpc” · Diamonds and waves of Chervonopopivka
-Historical pattern · Chervonopopivka, Kreminna district, Luhansk oblast
-
-The shirt belongs to the collection of Ihor Perevertniuk. The virtual museum lists its motifs and stitches one by one. Seven more embroidered garments from Kreminna district are kept in the Pyrohiv museum in Kyiv.
-Counted weaving stitch, satin stitch and cutwork in white, red and black thread on homespun linen.
-
-This school was chosen for this group.
-You asked for a main motif showing geometric shapes.
-One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-A white diamond of satin stitch inside two rows of cut holes.
-
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
 On #ebe6ff, the main colours are #512bd4 and #8a6cf0, with #58b4ff for accents and #2a1085 for outlines.
-Traditional palette · Red, black and white on natural linen. We draw the white thread grey so that it shows.
-Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.176.
+Traditional palette · Polished yellow horn, black soot and worn brown. The second set is dark horn with light cuts.
+Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.126.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school chervonopopivka --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'grpc'
+vizerunok generate --school sova-horn --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'orleans'
 
 Sources
-https://oriyana.org.ua/museum/luhansk/KIP00008.html
-https://history.bulletin.knu.ua/uk/article/download/3755/3503/15949#page=2
-https://denvyshyvanky.wayforpay.shop/prod/564016
-https://uk.wikipedia.org/wiki/%D0%A7%D0%B5%D1%80%D0%B2%D0%BE%D0%BD%D0%BE%D0%BF%D0%BE%D0%BF%D1%96%D0%B2%D0%BA%D0%B0
+https://artsandculture.google.com/asset/%D0%9F%D0%BE%D1%80%D0%BE%D1%85%D1%96%D0%B2%D0%BD%D0%B8%D1%86%D1%8F/lQHbPl556BabPQ?hl=uk
+https://zprz.city/news/view/poednannya-porohu-i-mistetstva-zaporizki-muzejniki-rozpovili-yak-kozaki-prikrashali-svoi-porohivnitsi-foto
+https://tv5.zp.ua/poiednannia-porohy-i-mistectva-zaporizki-myzeiniki-rozpovili-iak-kozaki-prikrashali-svoi-porohivnici-foto/
+https://chernihiv.ua.museum-digital.org/object/52672
 
-“aspnet-core” · Hutsul embroidery
-Historical pattern · Hutsulshchyna
+“entity-framework-core” · Yavoriv painted chest
+Historical pattern · Yavoriv and villages around it, including Staryi Yar, Lviv oblast
 
-Shukhevych’s embroidery samples entered the National Museum in Lviv in 1912–1918.
-Nyz or nyzynka is worked from the reverse, usually over an odd number of threads. Other colours fill the spaces. Fine cross-stitch predominates in Kosmach.
+People in and around Yavoriv have painted wood since the end of the 18th century. Chests were among the earliest painted things. Vases of flowers prevailed in the second half of the 19th century. The flowers grew from a pot or from a half circle. The museum in Lubaczów keeps a Yavoriv chest from the turn of the 20th century. It has two square fields with flowers in pots. A chest from Staryi Yar is dated to about 1901–1915. It has circles, squares, roses, branches, paisley shapes and wreaths. A younger chest in Lubaczów dates from the 1920s or 1930s. A wreath has taken the place of the vase. About thirty families made chests in Yavoriv itself.
+Chests were built from pine and linden boards. The side walls were scratched with a wooden comb, which left waves in the paint. The finished painting was coated with thin glue and, later, with varnish.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Fourteen dark squares with white centres surround a small flower. Everything lies on orange; a dashed line and a narrow band of crosslets close the edge.
+Fliandruvannia (combing). Waves left by a comb run side by side in wide stripes. Ruzhas and stars stand between them.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
-On #d3eaff, the main colours are #4322b8 and #2f86e4, with #8fc6fb for accents and #1d0a5c for outlines.
-Traditional palette · The Verkhovyna shirt sets red, green, white and yellow, with blue, violet and pink, on black. Kosmach keeps to orange, red and yellow with a little black, blue and green. Sokolivka joins green and dark cherry. We draw all three with the same five colours.
-Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.116.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
+On #ebe6ff, the main colours are #512bd4 and #8a6cf0, with #58b4ff for accents and #2a1085 for outlines.
+Traditional palette · Dark green windows outlined in white, cherry-brown edges, yellow and red flowers, white dots.
+Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.126.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school hutsul --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'aspnet-core'
+vizerunok generate --school skrynia-yavoriv --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'entity-framework-core'
 
 Sources
-https://zaxid.net/ukrayinski_vishivanki_ornamenti_davni_simvoli_za_regionami_n1563641
-https://uk.wikipedia.org/wiki/%D0%9D%D0%B8%D0%B7%D1%8C
-https://uk.wikipedia.org/wiki/%D0%93%D1%83%D1%86%D1%83%D0%BB%D1%8C%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BE%D1%80%D0%BD%D0%B0%D0%BC%D0%B5%D0%BD%D1%82
-https://kyiv.ua.museum-digital.org/object/3073
-https://nz.lviv.ua/archiv/2025-4/9.pdf
-https://honchar.org.ua/collections/detail/3955
-https://honchar.org.ua/collections/detail/2501
+https://nz.lviv.ua/archiv/2018-2/29.pdf
+https://etnoua.info/novyny/malovane-derevo-v-ukrajini-lidija-orel-2003/
+https://muzeumkresow.eu/dwie-skrzynie-dwa-pokolenia-jaworowskie-skrzynie-wianne-z-kolekcji-muzeum-kresow-w-lubaczowie/
+https://kyiv.ua.museum-digital.org/object/2446
+https://zaxid.net/yavorivska_spadshhina_zabavka_vishivka_pirig_n1586727
 
-“signalr” · Lemko pysanka
-Historical pattern · Historical Lemko region. The pin-drawn eggs here come from Chornoriky and Lukavytsia in present-day Poland.
+“maui” · Chernihiv block-printed cloth
+Historical pattern · Novyi Bilous near Chernihiv, Chernihiv oblast
 
-The museum dates the Chornoriky examples to 1913 and the two from Lukavytsia to 1928.
-A pin draws short drops of wax before dyeing. This technique also occurs in the Boiko and Sian regions.
+The Tarnovskyi museum in Chernihiv keeps a piece of printed homespun linen from the late 18th or early 19th century. In Novyi Bilous a cloth with a black print called holubtsi, “doves”, was collected. It dates from the last quarter of the 19th century. Another black print comes from the village of Drozdivka and is dated to the early 20th century. A printed towel from Nizhyn in brown and blue shows a tree of life with peacocks. The researcher dates it to the late 18th or early 19th century, the museum record to the 19th.
+The pattern was carved on a thick wooden board. The board was covered with paint and pressed on linen, one print next to another. Some boards also had a rosette carved on the back.
 
-This school was chosen for this group.
+You chose the school. The name determines the details of the design.
 You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
 One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
-Two latticed fans, one above and one below, with long rays on both sides. Rows of drops run along the edges.
+Dark and light squares take turns. Light flowers are cut out of the dark ones, dark flowers and rhombuses are printed on the light ones.
 
-The style is abstract, with roundness 0 and calm 0. The palette is Soft tones.
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
 On #d3eaff, the main colours are #4322b8 and #2f86e4, with #8fc6fb for accents and #1d0a5c for outlines.
-Traditional palette · On pin-drawn museum eggs of 1913–1928 the ground is usually onion-skin brown. Red, violet and mustard occur, black rarely.
-Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.515.
+Traditional palette · Most often blue on linen, because a decree of 1758 allowed villagers only this colour. Black was used too, and the Nizhyn towel joins blue with brown.
+Colour check in five views passed. Minimum contrast 6.50∶1, minimum OKLab distance 0.299.
 
 To draw this again, use Vizerunok 0.8.0.
-vizerunok generate --school lemko --mix one --subject geometric --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0 --calm 0 --theme managed-code-soft --language english -- 'signalr'
+vizerunok generate --school chernihiv-vybiika --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'maui'
 
 Sources
-https://www.ukrinform.ua/rubric-regions/2682236-lemkivska-pisanka-prosto-svidko-i-stilno.html
-https://pysanky.info/Lemko/Pysanky.html
-https://nz.lviv.ua/archiv/2024-5/24.pdf
-https://www.pysanka.org.ua/pysanka/p-021.html
-https://www.pysanka.org.ua/pysanka/p-001.html
-https://www.pysanka.org.ua/pysanka/p-003.html
-https://www.pysanka.org.ua/pysanka/p-132.html
-https://uk.wikipedia.org/wiki/%D0%9B%D0%B5%D0%BC%D0%BA%D1%96%D0%B2%D1%89%D0%B8%D0%BD%D0%B0
-https://www.pysanka.org.ua/pysanka/p-002.html
+https://localhistory.org.ua/rubrics/strii/ptashki-na-sinomu-gilli-vibiiki-livoberezhzhia-kintsia-khikh-stolittia/
+https://choim.org/%D0%B2%D0%B8%D0%B1%D1%96%D0%B9%D0%BA%D0%B0-%D0%BA%D1%96%D0%BD%D1%86%D1%8F-xviii-%D0%BF%D0%BE%D1%87%D0%B0%D1%82%D0%BA%D1%83-%D1%85%D1%96%D1%85-%D1%81%D1%82-2/
+https://museum.kh.ua/doslidzhennia/publikatsii/609/
+https://uk.wikipedia.org/wiki/%D0%9D%D0%BE%D0%B2%D0%B8%D0%B9_%D0%91%D1%96%D0%BB%D0%BE%D1%83%D1%81
+
+“grpc” · Hutsul wood carving
+Historical pattern · Hutsul region. Yavoriv in Kosiv district was home to the Shkribliak family of carvers.
+
+To lay out a ruzha, a carver draws a circle with a compass and divides it into five, six or eight parts.
+Carvers cut triangular notches and fill the spaces between them with close parallel strokes.
+
+You chose the school. The name determines the details of the design.
+You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
+One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
+Ruzha (rosette). Petals drawn with a compass form a net of small rosettes inside two circles.
+
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
+On #ebe6ff, the main colours are #512bd4 and #8a6cf0, with #58b4ff for accents and #2a1085 for outlines.
+Traditional palette · The red-brown wood and dark cuts follow a chest in the Ivan Honchar Museum. Inlay contrasts woods of different colours. The yellow is our choice.
+Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.126.
+
+To draw this again, use Vizerunok 0.8.0.
+vizerunok generate --school rizba --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'grpc'
+
+Sources
+https://nz.lviv.ua/archiv/2012-1/13.pdf
+https://honchar.org.ua/collections/detail/2334
+https://www.kmu.gov.ua/news/vidteper-tradytsiia-hutsulskoho-khudozhnoho-derevorizblennia-sered-natsionalnoho-pereliku-elementiv-nematerialnoi-kulturnoi-spadshchyny-ukrainy
+https://nz.lviv.ua/archiv/2018-5/13.pdf
+https://kolomyya.org/museum/wood.htm
+https://uk.wikipedia.org/wiki/%D0%A8%D0%BA%D1%80%D1%96%D0%B1%D0%BB%D1%8F%D0%BA%D0%B8
+
+“aspnet-core” · Blue walls of Horodetske
+Historical pattern · Horodetske, Cherkasy oblast
+
+Kostiantyn Krzheminskyi's album of Uman wall painting came out. It shows the tilted twig and rows of rosettes from Horodetske. Stepanyna Korol of Horodetske painted wall designs on paper in watercolour. A Kyiv museum keeps them, and two were printed in an album of 1967. The Encyclopedia of Modern Ukraine named fifteen women who painted walls in Horodetske alone in the 1920s and 1930s.
+The whitewashed wall was made blue with laundry blue and then painted with a brush. A frieze ran along the top, and single figures stood below it.
+
+You chose the school. The name determines the details of the design.
+You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
+One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
+Klyntsi (wedges). A row of wedges with sprouts on top, as around the mouth of a stove. Above them runs a garland of rosettes.
+
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
+On #ebe6ff, the main colours are #512bd4 and #8a6cf0, with #58b4ff for accents and #2a1085 for outlines.
+Traditional palette · Bright blue ground and quiet, cool colours in which blue leads. We added white, dark blue, green and small touches of red clay.
+Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.126.
+
+To draw this again, use Vizerunok 0.8.0.
+vizerunok generate --school horodetske-wall --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'aspnet-core'
+
+Sources
+https://www.etnolog.org.ua/pdf/e-biblioteka/mystectv/obraz/butniksiverskii_b_s_nagai_v_g_samoilovich_v_p_ukrainske_naro.pdf
+https://www.etnolog.org.ua/pdf/stories/monografiji/2011/ist.dek.myst.pdf#page=377
+https://esu.com.ua/article-70767
+https://www.etnolog.org.ua/pdf/stories/monografiji/2019/dekor.pdf
+https://nz.lviv.ua/archiv/2024-5/23.pdf
+
+“signalr” · Vybiika block printing
+Historical pattern · Boiko region and foothills, around Staryi Sambir, Sambir and Drohobych, Lviv oblast
+
+Ivan Franko recorded the names of the designs in 1904. A museum collection also documents printed skirts in the early 20th century.
+Carved blocks transfer a repeating pattern to cloth. The motif names here come from western Ukraine. The Chernihiv collection offers a comparison.
+
+You chose the school. The name determines the details of the design.
+You asked for a main motif showing geometric shapes.
+When no motif matches both the shape and the subject, the subject comes first.
+One square motif fills the pattern from edge to edge. The drawing is a free modern interpretation of the tradition.
+Dziabkania (dots). Dots gather into small flowers and little crosses.
+
+The style is abstract, with roundness 0.9 and calm 0.65. The palette is Soft tones.
+On #ebe6ff, the main colours are #512bd4 and #8a6cf0, with #58b4ff for accents and #2a1085 for outlines.
+Traditional palette · Dark blue or black paint on linen, sometimes both.
+Colour check in five views passed. Minimum contrast 5.19∶1, minimum OKLab distance 0.472.
+
+To draw this again, use Vizerunok 0.8.0.
+vizerunok generate --school vybiika --mix one --subject geometric --figure round --scheme repeat --grid 1 --variety 1 --arrangement straight --shape tile --style abstract --roundness 0.9 --calm 0.65 --theme managed-code-soft --language english -- 'signalr'
+
+Sources
+https://nz.lviv.ua/archiv/2020-4/11.pdf
+https://uk.wikipedia.org/wiki/%D0%92%D0%B8%D0%B1%D1%96%D0%B9%D0%BA%D0%B0_%D1%82%D0%BA%D0%B0%D0%BD%D0%B8%D0%BD%D0%B8
+https://www.ifkm.if.ua/page237.html

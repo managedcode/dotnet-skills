@@ -21,19 +21,37 @@ class SitePatternTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def test_picture_and_story_stand_next_to_each_other(self) -> None:
-        drawn = {"svg": "<svg/>", "story": "Why"}
+        command = "To draw this again, use Vizerunok 0.8.0.\nvizerunok generate --shape card"
+        sources = "Sources\nhttps://example.org/history"
+        drawn = {"svg": "<svg/>", "story": f"Why\n\n{command}\n\n{sources}\n"}
 
         def generator(command, **options):
             items = json.loads(options["input"])
             self.assertEqual([("aspire", "card")], [(item["name"], item["shape"]) for item in items])
+            self.assertEqual("round", items[0]["figure"])
+            self.assertGreater(items[0]["roundness"], 0)
+            self.assertGreater(items[0]["calm"], 0)
             return subprocess.CompletedProcess(command, 0, json.dumps([{"id": items[0]["id"], **drawn}]), "")
 
         image = site_patterns.render_pattern("aspire", "card", "../", "card-art")
-        self.assertIn('src="../assets/patterns/aspire-card.svg"', image)
+        page = generate_pages.render_page("PAGE_MAIN_CONTENT_PLACEHOLDER", {"page_main_content": image, "asset_version": "v1"})
+        self.assertIn('src="../assets/patterns/aspire-card.svg?v=v1"', page)
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(subprocess, "run", generator):
             self.assertEqual(1, site_patterns.write_patterns(Path(folder)))
             self.assertEqual("<svg/>", (Path(folder) / "assets/patterns/aspire-card.svg").read_text())
-            self.assertEqual("Why\n", (Path(folder) / site_patterns.story_path("aspire", "card")).read_text())
+            self.assertEqual(f"Why\n\n{sources}\n", (Path(folder) / site_patterns.story_path("aspire", "card")).read_text())
+
+    def test_public_page_versions_all_pattern_links_and_omits_generator_credit(self) -> None:
+        page = generate_pages.render_page(generate_pages.TEMPLATE_PATH.read_text(encoding="utf-8"), {
+            "page_main_content": generate_pages.render_hero_pattern("aspire", "../../"),
+            "footer_art": site_patterns.render_pattern("footer", "strip", "../../", "footer-art"),
+            "asset_version": "v2",
+        })
+        self.assertIn('srcset="../../assets/patterns/aspire-card.svg?v=v2"', page)
+        self.assertIn('src="../../assets/patterns/aspire-cover.svg?v=v2"', page)
+        self.assertIn('href="../../assets/patterns/aspire-cover.txt?v=v2"', page)
+        self.assertIn('src="../../assets/patterns/footer-strip.svg?v=v2"', page)
+        self.assertNotIn("vizerunok", page.lower())
 
     def test_entries_that_stand_together_are_sent_as_a_group_in_page_order(self) -> None:
         site_patterns.add_group("collection", ["Web", "Aspire"])

@@ -83,13 +83,14 @@ PLACEHOLDERS = {
     "primary_nav": "PRIMARY_NAV_PLACEHOLDER",
     "footer_browse": "FOOTER_BROWSE_PLACEHOLDER",
     "footer_art": "FOOTER_ART_PLACEHOLDER",
-    "asset_version": "ASSET_VERSION_PLACEHOLDER",
     "site_url": "SITE_URL_PLACEHOLDER",
     "release_tag": "RELEASE_TAG_PLACEHOLDER",
     "release_url": "RELEASE_URL_PLACEHOLDER",
     "page_main_content": "PAGE_MAIN_CONTENT_PLACEHOLDER",
     "page_data": "PAGE_DATA_PLACEHOLDER",
     "copyright": "COPYRIGHT_YEAR_RANGE_PLACEHOLDER",
+    # Resolve versioned images after inserting the page content and footer.
+    "asset_version": "ASSET_VERSION_PLACEHOLDER",
 }
 
 COLLECTION_DESCRIPTIONS = {
@@ -1300,9 +1301,9 @@ def render_skill_wall(skills: list[dict], root_prefix: str) -> str:
 def render_hero_pattern(name: str, root_prefix: str) -> str:
     """Show the large pattern of a page with a link to the text that explains it. Phones get the wide version."""
     return (
-        f'<figure class="hero-pattern"><picture><source media="(max-width: 680px)" srcset="{escape_html(root_prefix + pattern_path(name, "card"))}">'
+        f'<figure class="hero-pattern"><picture><source media="(max-width: 680px)" srcset="{escape_html(root_prefix + pattern_path(name, "card"))}?v=ASSET_VERSION_PLACEHOLDER">'
         f'{render_pattern(name, "cover", root_prefix, "hero-art", lazy=False)}</picture>'
-        f'<figcaption><a href="{escape_html(root_prefix + story_path(name, "cover"))}">Why this pattern</a></figcaption></figure>'
+        f'<figcaption><a href="{escape_html(root_prefix + story_path(name, "cover"))}?v=ASSET_VERSION_PLACEHOLDER">Why this pattern</a></figcaption></figure>'
     )
 
 
@@ -1560,6 +1561,7 @@ def render_quickstart_panel() -> str:
         ("Add the skills that match your NuGet packages", "dotnet skills install --auto"),
         ("Or browse the catalog and choose yourself", "dotnet skills"),
     ]
+    add_group("quick-start", [command for _, command in steps])
     items = "".join(
         f'<li>{render_pattern(command, "tile", "", "step-art", lazy=False)}'
         f'<div><p>{escape_html(label)}</p><code>{render_command_text(command)}</code></div>'
