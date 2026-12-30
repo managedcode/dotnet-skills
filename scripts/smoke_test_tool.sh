@@ -129,6 +129,11 @@ cmp "$sql_source/skills/sql-safety-and-tuning/SKILL.md" "$skills_path/sql-safety
 cmp "$sql_source/LICENSE" "$skills_path/sql-safety-and-tuning/LICENSE"
 test -s "$skills_path/optimizing-ef-core-queries/SKILL.md"
 
+dotnet skills install game-mechanics --bundled --target "$skills_path"
+game_guide="$skills_path/game-mechanics/SKILL.md"
+cmp "$(dirname "${BASH_SOURCE[0]}")/../catalog/Platform/Game-Mechanics/skills/game-mechanics/SKILL.md" "$game_guide"
+grep -Eq 'raw\.githubusercontent\.com/luisMDev/game-mechanics-skill/[0-9a-f]{40}/skills/game-mechanics/SKILL\.md' "$game_guide"
+
 media_project="$workspace_path/media"
 mkdir -p "$media_project"
 echo '{"dependencies":{"remotion":"4.0.550"},"devDependencies":{"ffmpeg-skill":"4.40.43"}}' > "$media_project/package.json"

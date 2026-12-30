@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -83,6 +84,44 @@ class ImportExternalCatalogSourcesTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
+
+    def test_reference_only_refresh_pins_the_original_without_packaging_it(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = "game-mechanics-skill"
+            config_path = root / "imports" / f"{source}.json"
+            template = REPO_ROOT / "external-sources" / "imports" / source
+            shutil.copytree(template, config_path.with_suffix(""))
+            config = IMPORTER.load_json(template.with_suffix(".json"))
+            upstream = root / config["sourceRoot"]
+            original = upstream / "skills/game-mechanics/SKILL.md"
+            target = root / "catalog/Platform/Game-Mechanics/skills/game-mechanics"
+            lock = root / "vendir.lock.yml"
+            with (
+                patch.object(IMPORTER, "ROOT", root),
+                patch.object(IMPORTER, "EXTERNAL_SOURCES_ROOT", root),
+                patch.object(IMPORTER, "CATALOG_ROOT", root / "catalog"),
+            ):
+                # The config check runs on a clean checkout before vendir fetches the guide.
+                IMPORTER.validate_config(config_path, config)
+                self.write_skill(upstream, "game-mechanics", "Upstream only")
+                (original.parent / "notes.md").write_text("Private to the upstream tree")
+                versions = []
+                for revision in ["a" * 40, "b" * 40]:
+                    lock.write_text(f"  - git:\n      sha: {revision}\n    path: {source}\n")
+                    original.write_text(original.read_text() + "More advice\n")
+                    IMPORTER.import_source(config_path, config)
+                    guide = (target / "SKILL.md").read_text()
+                    self.assertIn(f"/{revision}/skills/game-mechanics/SKILL.md", guide)
+                    self.assertIn(hashlib.sha256(original.read_bytes()).hexdigest(), guide)
+                    self.assertNotIn("Upstream only", guide)
+                    self.assertEqual({"manifest.json", "SKILL.md"}, {p.name for p in target.iterdir()})
+                    versions.append(IMPORTER.load_json(target / "manifest.json")["version"])
+                self.assertNotEqual(*versions)
+                original.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing vendir pin or source"):
+                    IMPORTER.import_source(config_path, config)
+                self.assertEqual(guide, (target / "SKILL.md").read_text())
 
     def test_parse_frontmatter_allows_comments_after_folded_block(self) -> None:
         with tempfile.TemporaryDirectory() as temp_root_value:

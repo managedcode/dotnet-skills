@@ -119,6 +119,8 @@ def imported_package_prefixes() -> tuple[str, ...]:
     prefixes: set[str] = set()
     for config_path in EXTERNAL_IMPORT_CONFIG_ROOT.glob("*.json"):
         config = json.loads(config_path.read_text(encoding="utf-8"))
+        if config.get("referenceOnly"):
+            continue  # Apply the repo-owned quality gate to the local guide.
         prefix = config.get("managedPackagePrefix")
         if isinstance(prefix, str) and prefix.strip():
             prefixes.add(prefix.strip())

@@ -8,7 +8,7 @@ import re
 import shutil
 from pathlib import Path
 
-from catalog_index import read_package_credits
+from catalog_index import read_package_credits, read_vendir_revisions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -465,10 +465,35 @@ def resolve_plugin_policy(config_path: Path, config: dict, plugin_name: str) -> 
     return policy
 
 
+def import_root(config_path: Path, config: dict) -> Path:
+    # Reference-only entries publish a local guide. Never copy their upstream tree.
+    if config.get("referenceOnly"):
+        return config_path.with_suffix("")
+    return resolve_source_root(config["sourceRoot"])
+
+
+def render_reference(config: dict, template: Path, relative_path: Path, skill_name: str) -> str:
+    source_root = resolve_source_root(config["sourceRoot"])
+    original = source_root / relative_path
+    revision = read_vendir_revisions(EXTERNAL_SOURCES_ROOT / "vendir.lock.yml").get(source_root.name)
+    if not revision or not original.is_file():
+        raise ValueError(f"Missing vendir pin or source for {original}. Run scripts/sync_external_catalog_sources.sh")
+    metadata, _ = parse_markdown_frontmatter(original)
+    if metadata.get("name") != skill_name or not metadata.get("description"):
+        raise ValueError(f"{original} must still describe the referenced skill {skill_name!r}")
+    repository = config["repository"].removeprefix("https://github.com/")
+    url = f"https://raw.githubusercontent.com/{repository}/{revision}/{relative_path.as_posix()}"
+    digest = hashlib.sha256(original.read_bytes()).hexdigest()
+    text = template.read_text(encoding="utf-8")
+    if "{{source_url}}" not in text or "{{source_sha256}}" not in text:
+        raise ValueError(f"{template} must reference the pinned source URL and SHA-256")
+    return text.replace("{{source_url}}", url).replace("{{source_sha256}}", digest)
+
+
 def validate_config(config_path: Path, config: dict) -> None:
     validate_scalar_string(config_path, "id", config.get("id"))
     validate_scalar_string(config_path, "repository", config.get("repository"))
-    source_root_value = validate_scalar_string(config_path, "sourceRoot", config.get("sourceRoot"))
+    validate_scalar_string(config_path, "sourceRoot", config.get("sourceRoot"))
     validate_scalar_string(config_path, "docsBase", config.get("docsBase"))
     validate_scalar_string(config_path, "managedPackagePrefix", config.get("managedPackagePrefix"))
     validate_scalar_string(config_path, "titlePrefix", config.get("titlePrefix"))
@@ -476,7 +501,13 @@ def validate_config(config_path: Path, config: dict) -> None:
         if field_name in config:
             validate_scalar_string(config_path, field_name, config[field_name])
 
-    plugin_root = resolve_source_root(source_root_value)
+    if not isinstance(config.get("referenceOnly", False), bool):
+        raise ValueError(f"{config_path} referenceOnly must be a boolean")
+    if config.get("referenceOnly") and (
+        not config.get("fingerprintSkills") or not config["repository"].startswith("https://github.com/")
+    ):
+        raise ValueError(f"{config_path} referenceOnly requires fingerprintSkills and a GitHub repository")
+    plugin_root = import_root(config_path, config)
     if not plugin_root.is_dir():
         raise ValueError(f"{config_path} points to a missing vendored source root: {plugin_root}")
 
@@ -673,7 +704,7 @@ def apply_npm_lock(skill_dir: Path, policy: dict, lock_path: Path) -> None:
 def import_source(config_path: Path, config: dict) -> dict[str, int]:
     validate_config(config_path, config)
 
-    plugin_root = resolve_source_root(str(config["sourceRoot"]))
+    plugin_root = import_root(config_path, config)
     docs_base = str(config["docsBase"]).rstrip("/")
     repository = str(config["repository"]).rstrip("/")
     managed_prefix = str(config["managedPackagePrefix"])
@@ -765,7 +796,11 @@ def import_source(config_path: Path, config: dict) -> dict[str, int]:
                 copy_directory_contents(
                     upstream_skill_dir, local_skill_dir, skip_names={"SKILL.md"}, include_names=include_names,
                 )
-                shutil.copy2(upstream_skill_md, local_skill_dir / "SKILL.md")
+                if config.get("referenceOnly"):
+                    guide = render_reference(config, upstream_skill_md, upstream_skill_md.relative_to(plugin_root), skill_name)
+                    (local_skill_dir / "SKILL.md").write_text(guide, encoding="utf-8")
+                else:
+                    shutil.copy2(upstream_skill_md, local_skill_dir / "SKILL.md")
                 npm_lock = config.get("npmLock")
                 if npm_lock and npm_lock["skill"] == skill_name:
                     apply_npm_lock(local_skill_dir, npm_lock, config_path.with_suffix("") / "package-lock.json")

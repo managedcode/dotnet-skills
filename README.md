@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/dotnet-skills?logo=nuget&label=nuget)](https://www.nuget.org/packages/dotnet-skills)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-193-blue)](https://skills.managed-code.com/skills/)
+[![Skills](https://img.shields.io/badge/skills-194-blue)](https://skills.managed-code.com/skills/)
 [![.NET](https://img.shields.io/badge/.NET-10+-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 
 [![Ukrainian folk patterns drawn from the names of .NET skills](https://raw.githubusercontent.com/managedcode/dotnet-skills/main/docs/images/patterns.svg)](https://skills.managed-code.com/skills/)
@@ -12,7 +12,7 @@
 We've all been there: asking Claude to use Entity Framework, only to get EF6 patterns in a .NET 8 project. Explaining to Copilot that Blazor Server and Blazor WebAssembly aren't the same thing. Watching Codex generate `Startup.cs` for a Minimal API project.
 
 <!-- BEGIN CATALOG SUMMARY -->
-This catalog fixes that. **193 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
+This catalog fixes that. **194 skills make dotnet-skills one of the largest .NET-focused skill collections for AI coding assistants**, with explicit mappings for **54 NuGet packages**. It covers the ecosystem—from ASP.NET Core to Orleans, from MAUI to Semantic Kernel. Install them once, and your AI agent actually knows modern .NET.
 <!-- END CATALOG SUMMARY -->
 
 **[Browse the complete catalog on skills.managed-code.com →](https://skills.managed-code.com/skills/)**
@@ -304,6 +304,8 @@ External upstream repositories live in the dedicated [`external-sources/`](exter
 
 Official imports may keep their upstream skill ids instead of being renamed to match local repo-authored conventions.
 
+Run `dotnet skills install game-mechanics` to review a gameplay loop, reward or retry screen using [Gogna's guide, packaged by LuisMDev](https://github.com/luisMDev/game-mechanics-skill#credit). The agent reads the pinned guide from GitHub or a matching local copy. The nightly sync updates the link and checksum.
+
 Use `dotnet skills install sql-safety-and-tuning` for SQL writes, backfills, and index reviews. For EF Core, install both skills so `dotnet-data` can trace N+1 queries from LINQ to the generated SQL and review the database plan.
 
 ```bash
@@ -425,7 +427,7 @@ This catalog builds on the work of many open-source projects and their authors:
 
 ### Imported skills
 
-These skills belong to their authors. The catalog copies their text unchanged from the original repositories, checks for new versions nightly, and names the author, repository, and license on every skill page.
+These skills belong to their authors. The catalog checks for updates nightly and shows the original source and licensing information on each page. Game Mechanics links to the original guide. The other imports include the upstream text unchanged.
 
 | Source | Author | License | What it adds |
 |--------|--------|---------|--------------|
@@ -438,6 +440,7 @@ These skills belong to their authors. The catalog copies their text unchanged fr
 | [vostride/agent-qa](https://github.com/vostride/agent-qa) | [Pranshu Chittora](https://github.com/vostride) | [FSL-1.1-ALv2](https://github.com/vostride/agent-qa/blob/main/LICENSE.md) | UI test authoring, debugging, and triage |
 | [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) | [Leonxlnx](https://github.com/Leonxlnx) | [MIT](https://github.com/Leonxlnx/cinetic/blob/main/LICENSE) | Cinetic Studio and the Remotion kit |
 | [gustavolima007/sql-safety-and-tuning](https://github.com/gustavolima007/sql-safety-and-tuning) | [Gustavo Lima](https://github.com/gustavolima007) | [MIT](https://github.com/gustavolima007/sql-safety-and-tuning/blob/main/LICENSE) | Safe SQL writes, query tuning, indexes, and lock checks |
+| [luisMDev/game-mechanics-skill](https://github.com/luisMDev/game-mechanics-skill) | [Gogna (packaged by LuisMDev)](https://x.com/gognaa) | [No redistribution license stated](https://github.com/luisMDev/game-mechanics-skill#credit) | A pinned link to 20 game design mechanics |
 
 ### Inspiration & Standards
 

@@ -121,6 +121,13 @@
         "cinetic",
         "cinetic-studio"
       ]
+    },
+    {
+      "id": "game-mechanics-guidance",
+      "source": "https://raw.githubusercontent.com/luisMDev/game-mechanics-skill/main/skills/game-mechanics/SKILL.md",
+      "skills": [
+        "game-mechanics"
+      ]
     }
   ]
 }

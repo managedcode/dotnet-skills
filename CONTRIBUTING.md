@@ -222,6 +222,8 @@ Keep the transport broad enough to include all real skill roots. New plugins and
 
 The repository's `.gitattributes` preserves upstream snapshot and catalog payload line endings so Git does not rewrite imported bytes during checkout or staging.
 
+For [Game Mechanics](external-sources/imports/game-mechanics-skill.json), edit the [local guide](external-sources/imports/game-mechanics-skill/skills/game-mechanics/SKILL.md) and run `bash scripts/sync_external_catalog_sources.sh --locked`. The [reference-only workflow](external-sources/README.md) keeps the original text out of the distribution and pins its URL and checksum in the installed guide.
+
 Upstream Agent Skills may include a nested YAML `metadata` block. Both catalog scanners leave that block opaque and preserve it in the installed skill payload; its nested keys do not become catalog fields. Keep local version, category, compatibility, and package signals in the sibling manifest.
 
 For imported official upstream skills, keep the upstream skill or agent id unless there is a real compatibility reason to rename it.

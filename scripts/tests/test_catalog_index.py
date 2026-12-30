@@ -41,6 +41,7 @@ class CatalogIndexTests(unittest.TestCase):
             "test-authoring": ("Testing", "Foundations"),
             "test-review": ("Testing", "Quality"),
             "ffmpeg-skill": ("Desktop & UI", "Media"),
+            "game-mechanics": ("Desktop & UI", "Foundations"),
             "cinetic": ("Desktop & UI", "Media"),
             "cinetic-studio": ("Desktop & UI", "Media"),
             "test-evidence": ("Testing Research", "Experimental"),

@@ -1,0 +1,16 @@
+{
+  "name": "game-mechanics",
+  "title": "Game Mechanics",
+  "description": "Review gameplay decisions using Gogna's 20 game mechanics. USE FOR: level pacing, reward tradeoffs, difficulty spikes and retry screens. DO NOT USE FOR: engine setup, rendering bugs or frame rate tuning. INVOKES: read the guide pinned to LuisMDev's GitHub repository, inspect the current rules and propose a playtest.",
+  "links": {
+    "repository": "https://github.com/luisMDev/game-mechanics-skill",
+    "docs": "https://github.com/luisMDev/game-mechanics-skill/tree/main/skills/game-mechanics"
+  },
+  "credits": {
+    "author": "Gogna (packaged by LuisMDev)",
+    "authorType": "Person",
+    "authorUrl": "https://x.com/gognaa",
+    "license": "No redistribution license stated",
+    "licenseUrl": "https://github.com/luisMDev/game-mechanics-skill#credit"
+  }
+}

@@ -76,3 +76,9 @@ directories:
         includePaths:
           - skills/sql-safety-and-tuning/**/*
           - LICENSE
+      - path: game-mechanics-skill
+        git:
+          url: https://github.com/luisMDev/game-mechanics-skill
+          ref: origin/main
+        includePaths:
+          - skills/game-mechanics/**/*

@@ -29,6 +29,7 @@ This directory isolates vendir-managed upstream repositories from the human-main
 
   `authorType` is `Person` or `Organization`.
 - Enable `fingerprintSkills` when upstream can change files between releases. Each installed skill gets its upstream version plus a fingerprint of its own payload. A change to a Cinetic Studio script therefore updates Studio independently of the Remotion kit.
+- Game Mechanics uses `referenceOnly` because its source lists no redistribution license. Vendir fetches the original into a Git-ignored directory for validation. The importer takes the local guide under `imports/game-mechanics-skill/`, fills in the pinned URL and SHA-256, then fingerprints the installed guide. Keep the upstream text out of commits and distribution archives.
 - Cinetic ships a reviewed npm lock in `imports/cinetic/package-lock.json`. Vendir keeps upstream’s manifest and excludes its lock. The importer applies the reviewed versions and npm overrides before fingerprinting. When dependencies change, review the new manifest, update `npmLock` and the lock together, then verify the imported kit with `npm ci --ignore-scripts` and `npm audit`. Remove this override once the upstream kit includes the fixes.
 - Put local policy here only when upstream does not know it: catalog type, category, package naming, compatibility, or skill-level package trigger overrides. Use `standaloneVersion` for the base guidance version when upstream has no authoritative version metadata; imports append a deterministic source-content fingerprint so nightly changes become detectable installed-skill updates; use `standaloneVersionFile` when upstream supplies it. Set `licenseFile` when the upstream license sits outside the skill tree so catalog distributions carry that original license too.
 
@@ -41,6 +42,10 @@ flowchart LR
   D["imports/*.json overrides"] --> E["scripts/import_external_catalog_sources.py"]
   C --> E
   E --> F["catalog/<type>/<package>/"]
+  B --> G["Reference only · verify name and hash"]
+  D --> G
+  G --> H["Local guide with pinned upstream link"]
+  H --> F
 ```
 
 ## Local Refresh

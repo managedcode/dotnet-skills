@@ -828,6 +828,8 @@ def imported_package_prefixes() -> tuple[str, ...]:
     prefixes: set[str] = set()
     for config_path in EXTERNAL_IMPORT_CONFIG_ROOT.glob("*.json"):
         config = json.loads(config_path.read_text(encoding="utf-8"))
+        if config.get("referenceOnly"):
+            continue  # The installed Markdown is maintained here.
         prefix = config.get("managedPackagePrefix")
         if isinstance(prefix, str) and prefix.strip():
             prefixes.add(prefix.strip())
@@ -989,6 +991,20 @@ def _read_package_links(manifest_path: Path, package_manifest: dict) -> dict[str
         links[key] = value.strip()
 
     return links
+
+
+def read_vendir_revisions(lock_path: Path) -> dict[str, str]:
+    """Map vendir git content paths to the commits used by the importer and site."""
+    revisions: dict[str, str] = {}
+    revision = ""
+    for line in lock_path.read_text(encoding="utf-8").splitlines():
+        if match := re.match(r"^      sha: ([0-9a-f]{40})$", line):
+            revision = match.group(1)
+        elif match := re.match(r"^    path: (\S+)$", line):
+            if revision:
+                revisions[match.group(1)] = revision
+            revision = ""
+    return revisions
 
 
 def read_package_credits(manifest_path: Path, manifest: dict) -> dict[str, str]:

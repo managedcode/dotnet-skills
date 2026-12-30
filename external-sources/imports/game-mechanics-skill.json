@@ -1,0 +1,29 @@
+{
+  "id": "game-mechanics-skill",
+  "repository": "https://github.com/luisMDev/game-mechanics-skill",
+  "credits": {
+    "author": "Gogna (packaged by LuisMDev)",
+    "authorType": "Person",
+    "authorUrl": "https://x.com/gognaa",
+    "license": "No redistribution license stated",
+    "licenseUrl": "https://github.com/luisMDev/game-mechanics-skill#credit"
+  },
+  "sourceRoot": "upstreams/game-mechanics-skill",
+  "docsBase": "https://github.com/luisMDev/game-mechanics-skill/tree/main/skills",
+  "standaloneVersion": "1.0.0",
+  "fingerprintSkills": true,
+  "referenceOnly": true,
+  "titlePrefix": "Game Mechanics",
+  "managedPackagePrefix": "Game-Mechanics",
+  "pluginDefaults": {
+    "type": "Platform",
+    "category": "Desktop",
+    "compatibility": "Works with any game engine. The agent needs GitHub access or a local copy of the pinned skill."
+  },
+  "pluginOverrides": {
+    "game-mechanics": {
+      "package": "Game-Mechanics",
+      "title": "Game Mechanics"
+    }
+  }
+}

@@ -449,3 +449,6 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Vendir checks this source locally. Distribute only the pinned link.
+/external-sources/upstreams/game-mechanics-skill/

@@ -50,5 +50,9 @@ directories:
         README'
       sha: 972d8477e55609e8643d040364e5271b010818fe
     path: sql-safety-and-tuning
+  - git:
+      commitTitle: 'docs: add maintainer and X link to README...'
+      sha: eef5c8ddcffeb66da4910e3df7bcb800bcd77024
+    path: game-mechanics-skill
   path: upstreams
 kind: LockConfig

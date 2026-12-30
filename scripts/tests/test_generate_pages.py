@@ -23,6 +23,18 @@ class CustomDomainTests(unittest.TestCase):
 
 
 class UpstreamRepositoryRenderingTests(unittest.TestCase):
+    def test_game_mechanics_links_to_the_pinned_guide_and_discloses_access(self) -> None:
+        selected = [s for s in generate_pages.collect_skills() if s["name"] == "game-mechanics"]
+        skill, = generate_pages.load_skill_documents(selected, "https://example.com/")
+        page = generate_pages.render_skill_detail_page(skill, [], [], "../../")
+        self.assertRegex(skill["document_url"], r"^https://github\.com/luisMDev/game-mechanics-skill/blob/[0-9a-f]{40}/skills/game-mechanics/SKILL\.md$")
+        self.assertIn(f'href="{skill["document_url"]}"', page)
+        self.assertIn("Gogna (packaged by LuisMDev)", page)
+        self.assertIn("No redistribution license stated", page)
+        self.assertIn("links to the original guide", page)
+        self.assertNotIn("copied unchanged", page)
+        self.assertNotIn("license", generate_pages.build_authorship_json_ld("https://example.com/", skill))
+
     def test_repositories_in_nested_references_are_exposed_without_rewriting_markdown(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             skill_dir = Path(directory)

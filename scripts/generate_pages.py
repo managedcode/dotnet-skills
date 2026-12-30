@@ -15,7 +15,7 @@ import subprocess
 import sys
 from urllib.parse import urljoin, urlparse
 
-from catalog_index import build_bundles, catalog_statistics, collect_agents, collect_skills, resolve_stack_order
+from catalog_index import build_bundles, catalog_statistics, collect_agents, collect_skills, read_vendir_revisions, resolve_stack_order
 from site_patterns import add_group, pattern_path, render_pattern, story_path, write_patterns
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -691,13 +691,7 @@ def referenced_repositories(skill_dir: Path) -> list[str]:
 
 def load_upstream_sources() -> dict[str, dict]:
     """Index imported repositories by URL with their pinned revision and entrypoint locations."""
-    revisions: dict[str, str] = {}
-    revision = ""
-    for line in read_text(EXTERNAL_SOURCES_ROOT / "vendir.lock.yml").splitlines():
-        if match := re.match(r"^\s+sha: ([0-9a-f]{40})$", line):
-            revision = match.group(1)
-        elif match := re.match(r"^    path: (\S+)$", line):
-            revisions[match.group(1)] = revision
+    revisions = read_vendir_revisions(EXTERNAL_SOURCES_ROOT / "vendir.lock.yml")
 
     sources: dict[str, dict] = {}
     for config_path in sorted((EXTERNAL_SOURCES_ROOT / "imports").glob("*.json")):
@@ -705,6 +699,7 @@ def load_upstream_sources() -> dict[str, dict]:
         source_root = EXTERNAL_SOURCES_ROOT / config["sourceRoot"]
         sources[config["repository"].rstrip("/").lower()] = {
             "revision": revisions.get(source_root.name, ""),
+            "reference_only": config.get("referenceOnly", False),
             "entrypoints": {
                 hashlib.sha256(path.read_bytes()).hexdigest(): path.relative_to(source_root).as_posix()
                 for pattern in ("SKILL.md", "*.agent.md")
@@ -714,7 +709,7 @@ def load_upstream_sources() -> dict[str, dict]:
     return sources
 
 
-def resolve_document_source(item: dict, document_path: Path, upstream_sources: dict[str, dict]) -> dict[str, str]:
+def resolve_document_source(item: dict, document_path: Path, upstream_sources: dict[str, dict]) -> dict:
     """Resolve where a document was written: the pinned original for imports, this catalog otherwise."""
     catalog_url = f"{GITHUB_REPOSITORY_URL}/blob/main/{item['path'].rstrip('/')}/{document_path.name}"
     repository = str(item.get("links", {}).get("repository", "")).rstrip("/")
@@ -724,7 +719,10 @@ def resolve_document_source(item: dict, document_path: Path, upstream_sources: d
 
     revision = source["revision"]
     entrypoint = source["entrypoints"].get(hashlib.sha256(document_path.read_bytes()).hexdigest())
+    if source.get("reference_only"):
+        entrypoint = f"skills/{item['name']}/SKILL.md"
     return {
+        "reference_only": source.get("reference_only", False),
         "document_url": f"{repository}/blob/{revision}/{entrypoint}" if entrypoint else catalog_url,
         "revision": revision,
         "revision_url": f"{repository}/commit/{revision}",
@@ -950,7 +948,8 @@ def render_byline(item: dict) -> str:
     repository_link = render_external_link(repository_label(repository), repository) if repository else ""
     if credits:
         author = f'by {render_external_link(credits["author"], credits["authorUrl"])}'
-        license_link = render_external_link(f'{credits["license"]} license', credits["licenseUrl"])
+        label = credits["license"] if item.get("reference_only") else f'{credits["license"]} license'
+        license_link = render_external_link(label, credits["licenseUrl"])
         source = f"Original: {repository_link}, {license_link}" if repository_link else license_link
     else:
         author = f'Maintained by {render_external_link("ManagedCode", MANAGEDCODE_WEBSITE_URL)}'
@@ -1029,6 +1028,8 @@ def render_upstream_sidebar(item: dict, label: str = "Project") -> str:
             "<p>The text is copied unchanged from the author's repository and refreshed nightly.</p>"
             if credits else ""
         )
+        if item.get("reference_only"):
+            note = "<p>The installed skill links to the original guide on GitHub. The catalog checks for updates nightly.</p>"
         cards.append(
             f"""
           <div class="sidebar-card">
@@ -1197,7 +1198,7 @@ def render_authors_section(skills: list[dict], credits: list[dict], root_prefix:
       <section class="section-stack">
         {render_section_header(
             "Who wrote these skills",
-            f"{imported} of the {len(skills)} skills come from outside authors. Their text is copied unchanged, and every page links to the original.",
+            f"{imported} of the {len(skills)} skills come from outside authors. Every page links to the original.",
             [("All credits", f"{root_prefix}about/#credits")],
         )}
         <ul class="row-list author-list">{"".join(rows)}</ul>
@@ -1867,7 +1868,7 @@ def render_skill_detail_page(skill: dict, related_skills: list[dict], related_ag
         ("Size", f"{int(skill.get('tokenCount', 0)):,} tokens"),
         ("Version", f'<span title="{escape_html(version)}">{escape_html(version.split("+", 1)[0])}</span>'),
         ("Full text", render_external_link("SKILL.md", skill["document_url"])),
-        ("Catalog copy", render_external_link("GitHub", skill["source_url"])),
+        ("Installed guide" if skill.get("reference_only") else "Catalog copy", render_external_link("GitHub", skill["source_url"])),
     ]
     details_card = f'<div class="sidebar-card"><h2>Details</h2>{render_fact_list(facts)}</div>'
     compatibility = escape_html(skill.get("compatibility", "Works with current .NET projects."))
@@ -2289,7 +2290,7 @@ def render_about_page(
           </section>
           <section>
             <h2>Who writes the skills</h2>
-            <p>Skills written in this repository are marked <strong>Maintained by ManagedCode</strong>. Imported skills belong to their authors. Their pages name the author, link to the original repository and license, and show the exact revision that the catalog ships. The text is copied unchanged. See the <a href="#credits">credits</a>.</p>
+            <p>Skills written in this repository are marked <strong>Maintained by ManagedCode</strong>. Imported skills belong to their authors. Each page links to the original repository, identifies the pinned revision and lists the licensing information. Some skills link directly to the original guide. See the <a href="#credits">credits</a>.</p>
           </section>
           <section>
             <h2>More commands</h2>
@@ -2519,7 +2520,7 @@ def build_authorship_json_ld(site_url: str, item: dict) -> dict:
         }
     return {
         "author": {"@type": credits["authorType"], "name": credits["author"], "url": credits["authorUrl"]},
-        "license": credits["licenseUrl"],
+        **({"usageInfo": credits["licenseUrl"]} if item.get("reference_only") else {"license": credits["licenseUrl"]}),
         "isBasedOn": item["links"]["repository"],
     }
 

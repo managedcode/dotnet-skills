@@ -37,6 +37,7 @@ This is a top-level orchestration agent. It sits above groups of skills and shou
 |-------|-------|
 | `AspNetCore`, controllers, Minimal APIs, Blazor, SignalR | `aspnet-core`, `minimal-apis`, `blazor`, `signalr`, `web-api` |
 | `package.json`, `ClientApp/`, `src/`, frontend lint configs, browser-quality audits | `dotnet-frontend` |
+| Gameplay loops, player rewards, level design, defeat and retry screens | `game-mechanics` |
 | EF Core, EF6, migrations, repositories, LINQ translation | `dotnet-data` plus `entity-framework-core` or `entity-framework6` |
 | SQL writes, data backfills, execution plans, missing indexes | `dotnet-data` plus `sql-safety-and-tuning` |
 | EF Core N+1 queries or slow generated SQL | `dotnet-data` plus `optimizing-ef-core-queries` |

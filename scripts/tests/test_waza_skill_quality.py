@@ -72,6 +72,11 @@ class WazaSkillQualityTests(unittest.TestCase):
     def test_repo_owned_package_is_not_imported(self) -> None:
         self.assertFalse(
             WAZA_QUALITY.is_imported_skill_path(
+                "catalog/Platform/Game-Mechanics/skills/game-mechanics/SKILL.md"
+            )
+        )
+        self.assertFalse(
+            WAZA_QUALITY.is_imported_skill_path(
                 "catalog/Frameworks/ASPNet-Core/skills/aspnet-core/SKILL.md"
             )
         )
