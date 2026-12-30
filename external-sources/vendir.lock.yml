@@ -16,23 +16,22 @@ directories:
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: '[ci] release (#19162)'
-      sha: b85ac60e6684e477f3677867285c2695121c055c
+      commitTitle: '[ci] release (#19205)'
+      sha: 3ecde7aad89fc30c4cf678a70a77bfac866f6360
       tags:
-      - '@astrojs/cloudflare@15.0.1'
+      - '@astrojs/runtime@0.1.7'
     path: astro
   - git:
-      commitTitle: 'Report conflicting same-span rename edits as a conflict (Fixes
-        #216) (#235)...'
-      sha: d9264ec98a38d1ca4003af6a08557dfb38612300
+      commitTitle: Fix unit test
+      sha: 74c83a58462257411a23055e85f49295f79977c5
       tags:
-      - 3.0.0-31-gd9264ec
+      - 3.0.0-34-g74c83a5
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #981 from kajisho5/codex/takes-production...'
-      sha: c02c3859248eb07255380ddffb200d2cda430fa7
+      commitTitle: 'Merge pull request #998 from kajisho5/codex/5.6.3-framing...'
+      sha: 0ace2ee1339e00546f7b659ac16ef28733921843
       tags:
-      - v5.5.2-13-gc02c385
+      - v5.6.2-5-g0ace2ee1
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
@@ -47,9 +46,9 @@ directories:
       - v0.3.16-1-g9b3872a83
     path: agent-qa
   - git:
-      commitTitle: Add detailed Olist and Instacart benchmarks with before/after %
-        gain
-      sha: 7de4e82dffe8ea4f61fd028d917502e2e1e94ce9
+      commitTitle: 'docs: English banner and Instacart benchmark image in the English
+        README'
+      sha: 972d8477e55609e8643d040364e5271b010818fe
     path: sql-safety-and-tuning
   path: upstreams
 kind: LockConfig

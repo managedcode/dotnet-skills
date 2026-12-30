@@ -1,5 +1,5 @@
 {
-  "version": "5.5.2+source.d1dbdf27de84ded7",
+  "version": "5.6.3+source.487d88400ac963f1",
   "category": "Desktop",
   "compatibility": "Requires FFmpeg 6.1+ and the ffmpeg-skill CLI, available via npx ffmpeg-skill.",
   "packages": [
