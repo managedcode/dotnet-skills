@@ -5,6 +5,8 @@ description: Use when writing, reviewing, or running SQL that changes data (UPDA
 
 # SQL Safety and Tuning
 
+> Author: Gustavo Lima ([@gustavolima007](https://github.com/gustavolima007)). Canonical source: https://github.com/gustavolima007/sql-safety-and-tuning · MIT license, keep this attribution.
+
 Most production database incidents are not exotic. They are an `UPDATE` without a
 `WHERE`, a `DELETE` that matched more rows than expected, or a "tuning" change
 that made the query faster by quietly returning different rows. This skill is the
