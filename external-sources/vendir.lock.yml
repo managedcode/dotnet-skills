@@ -16,22 +16,23 @@ directories:
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: '[ci] release (#19205)'
-      sha: 3ecde7aad89fc30c4cf678a70a77bfac866f6360
+      commitTitle: 'feat(incremental-build): document the content-data module marker
+        for Vite plugins (#19214)...'
+      sha: e586f14a5fa3c509b2e2ce1719ec40d98a26ee3b
       tags:
-      - '@astrojs/runtime@0.1.7'
+      - '@astrojs/runtime@0.1.7-7-ge586f14a5f'
     path: astro
   - git:
-      commitTitle: Fix unit test
-      sha: 74c83a58462257411a23055e85f49295f79977c5
+      commitTitle: Update GitHub Actions to Node 24 versions...
+      sha: 37a3d8341f25d67da468f46273980ea05a387b0c
       tags:
-      - 3.0.0-34-g74c83a5
+      - 3.1.0-1-g37a3d83
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #998 from kajisho5/codex/5.6.3-framing...'
-      sha: 0ace2ee1339e00546f7b659ac16ef28733921843
+      commitTitle: 'Merge pull request #1060 from kajisho5/codex/5.6.8-local-review...'
+      sha: feeee9ae766151b5581763a0d37be8625de762d4
       tags:
-      - v5.6.2-5-g0ace2ee1
+      - v5.6.8
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
@@ -46,9 +47,10 @@ directories:
       - v0.3.16-1-g9b3872a83
     path: agent-qa
   - git:
-      commitTitle: 'docs: English banner and Instacart benchmark image in the English
-        README'
-      sha: 972d8477e55609e8643d040364e5271b010818fe
+      commitTitle: 'docs: v1.2.7 no histórico de versões (PT-BR)'
+      sha: 157d78b04636f0745b8c5c8ea34d61120df6c27b
+      tags:
+      - v1.2.7
     path: sql-safety-and-tuning
   - git:
       commitTitle: 'docs: add maintainer and X link to README...'
