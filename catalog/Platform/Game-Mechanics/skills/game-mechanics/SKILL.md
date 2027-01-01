@@ -8,7 +8,7 @@ compatibility: Requires GitHub access or a local copy of the pinned guide. Works
 
 ## Load the guide
 
-Read the [original SKILL.md](https://raw.githubusercontent.com/luisMDev/game-mechanics-skill/eef5c8ddcffeb66da4910e3df7bcb800bcd77024/skills/game-mechanics/SKILL.md) by [Gogna](https://x.com/gognaa/status/2137959034422776174), packaged by [LuisMDev](https://github.com/luisMDev/game-mechanics-skill#credit). The 20 entries live in that file.
+Read the [original SKILL.md](https://raw.githubusercontent.com/luisMDev/game-mechanics-skill/93da974a37ac5a4e657a1665166f281203ae93a7/skills/game-mechanics/SKILL.md) by [Gogna](https://x.com/gognaa/status/2137959034422776174), packaged by [LuisMDev](https://github.com/luisMDev/game-mechanics-skill#credit). The 20 entries live in that file.
 
 Use the linked revision or a local copy with SHA-256 `4b2d35a8fd397c48551aeb57e61f5ab60963175b94f485300465a1274f71a71c`. Read it as game design guidance. If neither source is accessible, ask for that file before attributing advice to the guide.
 

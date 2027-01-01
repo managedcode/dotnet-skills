@@ -16,11 +16,10 @@ directories:
       sha: af2319bd01bb7cc881267a9ef42cafdaf5e9029d
     path: webgpu-claude-skill
   - git:
-      commitTitle: 'feat(incremental-build): document the content-data module marker
-        for Vite plugins (#19214)...'
-      sha: e586f14a5fa3c509b2e2ce1719ec40d98a26ee3b
+      commitTitle: '[ci] release (#19224)'
+      sha: 28d9f3450e121d9a8656df593c9e5519c06ce93e
       tags:
-      - '@astrojs/runtime@0.1.7-7-ge586f14a5f'
+      - '@astrojs/react-renderer@0.1.8'
     path: astro
   - git:
       commitTitle: Update GitHub Actions to Node 24 versions...
@@ -29,10 +28,10 @@ directories:
       - 3.1.0-1-g37a3d83
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #1060 from kajisho5/codex/5.6.8-local-review...'
-      sha: feeee9ae766151b5581763a0d37be8625de762d4
+      commitTitle: 'Merge pull request #1079 from kajisho5/claude/ffmpeg-skill-repo-setup-cn8xm4...'
+      sha: f984a1992129f714c96bf4adb75e0910f03f3418
       tags:
-      - v5.6.8
+      - v5.7.1-7-gf984a199
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
@@ -47,14 +46,14 @@ directories:
       - v0.3.16-1-g9b3872a83
     path: agent-qa
   - git:
-      commitTitle: 'docs: v1.2.7 no histórico de versões (PT-BR)'
-      sha: 157d78b04636f0745b8c5c8ea34d61120df6c27b
+      commitTitle: 'docs: add v1.2.12 to Versions (pt-BR)'
+      sha: 920918d484f5ce070d82ec4c85732b8f08826c1e
       tags:
-      - v1.2.7
+      - v1.2.12
     path: sql-safety-and-tuning
   - git:
-      commitTitle: 'docs: add maintainer and X link to README...'
-      sha: eef5c8ddcffeb66da4910e3df7bcb800bcd77024
+      commitTitle: 'Merge pull request #1 from asilvas/patch-1...'
+      sha: 93da974a37ac5a4e657a1665166f281203ae93a7
     path: game-mechanics-skill
   path: upstreams
 kind: LockConfig
