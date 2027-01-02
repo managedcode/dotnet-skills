@@ -28,10 +28,10 @@ directories:
       - 3.1.0-1-g37a3d83
     path: roslynk
   - git:
-      commitTitle: 'Merge pull request #1079 from kajisho5/claude/ffmpeg-skill-repo-setup-cn8xm4...'
-      sha: f984a1992129f714c96bf4adb75e0910f03f3418
+      commitTitle: 'Merge pull request #1091 from kajisho5/claude/ffmpeg-skill-repo-setup-cn8xm4...'
+      sha: c429495c5cde6abf60c9242dbaff97f2903e4627
       tags:
-      - v5.7.1-7-gf984a199
+      - v5.13.1-9-gc429495c
     path: ffmpeg-skill
   - git:
       commitTitle: Release Cinetic Studio 3.1.0 with the motion design update film
